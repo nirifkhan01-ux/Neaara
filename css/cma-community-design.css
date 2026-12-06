@@ -1,0 +1,3088 @@
+/* COLORS: follow the site theme (light = white+red, dark = dark blue) */
+
+:root {
+  --cma-bg: #F0F2F5;
+  --cma-deep: #FFF3F4;
+  --cma-panel: #FFF1F2;
+  --cma-bubble: #F0F2F5;
+  --cma-card: #FFFFFF;
+  --cma-soft: #FDECEE;
+  --cma-pop: #FFFFFF;
+  --cma-border: #F0D5D9;
+  --cma-avatar: #D93A4A;
+  --cma-green: #D93A4A;
+  --cma-acc2: #C92A44;
+  --cma-acc3: #B02238;
+  --cma-accl: #EF4A52;
+  --cma-acc-rgb: 217, 58, 74;
+  --cma-mint: #C92A44;
+  --cma-red: #C92A44;
+  --cma-presence-off: #9AA3AD;
+  --cma-text: #1C2236;
+  --cma-white: #1C2236;
+  --cma-muted: #6B7482;
+  --cma-muted2: #4B5565;
+  --cma-danger: #D93A4A;
+  --cma-ink-rgb: 28, 34, 54;
+  --cma-pop-rgb: 255, 255, 255;
+  --cma-bg-rgb: 255, 249, 249;
+}
+
+html[data-theme="dark"] {
+  --cma-bg: #070D1F;
+  --cma-deep: #050A18;
+  --cma-panel: #0F1D3F;
+  --cma-bubble: #3A3B3C;
+  --cma-card: #0E1A36;
+  --cma-soft: #12234A;
+  --cma-pop: #0C162F;
+  --cma-border: #1F3263;
+  --cma-avatar: #1D4FBF;
+  --cma-green: #3B82F6;
+  --cma-acc2: #2563EB;
+  --cma-acc3: #1D4ED8;
+  --cma-accl: #4C93FF;
+  --cma-acc-rgb: 59, 130, 246;
+  --cma-mint: #7DB1FF;
+  --cma-red: #F0566B;
+  --cma-presence-off: #5F6E85;
+  --cma-text: #FFFFFF;
+  --cma-white: #FFFFFF;
+  --cma-muted: #9FB0D0;
+  --cma-muted2: #BFD0F5;
+  --cma-danger: #FF8585;
+  --cma-ink-rgb: 255, 255, 255;
+  --cma-pop-rgb: 10, 20, 48;
+  --cma-bg-rgb: 7, 13, 31;
+}
+
+/* 1. FULL SCREEN LAYOUT */
+
+body.community-active {
+  margin: 0;
+  padding: 0;
+  /* DAN PASHE ~24px GAP-ER KARON + FIX (2026-12-06): overflow-x: hidden
+     body-ke scroll container banay dey, tai phone-er Chrome dan pashe
+     scrollbar-er jonno ~24px jayga kete nito — post/composer dan kinara
+     chhute parto na, dhushor strip dekha jeto. overflow-x: clip dile
+     horizontal overflow kata thake, kintu kono scroll container toiri
+     hoy na, tai scrollbar-er gutter ashe na ar layout full 360px pay. */
+  overflow-x: clip;
+  background: var(--cma-bg);
+}
+
+body.community-active #innerPage {
+  background-image:
+    radial-gradient(70% 38% at 50% 0%, rgba(var(--cma-acc-rgb), 0.16), transparent 70%),
+    radial-gradient(60% 30% at 100% 45%, rgba(var(--cma-acc-rgb), 0.07), transparent 70%) !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: var(--cma-bg);
+}
+
+body.community-active #innerPage > .container,
+body.community-active #pageContent {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 2. COMMUNITY WRAPPER */
+
+.cma-community {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  /* Page padding ak jayga theke: shob bleed (feed/composer/story/
+     header/nav) var(--cma-pad) use kore, tai choto screen-e
+     padding komleo bleed ar milbe na — card ak pashe porbe na.
+     Top padding 0: shada header ekdom upore lege thakbe, upore
+     kono dhushor strip thakbe na (onno page-er moto). */
+  --cma-pad: 14px;
+  padding: 0 var(--cma-pad) var(--cma-pad);
+  position: relative;
+  background: var(--cma-bg);
+  color: var(--cma-text);
+  font-family: "Nunito Sans", sans-serif;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.cma-community *,
+.cma-community *::before,
+.cma-community *::after {
+  box-sizing: border-box;
+}
+
+/* 3. HEADER — Facebook-er moto shada, kinara gheshe (nav-er sathe
+   akshathe akta shada top block hoy). */
+.cma-header {
+  /* width 100% + negative margin = dan dik-e 22px kom hoto (width:100%
+     thakle right margin box-ke chowra kore na). Tai bleed width: */
+  width: calc(100% + 2 * var(--cma-pad));
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 calc(-1 * var(--cma-pad));
+  padding: 0 var(--cma-pad);
+  background: var(--cma-card);
+}
+
+.cma-header-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.cma-green {
+  color: var(--cma-green);
+  margin-left: 4px;
+}
+
+.cma-icon-button {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--cma-border);
+  border-radius: 12px;
+  background: var(--cma-card);
+  color: var(--cma-text);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.cma-icon-button:active {
+  background: var(--cma-panel);
+}
+
+.cma-icon-button svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Community theke main page-e ferar back arrow: shudhu ekta tan,
+   kono box / background / border nai — akdom minimal. */
+.cma-back-arrow {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: -8px;
+  /* Title jeno tir-er gaye lege thake, majhe kuno space na:
+     box-er vetor tir-er pore khali jayga (~17px) + header gap (10px)
+     — duita-i tule dewa holo. Tap area 40px-i thakbe. */
+  margin-right: -27px;
+  color: var(--cma-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cma-back-arrow svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-back-arrow:active {
+  opacity: .55;
+}
+
+/* Tir + title shudhu thakle (dan-e icon na thakle) title jeno tir-er
+   gaye lege thake — space-between-e title dan dike chole jeto. */
+.cma-header--start {
+  justify-content: flex-start;
+}
+
+/* 4. TOP NAVIGATION — Facebook-style, sticky top.
+   6 ta item: Home, Profile, Reels, Friends, Creator Panel,
+   Notification. Active = CMA red (light + dark — kono nil na). */
+
+.cma-navigation {
+  width: calc(100% + 2 * var(--cma-pad));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0;
+  padding: 9px var(--cma-pad) 0;
+  margin: 0 calc(-1 * var(--cma-pad));
+  border-bottom: 1px solid var(--cma-border);
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--cma-card);
+}
+
+.cma-nav-item {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 54px;
+  padding: 5px 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cma-nav-icon {
+  width: 25px;
+  height: 25px;
+  min-width: 25px;
+  min-height: 25px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0;
+  line-height: 1;
+}
+
+.cma-nav-icon svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-nav-icon::before,
+.cma-nav-icon::after {
+  content: none !important;
+  display: none !important;
+}
+
+.cma-nav-item.active {
+  color: var(--cma-red);
+  border-bottom-color: var(--cma-red);
+  box-shadow: 0 8px 14px -10px var(--cma-red);
+}
+
+/* Facebook-er top nav icon-only: 6 ta label 360px-e dhore na —
+   "Creator Panel" + "Notification" akshathe lege jay. Label lukiye
+   icon-only koro (Facebook-o tai kore); naam aria-label-e thake. */
+.cma-navigation .cma-nav-item > span:not(.cma-nav-icon) {
+  display: none;
+}
+
+.cma-navigation .cma-nav-item {
+  min-height: 48px;
+}
+
+.cma-nav-item:active {
+  opacity: 0.7;
+}
+
+.cma-nav-item.cma-has-dot::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: calc(50% + 6px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cma-danger);
+}
+
+/* 4b. STORY ROW — Facebook-style CARD (lomba rectangle, gol na).
+   Create card + prottek story akta card: chobi bhore, naam niche,
+   na dekha hole choto avatar-e lal ring, dekha hole dhushor ring. */
+
+.cma-story-row {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 var(--cma-pad);
+  margin: 0 calc(-1 * var(--cma-pad));
+  border-bottom: 1px solid var(--cma-border);
+  /* Strip-er background = card-er rong (shada light-e / dark surface
+     dark-e), Facebook-er moto: ekta matro card thakleo dan dik-er
+     khali jayga page-er dhushor na dekhiye shada section-er moto
+     dekhabe; page-er dhushor background akhane faka porbe na. */
+  background: var(--cma-card);
+}
+
+.cma-story-row::-webkit-scrollbar {
+  display: none;
+}
+
+.cma-story-card {
+  flex: 0 0 auto;
+  /* Facebook-er card-er onupat-er kachakachi (FB ~99x194, ratio
+     0.51): age 108x190 (0.57) chilo, akhon 104x198 (0.53). */
+  width: 104px;
+  height: 198px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  position: relative;
+  background: var(--cma-card);
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+}
+
+.cma-story-card-media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background: var(--cma-panel);
+  color: var(--cma-text);
+}
+
+.cma-story-card-media img,
+.cma-story-card-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cma-story-card-media span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 40px;
+  font-weight: 800;
+}
+
+/* Naam: niche kalo gradient-er upor shada lekha (Facebook-er moto). */
+.cma-story-card-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 24px 8px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0));
+}
+
+/* Choto gol avatar, card-er upore-baam konay — Facebook-er moto.
+   Na dekha story = CMA lal ring, dekha = dhushor ring. */
+.cma-story-card-ava {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--cma-panel);
+  color: var(--cma-text);
+  font-size: 15px;
+  font-weight: 800;
+  border: 2px solid var(--cma-card);
+}
+
+.cma-story-card-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cma-story-unseen .cma-story-card-ava {
+  box-shadow: 0 0 0 2px var(--cma-red);
+}
+
+.cma-story-seen .cma-story-card-ava {
+  box-shadow: 0 0 0 2px var(--cma-presence-off);
+}
+
+/* Create card: chobi upore ~62%, niche shada ongsho; + button
+   duitar shimanay majhkhane boshe, naam tar niche. */
+.cma-story-create .cma-story-card-media {
+  bottom: auto;
+  height: 62%;
+}
+
+.cma-story-card-plus {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--cma-red);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--cma-card);
+}
+
+.cma-story-create .cma-story-card-name {
+  color: var(--cma-text);
+  background: none;
+  padding: 0 8px 12px;
+  text-align: center;
+}
+
+/* 4c. STORY VIEWER — full-screen, kalo background. */
+
+.cma-story-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: #000;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.cma-story-progress {
+  display: flex;
+  gap: 5px;
+  padding: 12px 12px 0;
+  position: relative;
+  z-index: 3;
+}
+
+.cma-story-seg {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+}
+
+.cma-story-seg-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #fff;
+  border-radius: 3px;
+}
+
+.cma-story-viewer-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  position: relative;
+  z-index: 3;
+}
+
+.cma-story-viewer-ava {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #333;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cma-story-viewer-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cma-story-viewer-name {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.cma-story-viewer-time {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.cma-story-viewer-spacer {
+  flex: 1;
+}
+
+.cma-story-delete,
+.cma-story-close {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.cma-story-media {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+}
+
+.cma-story-media img,
+.cma-story-media video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.cma-story-mute {
+  position: absolute;
+  right: 14px;
+  bottom: 24px;
+  z-index: 4;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.cma-story-mute svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 5. POST COMPOSER */
+
+.cma-composer {
+  width: calc(100% + 2 * var(--cma-pad));
+  min-width: 0;
+  padding: 8px 16px 10px;
+  margin: 0 calc(-1 * var(--cma-pad));
+  background: var(--cma-card);
+  border: 0;
+  border-bottom: 1px solid var(--cma-border);
+  border-radius: 0;
+}
+
+.cma-composer-title {
+  margin: 0 0 14px;
+  color: var(--cma-text);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.cma-composer-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cma-composer-avatar {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cma-avatar);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cma-avatar {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: block;
+  border-radius: 50%;
+  border: 0;
+  box-shadow: none;
+  background: var(--cma-avatar);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 800;
+  object-fit: cover;
+  overflow: hidden;
+}
+
+.cma-post-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 16px;
+  resize: vertical;
+  border: 1px solid var(--cma-border);
+  outline: none;
+  border-radius: 999px;
+  background: var(--cma-panel);
+  color: var(--cma-text);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cma-post-input::placeholder {
+  color: var(--cma-muted);
+}
+
+.cma-composer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.cma-photo-button,
+.cma-post-button {
+  min-height: 44px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-photo-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 18px;
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--cma-mint);
+}
+
+.cma-photo-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-post-button {
+  padding: 0 24px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--cma-accl), var(--cma-acc2));
+  color: #FFFFFF;
+  box-shadow: 0 12px 26px -12px rgba(var(--cma-acc-rgb), 0.75);
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.cma-post-button:active {
+  opacity: 0.8;
+  transform: scale(0.97);
+}
+
+.cma-selected-photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-top: 10px;
+}
+
+/* Facebook-style entry pill: ager inline textarea-r bodle
+   ekta button — tap korle Create Post screen khulbe. */
+.cma-composer-pill {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--cma-border);
+  border-radius: 999px;
+  background: var(--cma-panel);
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cma-composer-pill:active {
+  background: var(--cma-bubble);
+}
+
+/* Ek line-er composer: pill-ta jayga nibe, Photo/Video button
+   duita choto (icon upore, naam niche) — Facebook-er moto. */
+.cma-composer-top .cma-composer-pill {
+  flex: 1;
+  width: auto;
+}
+
+.cma-composer-top .cma-photo-button {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 0;
+  padding: 4px 4px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.cma-composer-top .cma-photo-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 5b. CREATE POST SCREEN — Facebook-style.
+   Phone-e full-screen, desktop-e majhkhane card. */
+.cma-create-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: var(--cma-card);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cma-create-sheet {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--cma-card);
+}
+
+.cma-create-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--cma-card);
+  border-bottom: 1px solid var(--cma-border);
+}
+
+.cma-create-back {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cma-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cma-create-back svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  color: var(--cma-text);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.cma-create-post-btn {
+  min-width: 64px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cma-mint);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cma-create-post-btn:disabled {
+  background: var(--cma-bubble);
+  color: var(--cma-muted);
+  cursor: default;
+}
+
+.cma-create-body {
+  padding: 14px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cma-create-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cma-create-ava {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cma-avatar);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cma-create-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cma-create-ava svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-who {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cma-create-who strong {
+  color: var(--cma-text);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.cma-create-public {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--cma-bubble);
+  color: var(--cma-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cma-create-public svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-input {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  max-height: 320px;
+  padding: 4px 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+  background: transparent;
+  color: var(--cma-text);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.cma-create-input::placeholder {
+  color: var(--cma-muted);
+}
+
+.cma-create-error {
+  color: var(--cma-danger);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.cma-create-media #cmaSelectedPhoto,
+.cma-create-media #cmaSelectedVideo {
+  position: relative;
+}
+
+.cma-create-media img,
+.cma-create-media video {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.cma-create-media-x {
+  position: absolute;
+  top: 18px;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cma-create-media-x svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.cma-create-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cma-create-chips:empty {
+  display: none;
+}
+
+.cma-create-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 4px;
+  border-radius: 999px;
+  background: var(--cma-bubble);
+  color: var(--cma-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cma-create-chip-ava {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cma-avatar);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.cma-create-chip-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cma-create-chip button {
+  border: 0;
+  background: none;
+  color: var(--cma-muted);
+  padding: 2px;
+  display: flex;
+  cursor: pointer;
+}
+
+.cma-create-chip button svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.cma-create-loc-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--cma-muted);
+  font-size: 13px;
+}
+
+.cma-create-loc-row > svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-loc-row button {
+  border: 0;
+  background: none;
+  color: var(--cma-muted);
+  padding: 2px;
+  display: flex;
+  cursor: pointer;
+}
+
+.cma-create-loc-row button svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.cma-create-options {
+  border-top: 1px solid var(--cma-border);
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+}
+
+.cma-create-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--cma-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cma-create-opt:active {
+  background: var(--cma-bubble);
+}
+
+.cma-create-opt-icon {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  background: var(--cma-bubble);
+  color: var(--cma-opt-c, var(--cma-mint));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cma-create-opt-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Create screen-er vitorer sheet: Tag people / Check in /
+   Discard confirm. Phone-e nicher sheet, desktop-e card. */
+.cma-create-sub {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+}
+
+.cma-create-sub-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.cma-create-sub-card {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 78vh;
+  overflow-y: auto;
+  background: var(--cma-card);
+  border-radius: 18px 18px 0 0;
+  padding: 10px 16px 24px;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+}
+
+.cma-create-sub-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0 10px;
+  border-bottom: 1px solid var(--cma-border);
+}
+
+.cma-create-sub-back {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cma-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cma-create-sub-back svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-sub-title {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  color: var(--cma-text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cma-create-sub-done {
+  border: 0;
+  background: none;
+  color: var(--cma-mint);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  padding: 6px 4px;
+  cursor: pointer;
+}
+
+.cma-create-sub-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-radius: 999px;
+  background: var(--cma-bubble);
+  color: var(--cma-muted);
+}
+
+.cma-create-sub-search svg {
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-sub-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--cma-text);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.cma-create-sub-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.cma-create-sub-hint {
+  color: var(--cma-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  padding: 18px 8px;
+  margin: 0;
+}
+
+.cma-create-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--cma-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cma-create-tag-row:active {
+  background: var(--cma-bubble);
+}
+
+.cma-create-tag-ava {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cma-avatar);
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cma-create-tag-ava img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cma-create-tag-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cma-create-tag-who strong {
+  color: var(--cma-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cma-create-tag-who span {
+  color: var(--cma-muted);
+  font-size: 12px;
+}
+
+.cma-create-tag-check {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--cma-border);
+  color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cma-create-tag-check svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-create-tag-row.on .cma-create-tag-check {
+  background: var(--cma-mint);
+  border-color: var(--cma-mint);
+  color: #FFFFFF;
+}
+
+.cma-create-confirm-title {
+  color: var(--cma-text);
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
+  margin: 14px 0 6px;
+}
+
+.cma-create-confirm-text {
+  color: var(--cma-muted);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: center;
+  margin: 0 0 16px;
+}
+
+.cma-create-confirm-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.cma-create-confirm-keep,
+.cma-create-confirm-discard {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cma-create-confirm-keep {
+  border: 1px solid var(--cma-border);
+  background: transparent;
+  color: var(--cma-text);
+}
+
+.cma-create-confirm-discard {
+  border: 0;
+  background: var(--cma-mint);
+  color: #FFFFFF;
+}
+
+/* 6. FEED */
+
+.cma-section-title {
+  margin: 2px 0 12px;
+  color: var(--cma-text);
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.cma-feed-list,
+.cma-profile-posts,
+#cmaProfilePosts,
+#cmaUserPosts {
+  width: calc(100% + 2 * var(--cma-pad));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0 calc(-1 * var(--cma-pad));
+  /* Main stylesheet-er global `section{padding:27px 0}` (style.css)
+     akhane dhuke jeto — story row-r niche 27px dhushor faka toiri
+     hoto. Feed list-er nijer padding 0, jate prothom post story
+     row-r 1px tan-er gaye lege thake. */
+  padding: 0;
+}
+
+/* Prothom post: story row-r 1px tan-er gaye lege thakbe.
+   MAPA (fresh 14:00 screenshot, 360 CSS px frame, FB reference):
+   story row card-er tolay lege thake (row height = card 198px,
+   upore 0px) — faka-ta purotai divider-er NICHE:
+   divider -> avatar ring = 19px = 12px post padding-top
+   (max-width:380px query) + ~7px avatar centering offset
+   (header ~66px lomba, avatar 38px, majhkhane boshe; ring 4px
+   baire jay). Facebook-e ekoi map = 6px. Tai shudhu prothom
+   post-er padding-top 0: notun gap = 0 + 7 = ~7px, FB-er 6px-er
+   kachakachi. Onno post gulo (post-to-post) ager motoi 12px
+   thakbe — ekhane shudhu prothom-ta bodlano holo. */
+.cma-feed-list > .cma-post-card:first-child {
+  padding-top: 0;
+}
+
+/* Profile-er injectStyles-e .cma-profile-posts gap:12px ache —
+   tai ekhane beshi specificity diye gap 0 koro. */
+#cmaProfileTabContent .cma-profile-posts {
+  gap: 0;
+  margin: 0 calc(-1 * var(--cma-pad));
+}
+
+.cma-empty-feed {
+  padding: 35px 15px;
+  text-align: center;
+  color: var(--cma-muted);
+}
+
+.cma-empty-icon {
+  margin-bottom: 12px;
+  color: var(--cma-green);
+  font-size: 30px;
+}
+
+.cma-empty-feed p {
+  margin: 0 0 7px;
+  color: var(--cma-text);
+  font-weight: 700;
+}
+
+.cma-empty-feed span {
+  font-size: 12px;
+}
+
+.cma-empty-message {
+  padding: 20px 10px;
+  text-align: center;
+  color: var(--cma-muted);
+  font-size: 13px;
+}
+
+/* 7. POST CARD — Facebook Lite-style: flat, edge-to-edge.
+   Kono rounded corner, shadow ba side margin na — post gulo
+   akdom kinara gheshe, majhe khali halka 1px tan (FB Lite-er moto,
+   8px grey gap na). */
+.cma-post-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 0;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--cma-border);
+  border-radius: 0;
+  background: var(--cma-card);
+  color: var(--cma-text);
+  overflow: hidden;
+}
+
+.cma-post-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+}
+
+/* Avatar ring = presence: active hole theme accent (light-e lal,
+   dark-e nil — var(--cma-mint)), offline hole dhushor. */
+.cma-post-header .cma-avatar.cma-presence-on {
+  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px var(--cma-mint);
+}
+
+.cma-post-header .cma-avatar.cma-presence-off {
+  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px var(--cma-presence-off);
+}
+
+.cma-post-author {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cma-post-author strong {
+  color: var(--cma-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cma-post-author span {
+  color: var(--cma-muted);
+  font-size: 10px;
+}
+
+/* @username — post/comment/preview/who-reacted; tap korle profile-e jay. */
+.cma-post-user {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Post card-e tag: "with @user1, @user2 +N more". */
+.cma-post-tagged {
+  color: var(--cma-muted);
+  font-size: 11px;
+}
+
+.cma-post-tagged .cma-post-user {
+  font-size: 11px;
+}
+
+/* Post card-e check in: pin + jayga, alada subtle line. */
+.cma-post-location {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cma-muted);
+  font-size: 11px;
+}
+
+.cma-post-location svg {
+  width: 12px;
+  height: 12px;
+  min-width: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-cc-user {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+  flex-shrink: 1;
+}
+
+.cma-who-user {
+  color: var(--cma-muted);
+  font-size: 12px;
+}
+
+.cma-cp-user {
+  color: var(--cma-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cma-post-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--cma-soft);
+  color: var(--cma-mint);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.cma-post-menu {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: var(--cma-muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cma-post-caption {
+  margin: 12px 14px;
+  color: var(--cma-text);
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.cma-post-image {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: 0;
+  margin: 0 0 12px;
+}
+
+/* Feed-er video post: autoplay muted, tap-e sound on/off. */
+.cma-post-video-wrap {
+  position: relative;
+  margin: 0 0 12px;
+  background: #000;
+}
+
+.cma-post-video {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+  background: #000;
+  margin: 0;
+  cursor: pointer;
+}
+
+.cma-video-sound {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.cma-video-sound svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 8. REACTIONS */
+
+.cma-reactions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 11px 0;
+}
+
+.cma-reactions button {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--cma-border);
+  border-radius: 50%;
+  background: var(--cma-panel);
+  color: var(--cma-text);
+  font-size: 17px;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.cma-reactions button:active {
+  transform: scale(0.94);
+}
+
+.cma-reactions button.active,
+.cma-reactions button[aria-pressed="true"] {
+  background: #3B82F635;
+  border-color: var(--cma-green);
+}
+
+/* 8b. FACEBOOK-STYLE REACTIONS (Like + long-press picker + summary) */
+
+.cma-react-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 2px 14px 6px;
+}
+
+.cma-react-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  cursor: pointer;
+  width: auto;
+}
+
+.cma-react-summary:empty {
+  display: none;
+}
+
+.cma-rs-comments {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cma-rs-comments:empty {
+  display: none;
+}
+
+.cma-rs-emojis {
+  display: flex;
+  align-items: center;
+}
+
+.cma-rs-emojis span {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  background: var(--cma-panel);
+  border: 1.5px solid var(--cma-bg);
+  border-radius: 50%;
+  margin-left: -5px;
+}
+
+.cma-rs-emojis span:first-child {
+  margin-left: 0;
+}
+
+.cma-rs-count {
+  font-size: 13px;
+  color: var(--cma-muted);
+  font-weight: 600;
+}
+
+.cma-react-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 14px 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cma-border);
+}
+
+.cma-like-btn,
+.cma-action-btn {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 4px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.cma-like-btn:active,
+.cma-action-btn:active {
+  transform: scale(0.96);
+  background: var(--cma-panel);
+}
+
+.cma-like-btn.cma-liked {
+  color: var(--cma-red);
+}
+
+.cma-like-btn .cma-like-emoji,
+.cma-action-btn .cma-action-emoji {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* Action button-er icon: asol SVG icon (emoji na) — thumb /
+   comment / share — stroke currentColor, button-er ronger sathe mile. */
+.cma-like-emoji svg,
+.cma-action-emoji svg,
+.cma-clike-emoji svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Long-press picker (6 emoji) */
+.cma-react-picker {
+  position: fixed;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--cma-panel);
+  border: 1px solid var(--cma-border);
+  border-radius: 999px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  padding: 6px 8px;
+}
+
+.cma-react-picker button {
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.cma-react-picker button:hover,
+.cma-react-picker button:active {
+  transform: scale(1.25);
+}
+
+.cma-react-picker button.sel {
+  background: #1877F21A;
+  box-shadow: 0 0 0 2px #1877F2;
+}
+
+/* Ke ke react dise — modal */
+.cma-who-reacted {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.cma-who-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+}
+
+.cma-who-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 70vh;
+  background: var(--cma-bg);
+  color: var(--cma-text);
+  border-radius: 20px 20px 0 0;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.cma-who-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--cma-border);
+  font-size: 16px;
+}
+
+.cma-who-head button {
+  border: 0;
+  background: none;
+  color: var(--cma-text);
+  font-size: 24px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.cma-who-list {
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.cma-who-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px;
+}
+
+.cma-who-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.cma-who-avatar--empty {
+  background: var(--cma-border);
+}
+
+.cma-who-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cma-who-emoji {
+  font-size: 20px;
+}
+
+.cma-who-empty {
+  text-align: center;
+  color: var(--cma-muted);
+  padding: 24px 0;
+  font-size: 14px;
+}
+
+/* Comment reaction badge (bubble-er kunai) */
+.cma-creact-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid var(--cma-border);
+  border-radius: 999px;
+  background: var(--cma-panel);
+  padding: 1px 6px 1px 4px;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.cma-creact-badge .cma-rs-emojis span {
+  width: 15px;
+  height: 15px;
+  font-size: 10px;
+  border-width: 1px;
+}
+
+.cma-creact-badge .cma-rs-count {
+  font-size: 11px;
+}
+
+/* Comment Like button */
+.cma-clike-btn.cma-liked {
+  color: #1877F2 !important;
+  font-weight: 700;
+}
+
+/* 8c. COMMENT CARD — Option 2 (CMA Card): prottek comment
+   alada white card — avatar (laal ring) + naam + time header,
+   niche comment text, tar niche action row (Like / Reply /
+   Edit / Delete, ar dan dike reaction badge pill). */
+.cma-comment-card {
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 2px 10px rgba(15, 27, 51, 0.06);
+}
+
+.cma-cc-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.cma-cc-avatar-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.cma-cc-avatar {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  background: var(--cma-avatar);
+}
+
+/* Comment avatar ring = presence (post-er motoi). */
+.cma-cc-avatar.cma-presence-on {
+  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px var(--cma-mint);
+}
+
+.cma-cc-avatar.cma-presence-off {
+  box-shadow: 0 0 0 2px var(--cma-card), 0 0 0 4px var(--cma-presence-off);
+}
+
+.cma-cc-avatar--empty {
+  display: block;
+}
+
+.cma-cc-name {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.cma-cc-time {
+  margin-left: auto;
+  color: var(--cma-muted);
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cma-cc-body {
+  font-size: 13px;
+  line-height: 1.5;
+  margin-top: 9px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.cma-cc-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid var(--cma-border);
+}
+
+.cma-cc-actions .cma-clike-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cma-cc-reply {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-cc-edit {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-cc-delete {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cma-danger);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Badge ekhon bubble-er konay absolute na — action row-er
+   dan dike pill hishebe boshe. */
+.cma-cc-actions .cma-creact-badge {
+  position: static;
+  margin-left: auto;
+}
+
+/* 9. COMMENT PREVIEW */
+
+.cma-comment-preview {
+  min-width: 0;
+  padding: 0;
+  margin: 0 14px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--cma-text);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.cma-comment-preview-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.cma-cp-avatar {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--cma-avatar);
+}
+
+.cma-cp-avatar--empty {
+  display: block;
+}
+
+.cma-cp-bubble {
+  flex: 1;
+  min-width: 0;
+  background: var(--cma-bubble);
+  border-radius: 14px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+.cma-cp-bubble strong {
+  display: block;
+  color: var(--cma-text);
+  font-size: 12px;
+  margin-bottom: 1px;
+}
+
+.cma-cp-bubble span {
+  color: var(--cma-text);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* 10. COMMENT ACTION */
+
+.cma-view-comments {
+  display: inline-block;
+  margin-top: 9px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--cma-green);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 11. COMMENT BAR */
+
+button.cma-comment-input {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: calc(100% - 28px);
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 16px;
+  margin: 12px 14px 0;
+
+  border: 1px solid var(--cma-border);
+  border-radius: 28px;
+  outline: none;
+
+  background: var(--cma-bubble);
+  color: var(--cma-muted);
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+button.cma-comment-input:active {
+  background: var(--cma-deep);
+  border-color: var(--cma-mint);
+}
+
+.cma-comment-placeholder {
+  flex: 1;
+  min-width: 0;
+  color: var(--cma-muted);
+  font-size: 13px;
+  text-align: left;
+}
+
+.cma-comment-send-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  color: var(--cma-mint);
+  font-size: 21px;
+  line-height: 1;
+}
+
+/* 12. COMMENT SHEET */
+
+#cmaCommentsSheet {
+  box-sizing: border-box;
+  padding: 16px;
+}
+
+#cmaCommentsSheet #cmaCommentsList {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+/* 13. COMMENT COMPOSE AREA */
+
+.cma-comment-compose {
+  display: flex;
+  align-items: flex-end;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 0 0;
+}
+
+#cmaCommentsSheet #cmaCommentInput {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  max-height: 120px;
+  height: 40px;
+
+  padding: 10px 13px;
+  margin: 0;
+
+  border: 0;
+  outline: none;
+  border-radius: 18px;
+  resize: none;
+
+  overflow-x: hidden;
+  overflow-y: hidden;
+
+  background: var(--cma-card, var(--cma-card));
+  color: var(--cma-text);
+
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#cmaCommentsSheet #cmaCommentInput::placeholder {
+  color: var(--cma-muted);
+}
+
+.cma-comment-compose button {
+  flex-shrink: 0;
+  min-width: 42px;
+  min-height: 40px;
+  padding: 0 10px;
+
+  border: none;
+  border-radius: 15px;
+  background: var(--cma-green);
+  color: #FFFFFF;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cma-comment-compose button:active {
+  opacity: 0.75;
+}
+
+/* 14. COMMENT AND REPLY CONTENT */
+
+.cma-comment-preview,
+.cma-comment-preview-item,
+#cmaCommentsList {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+#cmaCommentsList button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+#cmaCommentsList img {
+  flex-shrink: 0;
+}
+
+/* 15. PROFILE COMPOSER */
+
+.cma-profile-composer,
+.cma-composer.cma-profile-composer {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 0 15px;
+  padding: 18px 16px;
+  border: 1px solid var(--cma-border);
+  border-radius: 17px;
+  background: var(--cma-card);
+  box-sizing: border-box;
+}
+
+.cma-profile-composer .cma-composer-top,
+.cma-profile-composer .cma-composer-bottom {
+  width: 100%;
+}
+
+.cma-profile-composer .cma-post-input,
+.cma-profile-composer .cma-composer-pill {
+  width: 100%;
+  min-width: 0;
+}
+
+/* 16. PROFILE FEED WIDTH */
+
+#cmaProfileTabContent,
+.cma-profile-posts,
+#cmaProfilePosts,
+#cmaUserPosts {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#cmaProfilePosts .cma-post-card,
+#cmaUserPosts .cma-post-card,
+.cma-profile-posts .cma-post-card {
+  width: 100%;
+}
+
+/* 17. COMMUNITY NOTICE */
+
+.cma-community-notice {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 20px;
+  /* Create Post screen (10000) + tar sheet (10001)-er uporeo
+     toast dekhte hobe — na hole error chokhe porbe na. */
+  z-index: 10002;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: var(--cma-card);
+  color: var(--cma-text);
+  font-size: 13px;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: 0.2s ease;
+}
+
+.cma-community-notice.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.cma-community-notice[data-type="error"] {
+  color: var(--cma-danger);
+}
+
+/* 18. GENERAL ELEMENTS */
+
+.cma-community button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cma-community img {
+  max-width: 100%;
+}
+
+.cma-community input,
+.cma-community textarea,
+.cma-community button {
+  font-family: inherit;
+}
+
+.cma-community button:focus-visible,
+.cma-community input:focus-visible,
+.cma-community textarea:focus-visible {
+  outline: 2px solid var(--cma-mint);
+  outline-offset: 2px;
+}
+
+/* 19. MOBILE RESPONSIVE */
+
+@media (max-width: 380px) {
+  .cma-community {
+    --cma-pad: 11px;
+  }
+
+  .cma-header-title {
+    font-size: 17px;
+  }
+
+  .cma-nav-item {
+    font-size: 9px;
+    min-height: 50px;
+  }
+
+  .cma-nav-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  /* Post card: shudhu upore-niche padding — side padding dile
+     chobi + lekha kinara theke shore jeto (fullfill hoto na). */
+  .cma-post-card {
+    padding: 12px 0;
+  }
+
+  .cma-composer,
+  .cma-profile-composer {
+    padding: 16px 14px;
+  }
+
+  .cma-reactions {
+    gap: 8px;
+  }
+
+  button.cma-comment-input {
+    min-height: 46px;
+    padding: 9px 14px;
+  }
+}
+
+/* 20. EXTRA SMALL SCREEN */
+
+@media (max-width: 340px) {
+  .cma-community {
+    --cma-pad: 9px;
+  }
+
+  .cma-header-title {
+    font-size: 15px;
+  }
+
+  .cma-nav-item {
+    font-size: 8px;
+    gap: 4px;
+  }
+
+  .cma-nav-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .cma-navigation {
+    padding: 7px var(--cma-pad) 0;
+  }
+
+  /* Post card: shudhu upore-niche padding — side padding na. */
+  .cma-post-card {
+    padding: 10px 0;
+  }
+
+  .cma-composer,
+  .cma-profile-composer {
+    padding: 14px 12px;
+  }
+
+  button.cma-comment-input {
+    font-size: 12px;
+  }
+}
+
+/* 21. TABLET AND DESKTOP */
+
+@media (min-width: 700px) {
+  .cma-community {
+    --cma-pad: 24px;
+    padding: 0 var(--cma-pad) 20px;
+  }
+
+  .cma-header,
+  .cma-navigation,
+  .cma-composer,
+  .cma-section-title,
+  .cma-story-row,
+  .cma-feed-list {
+    max-width: 850px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .cma-header-title {
+    font-size: 22px;
+  }
+
+  .cma-nav-item {
+    font-size: 12px;
+  }
+
+  .cma-nav-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .cma-profile-composer,
+  .cma-profile-posts,
+  #cmaProfilePosts,
+  #cmaUserPosts {
+    max-width: 850px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Create Post screen: desktop-e dim backdrop + majhkhane card. */
+  .cma-create-overlay {
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 16px;
+  }
+
+  .cma-create-sheet {
+    width: 100%;
+    max-width: 560px;
+    min-height: 0;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    border-radius: 18px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+  }
+
+  .cma-create-sub-card {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(480px, calc(100% - 32px));
+    max-height: 70vh;
+    border-radius: 18px;
+  }
+}
+
+/* =========================================
+   PROFILE COVER + AVATAR
+========================================= */
+
+.cma-profile-hero {
+  position: relative;
+  width: 100%;
+  margin-bottom: 55px;
+  overflow: visible;
+}
+
+.cma-profile-cover {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  margin-bottom: 0;
+  border-radius: 20px;
+  overflow: visible;
+  isolation: isolate;
+  background: linear-gradient(135deg, var(--cma-panel), var(--cma-deep), var(--cma-green));
+  cursor: pointer;
+}
+
+.cma-profile-cover > img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+.cma-profile-avatar {
+  position: absolute;
+  left: 17px;
+  bottom: -43px;
+  z-index: 20;
+
+  width: 86px;
+  height: 86px;
+  min-width: 86px;
+
+  border: none;
+  border-radius: 50%;
+  box-shadow: none;
+
+  background: var(--cma-card);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+  font-size: 35px;
+
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.cma-profile-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.cma-profile-hero,
+.cma-profile-cover,
+.cma-profile-avatar {
+  box-sizing: border-box;
+}
+
+
+
+/* HIDE MAIN BOTTOM NAVIGATION ON COMMUNITY PAGES
+   (higher specificity than the inline "html body .cma-bottom-nav" rule) */
+html body.community-active .cma-bottom-nav {
+  display: none !important;
+}
+
+html body.community-active {
+  padding-bottom: 0 !important;
+}
+
+
+/* ==================================================
+   REELS — vertical full-screen video (9:16),
+   ekta kore scroll-snap-e. Sound toggle, caption +
+   @username overlay, dan dike action rail.
+   ================================================== */
+
+.cma-reels-page {
+  display: flex;
+  flex-direction: column;
+  /* Puro viewport jure thakbe (fixed): upore dhushor band ar
+     niche shada strip — duitai main viewport-er sathe na
+     milar karone hoto (body-r 110px bottom padding + dvh).
+     Fixed hole main viewport-er sathe lege thake, video
+     ekdom kinara porjonto jay.
+     height:100dvh SORIYE DEWA HOYECHE (2026-12-07): fixed
+     main-e inset:0 (top:0 + bottom:0) thaklei puro viewport
+     jure jay; height:100dvh thakle Chrome dvh hisab-e main-ke
+     viewport-er cheye chhoto kore fele — upore ~25px ar niche
+     ~15px shada strip pore (screenshot-e mapa). */
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  overflow: hidden;
+  /* Video kalo, tai main-er background-o kalo — video jekhane
+     na pouchay, sekhane kalo dekhabe, shada na. */
+  background: #000;
+}
+
+/* Reels khola thakle body + innerPage kalo — main-er baireo
+   kono shada strip thakle kalo dekhabe (video-r moto). Class-ta
+   feed.js (renderReels + cma:navigate) toggle kore. */
+body.cma-reels-open,
+body.cma-reels-open #innerPage {
+  background: #000 !important;
+}
+
+.cma-reels-page .cma-navigation {
+  flex-shrink: 0;
+}
+
+/* Reels page: Facebook-er moto — nav ekdom upore (tab bar), tar
+   niche "Reels" title row; duitai video-r upore vasbe, nijera
+   kono jayga nibe na. Shada background soriye gradient + shada
+   icon/text, jate video-r upore pora jay. Main-er padding 0, tai
+   header/nav-er bleed (calc + negative margin) soriye shadha
+   100% width — naile 22px overflow hobe. */
+.cma-reels-page .cma-header {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  margin: 0;
+  /* Uporer dhushor band-er karon chilo ei gradient — video-r
+     upore gradient dile band-er moto dekha jay. Puro transparent
+     rakho; porar jonno title/icon-e shadow-e jothesto. */
+  background: transparent;
+  color: #fff;
+}
+
+.cma-reels-page .cma-header .cma-green {
+  color: #fff;
+}
+
+.cma-reels-page .cma-header .cma-icon-button {
+  background: rgba(0, 0, 0, 0.35);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+
+/* Facebook-er "Reels" title — boro, mota, shada. */
+.cma-reels-page .cma-reels-title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.cma-reels-page .cma-header .cma-back-arrow {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+}
+
+.cma-reels-page .cma-navigation {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  margin: 0;
+  /* Header-er motoi: gradient soriye puro transparent — upore
+     kono dhushor band thakbe na, video-i dekhabe. */
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
+}
+
+/* Facebook Reels-e time dekhay na — author-er pashe shudhu
+   naam + @username + caption. */
+.cma-reels-page .cma-reel-time {
+  display: none;
+}
+
+.cma-reels-page .cma-navigation .cma-nav-item {
+  color: rgba(255, 255, 255, 0.75);
+  /* Gradient nai, tai alo video-te icon porar jonno shadow. */
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+}
+
+.cma-reels-page .cma-navigation .cma-nav-item.active {
+  color: #fff;
+  border-bottom-color: #fff;
+  box-shadow: none;
+}
+
+/* Header + nav (~103px) video-r upore vashe, tai sound button-ta
+   oder niche namate hobe — naile header-er pichone lukabe. */
+.cma-reels-page .cma-reel-sound {
+  top: 112px;
+}
+
+.cma-reels {
+  /* Facebook Reels-er moto full-screen: feed-ta puro viewport
+     jure thakbe (header/nav video-r upore vasbe, jayga nibe na),
+     tai prottek reel puro screen-e dekhabe. */
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.cma-reels::-webkit-scrollbar {
+  display: none;
+}
+
+.cma-reel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  background: #000;
+  overflow: hidden;
+}
+
+.cma-reel-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #000;
+}
+
+.cma-reel-sound {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+}
+
+/* Tap kore pause/play korle majhkhane jeta dekhabe (Facebook-er moto). */
+.cma-reel-play-state {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.8);
+  z-index: 4;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.cma-reel-play-state.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.cma-reel-play-state svg {
+  width: 34px;
+  height: 34px;
+}
+
+.cma-reel-overlay {
+  position: absolute;
+  left: 0;
+  right: 64px;
+  bottom: 0;
+  z-index: 2;
+  padding: 12px 14px 18px;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.65),
+    rgba(0, 0, 0, 0)
+  );
+  color: #fff;
+  pointer-events: none;
+}
+
+.cma-reel-author {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.cma-reel-author .cma-avatar {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.cma-reel-author-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.cma-reel-author-text button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+}
+
+.cma-reel-author-text button strong {
+  font-size: 15px;
+}
+
+.cma-reel-author-text .cma-post-user {
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+}
+
+.cma-reel-time {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+}
+
+.cma-reel-caption {
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #fff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cma-reel-actions {
+  position: absolute;
+  right: 8px;
+  bottom: 90px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.cma-reel-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+.cma-reel-action .cma-like-emoji,
+.cma-reel-action .cma-action-emoji {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cma-reel-action .cma-like-emoji svg,
+.cma-reel-action .cma-action-emoji svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-reel-action.cma-liked .cma-like-emoji {
+  background: var(--cma-red);
+}
+
+.cma-reel-action.cma-liked .cma-like-emoji svg {
+  fill: #fff;
+  stroke: #fff;
+}
+
+.cma-reel-count {
+  min-height: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* Composer-er video preview (photo preview-er motoi). */
+.cma-composer-media video {
+  display: block;
+}
+
+.cma-composer-media button[data-cma-remove-video] {
+  display: block;
+  margin-top: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--cma-red);
+  font-size: 13px;
+  font-weight: 600;
+}

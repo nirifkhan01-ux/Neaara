@@ -1,0 +1,772 @@
+/* =========================================================
+   CMA THEME: Day (white+red, default) / Night (dark blue)
+   Night mode = html[data-theme="dark"]
+   Community page-er dark blue palette-er moto
+   ========================================================= */
+
+/* ---- Toggle button (both themes) ---- */
+html body .cma-actions .theme-btn{font-size:20px !important;line-height:1 !important}
+.theme-btn .ic-moon{display:none}
+html[data-theme="dark"]:not(#_) .theme-btn .ic-sun{display:none}
+html[data-theme="dark"]:not(#_) .theme-btn .ic-moon{display:inline}
+.theme-btn svg{width:22px;height:22px}
+
+/* ---- Variables ---- */
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --c1:#4c93ff; --c2:#2563eb; --c3:#1d4fbf; --gold:#7db1ff;
+  --ink:#ffffff; --mut:#9fb0d0; --soft:#12234a; --line:#1f3263;
+  --sh-red:0 14px 30px -10px rgba(37,99,235,.6);
+  --sh-card:0 18px 40px -24px rgba(0,0,0,.7);
+  --bg:#070d1f; --deep:#050a18; --panel:#0f1d3f; --card:#0e1a36; --border:#1f3263;
+  --green:#3b82f6; --mint:#7db1ff; --white:#ffffff; --muted:#9fb0d0;
+  --grad:linear-gradient(135deg,#4c93ff,#2563eb);
+}
+html[data-theme="dark"]:not(#_) meta{color-scheme:dark}
+
+/* ---- Page background ---- */
+html[data-theme="dark"]:not(#_) body{
+  background:radial-gradient(70% 38% at 50% 0%,rgba(59,130,246,.16),transparent 70%),
+             radial-gradient(60% 30% at 100% 45%,rgba(59,130,246,.07),transparent 70%),#070d1f !important;
+  color:#fff !important;
+}
+
+/* ---- Header ---- */
+html[data-theme="dark"]:not(#_) body .cma-acs-header{
+  background:rgba(7,13,31,.88) !important;
+  border-bottom:1px solid #1f3263 !important;
+  box-shadow:0 8px 26px -20px rgba(0,0,0,.9) !important}
+html[data-theme="dark"]:not(#_) body .cma-actions button,
+html[data-theme="dark"]:not(#_) body .cma-actions .guide-btn{
+  background:#0f1d3f !important;color:#7db1ff !important;
+  box-shadow:inset 0 0 0 1px #1f3263 !important}
+html[data-theme="dark"]:not(#_) body .cma-actions .menu-btn{
+  background:linear-gradient(135deg,#4c93ff,#2563eb) !important;color:#fff !important;
+  box-shadow:var(--sh-red) !important}
+html[data-theme="dark"]:not(#_) body .cma-search input{
+  background:#0e1a36 !important;border-color:#1f3263 !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-search input::placeholder{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-search button{
+  background:linear-gradient(135deg,#4c93ff,#2563eb) !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .mobile-menu{
+  background:#0e1a36 !important;border-color:#1f3263 !important;
+  box-shadow:0 24px 50px -18px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .mobile-menu a{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .mobile-menu a:active,
+html[data-theme="dark"]:not(#_) body .mobile-menu a:hover{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-acs-header .desktop-nav a{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-acs-header .desktop-nav a:hover{background:#12234a !important;color:#7db1ff !important}
+
+/* ---- Hero / banner ---- */
+html[data-theme="dark"]:not(#_) body .cma-hero .banner{
+  background:linear-gradient(150deg,#050a18,#1d4fbf) !important;
+  box-shadow:0 24px 44px -26px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .cma-hero .cma-banner-art{
+  background:radial-gradient(60% 45% at 85% 8%,rgba(125,177,255,.35),transparent 70%),
+             radial-gradient(70% 55% at 0% 100%,rgba(59,130,246,.5),transparent 70%),
+             linear-gradient(150deg,#050a18 0%,#12234a 48%,#2563eb 100%) !important}
+html[data-theme="dark"]:not(#_) body .cma-hero .cma-banner-art p{background:#0f1d3f !important;color:#7db1ff !important}
+
+/* ---- Intro card ---- */
+html[data-theme="dark"]:not(#_) body .cma-intro-inner{
+  background:#0e1a36 !important;border-color:#1f3263 !important;
+  box-shadow:0 26px 50px -26px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .intro-chip{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .intro-chip i{background:#3b82f6 !important}
+html[data-theme="dark"]:not(#_) body .cma-intro h1{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-intro h1 em,
+html[data-theme="dark"]:not(#_) body .cma-section header h2 em,
+html[data-theme="dark"]:not(#_) body .cma-course-band header h2 em,
+html[data-theme="dark"]:not(#_) body .cma-testimonials header h2 em{
+  background:linear-gradient(135deg,#4c93ff,#7db1ff) !important;
+  -webkit-background-clip:text !important;background-clip:text !important;color:transparent !important}
+html[data-theme="dark"]:not(#_) body .cma-intro p{color:#9fb0d0 !important}
+
+/* ---- Buttons ---- */
+html[data-theme="dark"]:not(#_) body .cma-primary{
+  background:linear-gradient(135deg,#3b82f6,#2563eb) !important;color:#fff !important;
+  box-shadow:var(--sh-red),inset 0 1px 0 rgba(255,255,255,.25) !important}
+html[data-theme="dark"]:not(#_) body .cma-secondary,
+html[data-theme="dark"]:not(#_) body .cma-outline{
+  background:#0f1d3f !important;color:#7db1ff !important;border-color:#1f3263 !important;
+  box-shadow:0 10px 22px -16px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .cma-secondary .btn-ic,
+html[data-theme="dark"]:not(#_) body .cma-outline .btn-ic{background:#12234a !important}
+html[data-theme="dark"]:not(#_) body .ripple{background:rgba(59,130,246,.3) !important}
+
+/* ---- Feature cards ---- */
+html[data-theme="dark"]:not(#_) body .cma-features a,
+html[data-theme="dark"]:not(#_) body .cma-class-grid a,
+html[data-theme="dark"]:not(#_) body .step,
+html[data-theme="dark"]:not(#_) body .cma-cards>a,
+html[data-theme="dark"]:not(#_) body .cma-teacher-card,
+html[data-theme="dark"]:not(#_) body .cma-review-card,
+html[data-theme="dark"]:not(#_) body .cma-free-classes .cma-videos>a,
+html[data-theme="dark"]:not(#_) body .faq{
+  background:#0e1a36 !important;border-color:#1f3263 !important;color:#fff !important;
+  box-shadow:0 18px 40px -24px rgba(0,0,0,.75) !important}
+html[data-theme="dark"]:not(#_) body .cma-features a{background:linear-gradient(180deg,#0f1d3f,#0e1a36) !important}
+html[data-theme="dark"]:not(#_) body .cma-features .feature-icon,
+html[data-theme="dark"]:not(#_) body .cma-class-grid b,
+html[data-theme="dark"]:not(#_) body .step .n{
+  background:linear-gradient(145deg,#4c93ff,#2563eb) !important;color:#fff !important;
+  box-shadow:0 10px 18px -8px rgba(37,99,235,.75) !important}
+html[data-theme="dark"]:not(#_) body .cma-class-grid .go,
+html[data-theme="dark"]:not(#_) body .cma-features .go{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-class-grid .disabled b{background:#1a2a52 !important;color:#6c7fa6 !important}
+
+/* ---- Section headings / text ---- */
+html[data-theme="dark"]:not(#_) body .cma-section>header small,
+html[data-theme="dark"]:not(#_) body .cma-course-band header small,
+html[data-theme="dark"]:not(#_) body .cma-testimonials header small{
+  background:#12234a !important;color:#7db1ff !important;box-shadow:none !important}
+html[data-theme="dark"]:not(#_) body .cma-section header h2,
+html[data-theme="dark"]:not(#_) body .cma-course-band header h2,
+html[data-theme="dark"]:not(#_) body .cma-testimonials header h2,
+html[data-theme="dark"]:not(#_) body .step h3,
+html[data-theme="dark"]:not(#_) body .cma-cards .course-card-copy h3,
+html[data-theme="dark"]:not(#_) body .teacher-caption b,
+html[data-theme="dark"]:not(#_) body .cma-app h2,
+html[data-theme="dark"]:not(#_) body .cma-app h3{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-section header p,
+html[data-theme="dark"]:not(#_) body .cma-course-band header p,
+html[data-theme="dark"]:not(#_) body .cma-testimonials header p,
+html[data-theme="dark"]:not(#_) body .step p,
+html[data-theme="dark"]:not(#_) body .faq p,
+html[data-theme="dark"]:not(#_) body .teacher-caption small,
+html[data-theme="dark"]:not(#_) body .cma-app p,
+html[data-theme="dark"]:not(#_) body .cma-brand p{color:#9fb0d0 !important}
+
+/* ---- Course band / testimonials sections ---- */
+html[data-theme="dark"]:not(#_) body .cma-course-band{background:linear-gradient(180deg,#0a1530,#070d1f) !important}
+html[data-theme="dark"]:not(#_) body .cma-testimonials{background:linear-gradient(180deg,#070d1f,#0a1530) !important}
+html[data-theme="dark"]:not(#_) body .cma-course-band header small{background:#0f1d3f !important}
+html[data-theme="dark"]:not(#_) body .cma-tabs a{background:#0f1d3f !important;color:#fff !important;border-color:#1f3263 !important;box-shadow:none !important}
+html[data-theme="dark"]:not(#_) body .cma-tabs a:first-child{
+  background:linear-gradient(135deg,#3b82f6,#2563eb) !important;border-color:transparent !important;box-shadow:var(--sh-red) !important}
+html[data-theme="dark"]:not(#_) body .cma-cards .course-card-copy small,
+html[data-theme="dark"]:not(#_) body .cma-cards .course-card-copy span{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .teacher-photo{background:linear-gradient(160deg,#12234a,#0e1a36) !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .teacher-caption{background:#0e1a36 !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-carousel-controls button{background:#0f1d3f !important;color:#7db1ff !important;box-shadow:none !important}
+
+/* ---- Marquee ---- */
+html[data-theme="dark"]:not(#_) body .cma-marquee{background:linear-gradient(90deg,#1d4fbf,#2563eb,#4c93ff) !important;box-shadow:0 14px 30px -16px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .mq-grp i{color:#cfe1ff !important}
+
+/* ---- FAQ ---- */
+html[data-theme="dark"]:not(#_) body .faq[open]{border-color:#3b82f6 !important}
+html[data-theme="dark"]:not(#_) body .faq summary{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .faq summary::after{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .faq[open] summary::after{background:#2563eb !important;color:#fff !important}
+
+/* ---- AI / app / join blocks ---- */
+html[data-theme="dark"]:not(#_) body .cma-ai{
+  background:radial-gradient(70% 90% at 90% 0%,rgba(59,130,246,.4),transparent 60%),
+             radial-gradient(60% 80% at 0% 100%,rgba(37,99,235,.3),transparent 60%),
+             linear-gradient(160deg,#050a18,#0f1d3f) !important}
+html[data-theme="dark"]:not(#_) body .cma-ai-copy h2 em{background:linear-gradient(135deg,#7db1ff,#4c93ff) !important;-webkit-background-clip:text !important;background-clip:text !important}
+html[data-theme="dark"]:not(#_) body .cma-ai-copy small{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .ai-orbit{background:linear-gradient(135deg,#7db1ff,#2563eb) !important;box-shadow:0 10px 20px -8px rgba(37,99,235,.8) !important}
+html[data-theme="dark"]:not(#_) body .ai-robot{filter:drop-shadow(0 14px 24px rgba(59,130,246,.55)) !important}
+html[data-theme="dark"]:not(#_) body .cma-home .container.cma-app{
+  background:linear-gradient(130deg,#0f1d3f,#0e1a36) !important;border-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .cma-app-copy>small{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-app-device{border-color:#1f3263 !important;background:#050a18 !important}
+html[data-theme="dark"]:not(#_) body .app-device-screen{background:linear-gradient(160deg,#0f1d3f,#12234a) !important}
+html[data-theme="dark"]:not(#_) body .app-device-screen b{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .app-device-screen span{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-app-button{background:linear-gradient(135deg,#3b82f6,#2563eb) !important;box-shadow:0 10px 18px -8px rgba(37,99,235,.7) !important}
+html[data-theme="dark"]:not(#_) body .cma-home .container.cma-join{
+  background:radial-gradient(80% 100% at 100% 0%,rgba(59,130,246,.45),transparent 60%),linear-gradient(150deg,#050a18,#0f1d3f) !important}
+html[data-theme="dark"]:not(#_) body .cma-join a:first-of-type{background:linear-gradient(135deg,#3b82f6,#2563eb) !important;box-shadow:var(--sh-red) !important}
+
+/* ---- Footer ---- */
+html[data-theme="dark"]:not(#_) body .footer{background:linear-gradient(160deg,#050a18,#0a1530) !important;border-top:1px solid #1f3263 !important}
+
+/* ---- Bottom nav ---- */
+html[data-theme="dark"]:not(#_) body .cma-bottom-nav{
+  background:rgba(14,26,54,.92) !important;border-color:#1f3263 !important;
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .cma-bottom-nav a{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-bottom-nav a.active{
+  color:#fff !important;background:linear-gradient(135deg,#3b82f6,#2563eb) !important;
+  box-shadow:0 14px 30px -10px rgba(37,99,235,.6) !important}
+
+/* ---- Splash intro ---- */
+html[data-theme="dark"]:not(#_) #cmaIntro .half{background:radial-gradient(90% 70% at 50% 40%,#12234a,#0a1530 70%,#070d1f) !important}
+html[data-theme="dark"]:not(#_) #cmaIntro .ttl{color:#fff !important}
+html[data-theme="dark"]:not(#_) #cmaIntro .ttl .l2{color:#4c93ff !important}
+html[data-theme="dark"]:not(#_) #cmaIntro .tg{color:#7db1ff !important}
+
+/* smooth switch */
+html.theme-anim body, html.theme-anim body *{transition:background-color .25s,color .25s,border-color .25s !important}
+
+
+/* =========================================================
+   V2: logo, all-blue buttons, Game Changer, Reviews, About
+   ========================================================= */
+/* logo: transparent, dark-mode-er jonno shada version */
+html[data-theme="dark"]:not(#_) body .cma-acs-header .brand img{content:url("../header-logo-dark.png");background:none !important;padding:0 !important;border-radius:0 !important}
+
+/* ---- ALL buttons = blue ---- */
+html[data-theme="dark"]:not(#_) body .cma-primary,
+html[data-theme="dark"]:not(#_) body .cma-secondary,
+html[data-theme="dark"]:not(#_) body .cma-outline,
+html[data-theme="dark"]:not(#_) body #homePage .cma-secondary,
+html[data-theme="dark"]:not(#_) body .cma-intro .cma-secondary,
+html[data-theme="dark"]:not(#_) body .cma-intro .cma-intro-actions .cma-secondary,
+html[data-theme="dark"]:not(#_) body .cma-st-cta,
+html[data-theme="dark"]:not(#_) body .cma-app-button,
+html[data-theme="dark"]:not(#_) body .rv-x,
+html[data-theme="dark"]:not(#_) #cinTop{
+  background:linear-gradient(135deg,#3b82f6,#2563eb) !important;color:#fff !important;
+  border:1px solid #4c93ff !important;
+  box-shadow:0 14px 30px -10px rgba(37,99,235,.6) !important}
+html[data-theme="dark"]:not(#_) body .cma-intro .cma-secondary:hover{border-color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-secondary .btn-ic,
+html[data-theme="dark"]:not(#_) body .cma-outline .btn-ic,
+html[data-theme="dark"]:not(#_) body .cma-primary .btn-ic{background:rgba(255,255,255,.22) !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-class-grid .go,
+html[data-theme="dark"]:not(#_) body #homePage .cma-features .go,
+html[data-theme="dark"]:not(#_) body .cc-go{background:#2563eb !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) #cinRibbon{background:linear-gradient(180deg,#4c93ff,#1d4fbf) !important}
+html[data-theme="dark"]:not(#_) body .cma-testimonials .cma-st-cta small{color:#dbe8ff !important}
+
+/* ---- Game Changer 2.0 ---- */
+html[data-theme="dark"]:not(#_) body #cma-courses{
+  background:radial-gradient(90% 55% at 50% 0%,rgba(59,130,246,.20) 0%,rgba(7,13,31,0) 70%),#070d1f !important}
+html[data-theme="dark"]:not(#_) #cma-courses .gc-eyebrow{color:#7db1ff}
+html[data-theme="dark"]:not(#_) #cma-courses .gc-eyebrow::before,
+html[data-theme="dark"]:not(#_) #cma-courses .gc-eyebrow::after{background:linear-gradient(90deg,transparent,#3b82f6)}
+html[data-theme="dark"]:not(#_) #cma-courses .gc-h{color:#fff}
+html[data-theme="dark"]:not(#_) #cma-courses .gc-h b{background:linear-gradient(135deg,#4c93ff,#2563eb);box-shadow:0 10px 20px -8px rgba(37,99,235,.7)}
+html[data-theme="dark"]:not(#_) #cma-courses .gc-head p{color:#9fb0d0}
+
+/* ---- Student reviews ---- */
+html[data-theme="dark"]:not(#_) body .cma-review-card,
+html[data-theme="dark"]:not(#_) body #homePage .cma-review-card,
+html[data-theme="dark"]:not(#_) body .cma-testimonials .cma-review-card,
+html[data-theme="dark"]:not(#_) body #homePage .cma-testimonials .cma-review-card{
+  background:#0e1a36 !important;border:1px solid #1f3263 !important;border-top:4px solid #3b82f6 !important;
+  box-shadow:0 22px 38px -22px rgba(0,0,0,.85) !important}
+html[data-theme="dark"]:not(#_) body .rv-info b{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .rv-info small{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-testimonials .rv-play{background:linear-gradient(135deg,#4c93ff,#2563eb) !important;box-shadow:0 12px 24px -8px rgba(37,99,235,.85) !important}
+html[data-theme="dark"]:not(#_) body .rv-demo .rv-media{background:radial-gradient(85% 75% at 28% 18%,#1d4fbf 0%,#0f1d3f 55%,#070d1f 100%) !important}
+html[data-theme="dark"]:not(#_) body #homePage .cma-course-band,
+html[data-theme="dark"]:not(#_) body #homePage .cma-testimonials,
+html[data-theme="dark"]:not(#_) body .cma-testimonials,
+html[data-theme="dark"]:not(#_) body .cma-course-band{background:linear-gradient(180deg,#0a1530,#070d1f) !important}
+html[data-theme="dark"]:not(#_) body #homePage .cma-testimonials header small,
+html[data-theme="dark"]:not(#_) body .cma-testimonials header small{background:#12234a !important;color:#7db1ff !important}
+
+/* ---- section decorations: red -> blue ---- */
+html[data-theme="dark"]:not(#_) body .cma-section::before,
+html[data-theme="dark"]:not(#_) body .cma-course-band::before,
+html[data-theme="dark"]:not(#_) body .cma-testimonials .container::before{background:linear-gradient(90deg,#7db1ff,#3b82f6,#1d4fbf) !important}
+html[data-theme="dark"]:not(#_) body .cma-home h2 em::after{border-bottom-color:#3b82f6 !important;filter:drop-shadow(0 2px 0 rgba(125,177,255,.5)) !important}
+html[data-theme="dark"]:not(#_) body #homePage .intro-chip{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body #homePage .feature-icon,
+html[data-theme="dark"]:not(#_) body .cma-class-grid b{background:linear-gradient(145deg,#4c93ff,#2563eb) !important}
+
+/* ---- free classes + course card art ---- */
+html[data-theme="dark"]:not(#_) body .cma-free-classes .cma-videos>a:nth-child(3n+2)>span{background:radial-gradient(70% 70% at 100% 0%,rgba(255,255,255,.22),transparent 60%),linear-gradient(135deg,#1d4fbf,#4c93ff) !important}
+html[data-theme="dark"]:not(#_) body .cma-free-classes .cma-videos>a:nth-child(3n)>span{background:radial-gradient(70% 70% at 100% 0%,rgba(255,255,255,.22),transparent 60%),linear-gradient(135deg,#0f1d3f,#3b6fd8) !important}
+html[data-theme="dark"]:not(#_) body .art.red{background:linear-gradient(130deg,#1d4fbf,#4c93ff) !important}
+html[data-theme="dark"]:not(#_) body .art.pink{background:linear-gradient(130deg,#1e3a8a,#6a9bff) !important}
+html[data-theme="dark"]:not(#_) body .art.blue{background:linear-gradient(130deg,#0f1d3f,#3b6fd8) !important}
+html[data-theme="dark"]:not(#_) body .cma-cards span{color:#7db1ff}
+
+/* ---- Contact rows + About card ---- */
+html[data-theme="dark"]:not(#_) body .cc-row{background:#0e1a36 !important;border-color:#1f3263 !important;color:#fff !important;box-shadow:0 10px 24px -18px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .cc-txt small{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cc-ico,
+html[data-theme="dark"]:not(#_) body .cc-yt .cc-ico,
+html[data-theme="dark"]:not(#_) body .cc-fb .cc-ico,
+html[data-theme="dark"]:not(#_) body .cc-ig .cc-ico{background:linear-gradient(145deg,#4c93ff,#2563eb) !important}
+html[data-theme="dark"]:not(#_) body .ca-card{background:linear-gradient(180deg,#0f1d3f,#0e1a36) !important;border-color:#1f3263 !important;box-shadow:0 14px 30px -22px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .ca-card h3{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .ca-card p{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .ca-chips span{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .ce-contact li>span{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-quotes article{background:#0e1a36 !important;color:#fff !important}
+
+
+/* =========================================================
+   V3: logo fix, black strokes, remove leftover red/orange/purple
+   ========================================================= */
+html[data-theme="dark"]:not(#_) #cmaIntro .lb img{content:url("../header-logo-dark.png");background:none !important;border-radius:0 !important}
+html[data-theme="dark"]:not(#_) body .ce-logo img{content:url("../header-logo-dark.png")}
+
+/* ---- black strokes ---- */
+html[data-theme="dark"]:not(#_) body .cma-acs-header{border-bottom-color:#000 !important}
+html[data-theme="dark"]:not(#_) body .cma-search input,
+html[data-theme="dark"]:not(#_) body .cma-actions button,
+html[data-theme="dark"]:not(#_) body .cma-actions .guide-btn,
+html[data-theme="dark"]:not(#_) body .mobile-menu,
+html[data-theme="dark"]:not(#_) body .intro-chip,
+html[data-theme="dark"]:not(#_) body #homePage .intro-chip,
+html[data-theme="dark"]:not(#_) body .cma-intro-inner,
+html[data-theme="dark"]:not(#_) body .cma-features a,
+html[data-theme="dark"]:not(#_) body .cma-features .feature-icon,
+html[data-theme="dark"]:not(#_) body #homePage .feature-icon,
+html[data-theme="dark"]:not(#_) body .cma-class-grid a,
+html[data-theme="dark"]:not(#_) body .cma-class-grid b,
+html[data-theme="dark"]:not(#_) body .step,
+html[data-theme="dark"]:not(#_) body .step .n,
+html[data-theme="dark"]:not(#_) body .cma-cards>a,
+html[data-theme="dark"]:not(#_) body #homePage .cma-cards>a,
+html[data-theme="dark"]:not(#_) body .cma-teacher-card,
+html[data-theme="dark"]:not(#_) body .cma-free-classes .cma-videos>a,
+html[data-theme="dark"]:not(#_) body #homePage .cma-videos a,
+html[data-theme="dark"]:not(#_) body .faq,
+html[data-theme="dark"]:not(#_) body .cma-tabs a,
+html[data-theme="dark"]:not(#_) body .cma-carousel-controls button,
+html[data-theme="dark"]:not(#_) body .cma-bottom-nav,
+html[data-theme="dark"]:not(#_) body .cc-row,
+html[data-theme="dark"]:not(#_) body .ca-card,
+html[data-theme="dark"]:not(#_) body .ce-links a,
+html[data-theme="dark"]:not(#_) body .ce-social a,
+html[data-theme="dark"]:not(#_) body .cma-home .container.cma-app,
+html[data-theme="dark"]:not(#_) body .cma-app-device,
+html[data-theme="dark"]:not(#_) body .cma-ai-visual,
+html[data-theme="dark"]:not(#_) body .cma-ai .cma-ai-copy>small,
+html[data-theme="dark"]:not(#_) body .cma-primary,
+html[data-theme="dark"]:not(#_) body .cma-secondary,
+html[data-theme="dark"]:not(#_) body .cma-outline,
+html[data-theme="dark"]:not(#_) body #homePage .cma-secondary,
+html[data-theme="dark"]:not(#_) body .cma-intro .cma-secondary,
+html[data-theme="dark"]:not(#_) body .cma-intro .cma-intro-actions .cma-secondary,
+html[data-theme="dark"]:not(#_) body .cma-st-cta,
+html[data-theme="dark"]:not(#_) body .cma-join a{border-color:#000 !important}
+html[data-theme="dark"]:not(#_) body .cma-review-card,
+html[data-theme="dark"]:not(#_) body #homePage .cma-review-card,
+html[data-theme="dark"]:not(#_) body .cma-testimonials .cma-review-card,
+html[data-theme="dark"]:not(#_) body #homePage .cma-testimonials .cma-review-card{border-color:#000 !important;border-top:4px solid #3b82f6 !important}
+html[data-theme="dark"]:not(#_) body .faq[open]{border-color:#000 !important}
+html[data-theme="dark"]:not(#_) body #homePage .cma-cards>a:hover,
+html[data-theme="dark"]:not(#_) body #homePage .cma-videos a:hover,
+html[data-theme="dark"]:not(#_) body #homePage .cma-review-card:hover{border-color:#000 !important}
+html[data-theme="dark"]:not(#_) body .footer-bottom{border-top-color:#000 !important}
+
+/* ---- free class title (was dark on dark) ---- */
+html[data-theme="dark"]:not(#_) body .cma-free-title,
+html[data-theme="dark"]:not(#_) body .cma-free-classes .cma-videos>a>b{color:#fff !important}
+
+/* ---- Nexa AI section: red/orange/purple -> blue ---- */
+html[data-theme="dark"]:not(#_) body #homePage .cma-ai,
+html[data-theme="dark"]:not(#_) body .cma-ai{
+  background:radial-gradient(circle at 20% 12%,rgba(59,130,246,.38),transparent 42%),
+             radial-gradient(circle at 88% 92%,rgba(37,99,235,.30),transparent 45%),
+             linear-gradient(160deg,#050a18,#0f1d3f) !important}
+html[data-theme="dark"]:not(#_) body .cma-ai::before{background:conic-gradient(from 0deg at 50% 50%,rgba(59,130,246,.18),transparent 25%,rgba(125,177,255,.14) 50%,transparent 75%,rgba(59,130,246,.18)) !important}
+html[data-theme="dark"]:not(#_) body .cma-ai .ai-robot::before{background:conic-gradient(from 0deg,#2563eb,#7db1ff,#38bdf8,#2563eb) !important}
+html[data-theme="dark"]:not(#_) body .cma-ai .ai-robot::after{background:radial-gradient(circle,rgba(59,130,246,.55),rgba(37,99,235,.25) 55%,transparent 72%) !important}
+html[data-theme="dark"]:not(#_) body .cma-ai .aic-q{background:linear-gradient(135deg,#3b82f6,#2563eb) !important;box-shadow:0 10px 20px -10px rgba(37,99,235,.8) !important}
+html[data-theme="dark"]:not(#_) body .cma-ai .ai-orbit{color:#cfe1ff !important;filter:drop-shadow(0 0 8px #7db1ff) !important}
+html[data-theme="dark"]:not(#_) body .cma-ai .cma-ai-copy h2 em{background:linear-gradient(90deg,#7db1ff,#4c93ff 50%,#a8c8ff) !important;-webkit-background-clip:text !important;background-clip:text !important;-webkit-text-fill-color:transparent !important}
+html[data-theme="dark"]:not(#_) body .cma-ai .cma-ai-copy>small{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-app .app-device-screen img{box-shadow:0 8px 18px -6px rgba(59,130,246,.8) !important}
+html[data-theme="dark"]:not(#_) body .cma-app .app-device-screen .cma-app-button{background:linear-gradient(135deg,#3b82f6,#2563eb) !important;box-shadow:0 8px 18px -6px rgba(37,99,235,.85) !important}
+
+/* ---- footer / about: purple + pink -> dark blue ---- */
+html[data-theme="dark"]:not(#_) body .cma-end{background:linear-gradient(170deg,#050a18,#0a1530 70%,#0f1d3f) !important;color:#e7ecfa !important}
+html[data-theme="dark"]:not(#_) body .cma-end::before{background:linear-gradient(90deg,#4c93ff,#2563eb) !important}
+html[data-theme="dark"]:not(#_) body .cma-end h4{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .ce-links a{background:#0e1a36 !important}
+html[data-theme="dark"]:not(#_) body .ce-contact li>span,
+html[data-theme="dark"]:not(#_) body .ce-social a{background:#0e1a36 !important;color:#7db1ff !important}
+
+/* ---- misc leftover warm text ---- */
+html[data-theme="dark"]:not(#_) body .course-card-copy small,
+html[data-theme="dark"]:not(#_) body .cma-cards>a>small{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .course-card-copy span{background:#12234a !important;color:#7db1ff !important}
+
+
+/* Game Changer card button: ager moto white + red */
+html[data-theme="dark"]:not(#_) body #cma-courses .gc-btn{background:#fff !important;color:#c92a44 !important;border:0 !important;box-shadow:0 8px 18px -8px rgba(0,0,0,.4) !important}
+html[data-theme="dark"]:not(#_) body #cma-courses,html[data-theme="dark"]:not(#_) body .cma-marquee{border:0 !important;box-shadow:none !important}
+
+/* =========================================================
+   V4: Exam / Class-prep inner pages (class > info > subject >
+   chapter > exam > exam running > result)
+   ========================================================= */
+/* ---- page header ---- */
+html[data-theme="dark"]:not(#_) body #backLink,
+html[data-theme="dark"]:not(#_) body #innerPage .back-home{
+  background:linear-gradient(135deg,#3b82f6,#2563eb) !important;color:#fff !important;
+  border:1px solid #000 !important;box-shadow:0 14px 30px -10px rgba(37,99,235,.55) !important}
+html[data-theme="dark"]:not(#_) body #pageLabel,
+html[data-theme="dark"]:not(#_) body #innerPage .section-label{
+  background:linear-gradient(135deg,#3b82f6,#2563eb) !important;color:#fff !important;
+  border:1px solid #000 !important;box-shadow:0 14px 30px -10px rgba(37,99,235,.55) !important}
+html[data-theme="dark"]:not(#_) body #pageTitle{color:#fff !important;-webkit-text-fill-color:#fff !important}
+html[data-theme="dark"]:not(#_) body #pageDescription,
+html[data-theme="dark"]:not(#_) body .page-intro p,
+html[data-theme="dark"]:not(#_) body .fc-intro{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body #pageTitle::after,
+html[data-theme="dark"]:not(#_) body #innerPage .page-intro h1::after{background:linear-gradient(90deg,#4c93ff,#2563eb) !important}
+html[data-theme="dark"]:not(#_) body #innerPage.fv-cine .page-intro::before{
+  background:radial-gradient(circle,rgba(59,130,246,.28) 0,rgba(125,177,255,.16) 45%,rgba(255,255,255,0) 70%) !important}
+html[data-theme="dark"]:not(#_) body .page-banner{background:#0e1a36 !important}
+
+/* ---- decorative graph-paper lines / icons: red -> blue ---- */
+html[data-theme="dark"]:not(#_) body .cma-deco.lined::before{background:repeating-linear-gradient(transparent 0 33px,rgba(59,130,246,.09) 33px 34px) !important}
+html[data-theme="dark"]:not(#_) body .cma-deco.lined::after{background:rgba(59,130,246,.2) !important}
+html[data-theme="dark"]:not(#_) body .cma-deco i,
+html[data-theme="dark"]:not(#_) body .cma-deco b{color:rgba(125,177,255,.18) !important}
+
+/* ---- class / subject / chapter / exam cards ---- */
+html[data-theme="dark"]:not(#_) body .fc-card{background:#0e1a36 !important;color:#fff !important;border:1px solid #000 !important;box-shadow:0 14px 34px -14px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .fc-body h3{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .fc-body p{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .fc-dot{background:#3b82f6 !important}
+html[data-theme="dark"]:not(#_) body .fc-msg{background:#0e1a36 !important;color:#9fb0d0 !important;border-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .fc-box,
+html[data-theme="dark"]:not(#_) body .fc-item,
+html[data-theme="dark"]:not(#_) body .fc-video-card{background:#0e1a36 !important;border:1px solid #000 !important;color:#fff !important;box-shadow:0 16px 36px -26px rgba(0,0,0,.85) !important}
+html[data-theme="dark"]:not(#_) body .fc-item.on{background:#12234a !important;border-color:#3b82f6 !important}
+html[data-theme="dark"]:not(#_) body .fc-title,
+html[data-theme="dark"]:not(#_) body .fc-h,
+html[data-theme="dark"]:not(#_) body .fc-video-card .fc-body h3{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .fc-video-card .fc-body,
+html[data-theme="dark"]:not(#_) body .fc-video-card .fc-body p,
+html[data-theme="dark"]:not(#_) body .fc-video-meta{color:#cdd8f0 !important}
+html[data-theme="dark"]:not(#_) body .fc-program strong{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .fc-sheet,
+html[data-theme="dark"]:not(#_) body .fc-coming-label,
+html[data-theme="dark"]:not(#_) body .fc-video-resources a{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .fc-c{border-top-color:#000 !important}
+html[data-theme="dark"]:not(#_) body .fc-c .del{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .fc-cm button.post,
+html[data-theme="dark"]:not(#_) body .fc-ava,
+html[data-theme="dark"]:not(#_) body .fc-teacher img,
+html[data-theme="dark"]:not(#_) body .fc-c .ava{background:linear-gradient(135deg,#3b82f6,#2563eb) !important}
+
+/* ---- "Prove Yourself" / watch button ---- */
+html[data-theme="dark"]:not(#_) body .fc-watch-button{background:linear-gradient(135deg,#3b82f6,#2563eb) !important;color:#fff !important;border:1px solid #000 !important;box-shadow:0 12px 25px -17px rgba(37,99,235,.8) !important}
+
+/* ---- Student information form ---- */
+html[data-theme="dark"]:not(#_) body .fc-enroll-card{background:#0e1a36 !important;border:1px solid #000 !important;box-shadow:0 20px 55px -35px rgba(0,0,0,.9) !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-card h2{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-card>p{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-rule{background:#000 !important}
+html[data-theme="dark"]:not(#_) body .fc-field label{color:#cdd8f0 !important}
+html[data-theme="dark"]:not(#_) body .fc-field input,
+html[data-theme="dark"]:not(#_) body .fc-field select,
+html[data-theme="dark"]:not(#_) body .fc-field textarea{background:#0a1530 !important;color:#fff !important;border:1px solid #000 !important}
+html[data-theme="dark"]:not(#_) body .fc-field input::placeholder,
+html[data-theme="dark"]:not(#_) body .fc-field textarea::placeholder{color:#7f92bb !important}
+html[data-theme="dark"]:not(#_) body .fc-field input:focus,
+html[data-theme="dark"]:not(#_) body .fc-field select:focus,
+html[data-theme="dark"]:not(#_) body .fc-field textarea:focus{border-color:#3b82f6 !important;box-shadow:0 0 0 3px rgba(59,130,246,.25) !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-privacy{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .fc-consent{background:#0a1530 !important;border-color:#000 !important;color:#cdd8f0 !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-cancel{background:#12234a !important;color:#7db1ff !important;border:1px solid #000 !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-submit{background:linear-gradient(135deg,#3b82f6,#2563eb) !important;color:#fff !important;border:1px solid #000 !important;box-shadow:0 12px 25px -16px rgba(37,99,235,.8) !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-status{color:#7db1ff !important}
+
+/* ---- Admission pages ---- */
+html[data-theme="dark"]:not(#_) body .adm-chip{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .adm-imgs a,
+html[data-theme="dark"]:not(#_) body .adm-pdf{background:#0e1a36 !important;border-color:#000 !important}
+html[data-theme="dark"]:not(#_) body .adm-desc{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .adm-red{background:linear-gradient(110deg,#3b82f6,#2563eb) !important;box-shadow:0 12px 25px -17px rgba(37,99,235,.8) !important}
+
+/* ---- Exam / classroom option lists ---- */
+html[data-theme="dark"]:not(#_) body .classroom-option,
+html[data-theme="dark"]:not(#_) body .exam-video-card{background:#0e1a36 !important;border-color:#000 !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .classroom-option-icon.admission-icon{background:linear-gradient(135deg,#3b82f6,#2563eb) !important}
+html[data-theme="dark"]:not(#_) body .exam-showcase{background:linear-gradient(180deg,#0f1d3f,#0e1a36) !important;border-color:#000 !important}
+html[data-theme="dark"]:not(#_) body .exam-featured-tag,
+html[data-theme="dark"]:not(#_) body .exam-resource-icon{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .exam-slider-dot{background:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .exam-slider-dot.active{background:linear-gradient(135deg,#4c93ff,#2563eb) !important}
+html[data-theme="dark"]:not(#_) body .exam-resource-row:hover{background:rgba(59,130,246,.08) !important}
+html[data-theme="dark"]:not(#_) body .exam-learn-more,
+html[data-theme="dark"]:not(#_) body .exam-learn-more:hover{color:#7db1ff !important}
+
+/* ---- Exam running page (inline styles set by navigation.js) ---- */
+html[data-theme="dark"]:not(#_) body #pageContent [style*="background: rgb(255, 242, 241)"],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="background:#FFF2F1" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="background: #FFF2F1" i]{background:#12234a !important}
+html[data-theme="dark"]:not(#_) body #pageContent [style*="1px solid rgb(239, 74, 82)"],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="1px solid #EF4A52" i]{border:1px solid #3b82f6 !important}
+html[data-theme="dark"]:not(#_) body #pageContent [style*="background: rgb(255, 255, 255)"],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="background:#FFFFFF" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="background: #FFFFFF" i]{background:#0e1a36 !important}
+html[data-theme="dark"]:not(#_) body #pageContent [style*="1px solid rgb(246, 222, 221)"],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="1px solid #F6DEDD" i]{border:1px solid #000 !important}
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color: rgb(28, 34, 54)"],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color:#1C2236" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color: #1C2236" i]{color:#fff !important}
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color: rgb(105, 114, 138)"],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color:#69728A" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color: #69728A" i]{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color: rgb(201, 42, 68)"],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color:#C92A44" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color: #C92A44" i]{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body #pageContent [style*="rgb(239, 74, 82), rgb(201, 42, 68)"],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="#EF4A52,#C92A44" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="#EF4A52, #C92A44" i]{background:linear-gradient(135deg,#3b82f6,#2563eb) !important}
+
+/* ---- Exam result ---- */
+html[data-theme="dark"]:not(#_) body .cma-result{background:#0e1a36 !important;border-color:#000 !important;box-shadow:0 24px 50px -28px rgba(0,0,0,.9) !important}
+html[data-theme="dark"]:not(#_) body .cma-result-exam{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-result-ring{background:conic-gradient(var(--c) calc(var(--pct)*1%),#1f3263 0) !important}
+html[data-theme="dark"]:not(#_) body .cma-result-ring-in{background:#0e1a36 !important}
+html[data-theme="dark"]:not(#_) body .cma-result-ring-in span{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-result-verdict{color:#fff !important}
+
+/* =========================================================
+   LATE-INJECTED PAGES: Teachers, Free-class cards, Guide,
+   Search boxes, Account, Result review
+   (ei page-gulor CSS JS diye pore inject hoy, tai ekhane
+   high-specificity override diye dark blue kora holo)
+   ========================================================= */
+html[data-theme="dark"]{--card:#0e1a36;--border:#1f3263;--white:#ffffff}
+
+/* ---- Teachers list ---- */
+html[data-theme="dark"]:not(#_) body .cma-tv{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-head h1,
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-prof h2{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-head h1 em,
+html[data-theme="dark"]:not(#_) body .cma-tv h1.tv-title em{color:#4c93ff !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-head small{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-back{
+  background:#0f1d3f !important;color:#7db1ff !important;box-shadow:inset 0 0 0 1px #1f3263 !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-search svg{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-search input{
+  background:#0e1a36 !important;border-color:#1f3263 !important;color:#fff !important;
+  box-shadow:0 8px 20px -14px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-search input::placeholder{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-search input:focus{
+  border-color:#3b82f6 !important;box-shadow:0 0 0 3px rgba(59,130,246,.25) !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-card{
+  background:#0e1a36 !important;border-color:#1f3263 !important;color:#fff !important;
+  box-shadow:0 14px 30px -18px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-photo,
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-prof-photo{
+  background:linear-gradient(160deg,#12234a,#0e1a36) !important;color:#7db1ff !important;border-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-cap b{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-cap small{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-cap small.chip{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-card.ghost .tv-cap b{color:#6c7fa6 !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-empty,
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-loading{color:#9fb0d0 !important}
+
+/* ---- Teacher profile (info rows + community button) ---- */
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-rows{
+  background:#0e1a36 !important;border-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-row{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-row+.tv-row{border-top-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-row span{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-row b{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-row a{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-blank{border-bottom-color:#3b82f6 !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-comm{
+  background:linear-gradient(135deg,#4c93ff,#2563eb) !important;color:#fff !important;
+  box-shadow:0 14px 26px -12px rgba(37,99,235,.7) !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-comm.off{
+  background:#0e1a36 !important;color:#9fb0d0 !important;border-color:#1f3263 !important;box-shadow:none !important}
+html[data-theme="dark"]:not(#_) body .cma-tv .tv-comm.off i{background:#12234a !important;color:#7db1ff !important}
+
+/* ---- Free class cards (HSC / SSC free class list) ---- */
+html[data-theme="dark"]:not(#_) body .cma-fv-card{
+  background:#0e1a36 !important;border-color:#1f3263 !important;color:#fff !important;
+  box-shadow:0 16px 30px -20px rgba(0,0,0,.85) !important}
+html[data-theme="dark"]:not(#_) body .cma-fv-title{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-fv-meta{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-fv-badge{background:#2563eb !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-fv-grid .cma-fv-card:hover{
+  box-shadow:0 26px 40px -22px rgba(37,99,235,.7) !important}
+
+/* free-class page: sticky search box + search input */
+html[data-theme="dark"]:not(#_) body .fc-search-box{
+  background:linear-gradient(#070d1f,rgba(7,13,31,.92)) !important}
+html[data-theme="dark"]:not(#_) body .fc-search{
+  background:#0e1a36 !important;border-color:#1f3263 !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .fc-search::placeholder{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .fc-search:focus{border-color:#3b82f6 !important}
+
+/* ---- Free-class program tiles (HSC / SSC / Exam) ---- */
+html[data-theme="dark"]:not(#_) body .cma-free-program,
+html[data-theme="dark"]:not(#_) body .fc-program{
+  background:#0e1a36 !important;border-color:#1f3263 !important;color:#fff !important;
+  box-shadow:0 12px 24px -18px rgba(0,0,0,.85) !important}
+html[data-theme="dark"]:not(#_) body .cma-free-program .program-code{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-free-program .program-name,
+html[data-theme="dark"]:not(#_) body .fc-program span{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-free-program .program-arrow{background:#12234a !important;color:#7db1ff !important}
+
+/* ---- Enrollment form (free batch) ---- */
+html[data-theme="dark"]:not(#_) body .fc-enroll-card{
+  background:#0e1a36 !important;border-color:#1f3263 !important;box-shadow:0 20px 55px -35px rgba(0,0,0,.9) !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-card h2{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-card>p,
+html[data-theme="dark"]:not(#_) body .fc-enroll-privacy,
+html[data-theme="dark"]:not(#_) body .fc-field label{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-rule{background:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .fc-field input{
+  background:#0b1630 !important;border-color:#1f3263 !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .fc-field input:focus{
+  border-color:#3b82f6 !important;box-shadow:0 0 0 3px rgba(59,130,246,.25) !important}
+html[data-theme="dark"]:not(#_) body .fc-consent{
+  background:#0b1630 !important;border-color:#1f3263 !important;color:#cdd8f0 !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-cancel{
+  background:#0f1d3f !important;border-color:#1f3263 !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-submit{
+  background:linear-gradient(135deg,#4c93ff,#2563eb) !important;box-shadow:0 12px 25px -16px rgba(37,99,235,.8) !important}
+html[data-theme="dark"]:not(#_) body .fc-enroll-status{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .fc-cm textarea{
+  background:#0b1630 !important;border-color:#1f3263 !important;color:#fff !important}
+
+/* ---- Search inputs (class-prep, subjects) + home search dropdown ---- */
+html[data-theme="dark"]:not(#_) body .cp-search,
+html[data-theme="dark"]:not(#_) body .subject-search{
+  background:linear-gradient(#070d1f 75%,rgba(7,13,31,0)) !important}
+html[data-theme="dark"]:not(#_) body .cp-search input,
+html[data-theme="dark"]:not(#_) body .subject-search input{
+  background-color:#0e1a36 !important;border-color:#1f3263 !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cp-search input::placeholder,
+html[data-theme="dark"]:not(#_) body .subject-search input::placeholder{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cp-search input:focus,
+html[data-theme="dark"]:not(#_) body .subject-search input:focus{
+  border-color:#3b82f6 !important;box-shadow:0 0 0 3px rgba(59,130,246,.25) !important}
+html[data-theme="dark"]:not(#_) body .cma-search-drop{
+  background:#0e1a36 !important;border-color:#1f3263 !important;box-shadow:0 14px 30px -18px rgba(0,0,0,.9) !important}
+html[data-theme="dark"]:not(#_) body .cma-search-drop a{color:#fff !important;border-bottom-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .cma-search-drop a:active{background:#12234a !important;color:#7db1ff !important}
+
+/* ---- Guide page ---- */
+html[data-theme="dark"]:not(#_) body .gd-back{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .gd-head h1{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .gd-head p,
+html[data-theme="dark"]:not(#_) body .gd-body p,
+html[data-theme="dark"]:not(#_) body .gd-status{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .gd-search{
+  background:#0e1a36 !important;border-color:#1f3263 !important;box-shadow:0 8px 22px -16px rgba(0,0,0,.8) !important}
+html[data-theme="dark"]:not(#_) body .gd-search svg{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .gd-search input{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .gd-card{
+  background:#0e1a36 !important;color:#fff !important;border:1px solid #1f3263 !important;
+  box-shadow:0 14px 34px -16px rgba(0,0,0,.85) !important}
+html[data-theme="dark"]:not(#_) body .gd-card img{background:#12234a !important}
+html[data-theme="dark"]:not(#_) body .gd-body h3{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .gd-empty{
+  background:#0e1a36 !important;color:#9fb0d0 !important;border-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .gd-pages{background:#0b1630 !important}
+
+/* ---- Account page ---- */
+html[data-theme="dark"]:not(#_) body .cma-account-wrap{
+  background:#0e1a36 !important;border-color:#1f3263 !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-account-wrap h2,
+html[data-theme="dark"]:not(#_) body .cma-account-wrap label{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-account-subtitle{color:#9fb0d0 !important}
+
+/* ---- Exam result: stats / review / buttons ---- */
+html[data-theme="dark"]:not(#_) body .cma-stat{background:#0e1a36 !important;border-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .cma-stat b{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-stat span{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-stat.right b{color:#34d399 !important}
+html[data-theme="dark"]:not(#_) body .cma-stat.wrong b{color:#f87171 !important}
+html[data-theme="dark"]:not(#_) body .cma-stat.skip b{color:#fbbf24 !important}
+html[data-theme="dark"]:not(#_) body .cma-btn-ghost{
+  background:#0f1d3f !important;color:#7db1ff !important;border-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .cma-review-item{background:#0e1a36 !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-review-item.right{background:#0c2a2a !important}
+html[data-theme="dark"]:not(#_) body .cma-review-item.wrong{background:#2a1424 !important}
+html[data-theme="dark"]:not(#_) body .cma-review-item.skip{background:#2a2312 !important}
+
+/* =========================================================
+   V5: leftover red -> blue, black text -> white
+   (Game Changer 2.0 / #cma-courses is intentionally untouched)
+   ========================================================= */
+html[data-theme="dark"]:not(#_) body .cma-connect>small{background:#12234a !important;color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-connect h2{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-connect h2 em{color:#4c93ff !important}
+html[data-theme="dark"]:not(#_) body .cma-connect>p{color:#9fb0d0 !important}
+
+/* ---- Account page (login / signup / logout) ---- */
+html[data-theme="dark"]:not(#_) body .cma-account-wrap h2,
+html[data-theme="dark"]:not(#_) body .cma-account-wrap label,
+html[data-theme="dark"]:not(#_) body .cma-account-wrap strong,
+html[data-theme="dark"]:not(#_) body .cma-account-info{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .cma-account-wrap input{background:#0a1530 !important;color:#fff !important;border-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .cma-account-wrap input::placeholder{color:#7f92bb !important}
+html[data-theme="dark"]:not(#_) body .cma-account-wrap input:focus{border-color:#3b82f6 !important;background:#0b1630 !important;box-shadow:0 0 0 3px rgba(59,130,246,.25) !important}
+html[data-theme="dark"]:not(#_) body .cma-account-btn{background:linear-gradient(135deg,#3b82f6,#2563eb) !important;color:#fff !important;box-shadow:0 14px 30px -10px rgba(37,99,235,.6) !important}
+html[data-theme="dark"]:not(#_) body .cma-account-link{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .cma-account-switch{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .cma-account-info{background:#050a18 !important;border-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body #cmaAccountMessage{color:#9fb0d0}
+html[data-theme="dark"]:not(#_) body .cma-login-notice{background:#12234a !important;color:#cfe1ff !important;border-color:#3b82f6 !important}
+
+/* ---- Batches / offline / choice cards ---- */
+html[data-theme="dark"]:not(#_) body .batch-section,
+html[data-theme="dark"]:not(#_) body .offline-section{background:linear-gradient(180deg,#0f1d3f,#0a1530) !important;border-color:#1f3263 !important}
+html[data-theme="dark"]:not(#_) body .batch-card,
+html[data-theme="dark"]:not(#_) body .offline-card,
+html[data-theme="dark"]:not(#_) body .choice-card,
+html[data-theme="dark"]:not(#_) body .path-card,
+html[data-theme="dark"]:not(#_) body .course-card,
+html[data-theme="dark"]:not(#_) body .company-item,
+html[data-theme="dark"]:not(#_) body .detail-box{background:#0e1a36 !important;border-color:#1f3263 !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) body .batch-card h3,
+html[data-theme="dark"]:not(#_) body .offline-card h3,
+html[data-theme="dark"]:not(#_) body .choice-card h3,
+html[data-theme="dark"]:not(#_) body .path-card h3,
+html[data-theme="dark"]:not(#_) body .course-card h3{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .batch-card p,
+html[data-theme="dark"]:not(#_) body .offline-card p,
+html[data-theme="dark"]:not(#_) body .choice-card p,
+html[data-theme="dark"]:not(#_) body .path-card p{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .batch-card:hover,
+html[data-theme="dark"]:not(#_) body .offline-card:hover,
+html[data-theme="dark"]:not(#_) body .choice-card:hover{border-color:#3b82f6 !important}
+html[data-theme="dark"]:not(#_) body .offline-card span:last-child{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body .batch-icon,
+html[data-theme="dark"]:not(#_) body .offline-icon,
+html[data-theme="dark"]:not(#_) body .choice-icon,
+html[data-theme="dark"]:not(#_) body .play-icon,
+html[data-theme="dark"]:not(#_) body .exam-video-play,
+html[data-theme="dark"]:not(#_) body .be-pro-icon.solid{background:linear-gradient(135deg,#4c93ff,#2563eb) !important;color:#fff !important;box-shadow:0 10px 18px -8px rgba(37,99,235,.75) !important}
+html[data-theme="dark"]:not(#_) body .channel-link,
+html[data-theme="dark"]:not(#_) body .action-link,
+html[data-theme="dark"]:not(#_) body .purchase-button,
+html[data-theme="dark"]:not(#_) body .cma-btn-primary{background:linear-gradient(135deg,#3b82f6,#2563eb) !important;color:#fff !important;box-shadow:0 14px 30px -10px rgba(37,99,235,.6) !important}
+html[data-theme="dark"]:not(#_) body .social-links a,
+html[data-theme="dark"]:not(#_) body .social-links span{background:#12234a !important;color:#7db1ff !important;border-color:#1f3263 !important}
+
+/* ---- Classroom / be-pro option tiles ---- */
+html[data-theme="dark"]:not(#_) body .classroom-option-link,
+html[data-theme="dark"]:not(#_) body .be-pro-card,
+html[data-theme="dark"]:not(#_) body .be-pro-main-card{background:#0e1a36 !important;color:#fff !important;border:1px solid #1f3263 !important}
+html[data-theme="dark"]:not(#_) body .be-pro-card:active{background:#12234a !important}
+html[data-theme="dark"]:not(#_) body .classroom-option-link strong,
+html[data-theme="dark"]:not(#_) body .be-pro-info h3{color:#fff !important}
+html[data-theme="dark"]:not(#_) body .classroom-option-link span,
+html[data-theme="dark"]:not(#_) body .be-pro-info p{color:#9fb0d0 !important}
+html[data-theme="dark"]:not(#_) body .be-pro-icon{background:rgba(59,130,246,.18) !important;color:#7db1ff !important}
+
+/* ---- Exam result / misc red ---- */
+html[data-theme="dark"]:not(#_) body .cma-btn-primary:active{filter:brightness(.92)}
+html[data-theme="dark"]:not(#_) body .cma-review-a.bad{color:#f87171 !important}
+
+/* ---- App update popup ---- */
+html[data-theme="dark"]:not(#_) #cma-upd .box{background:#0e1a36 !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) #cma-upd .pri,
+html[data-theme="dark"]:not(#_) #cma-upd .bar i{background:linear-gradient(135deg,#3b82f6,#2563eb) !important;color:#fff !important}
+html[data-theme="dark"]:not(#_) #cma-upd .ver{color:#7db1ff !important}
+
+/* ---- Global safety net: any inline-styled red / near-black text outside Game Changer ---- */
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color:#EF4A52" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color: #EF4A52" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color: rgb(239, 74, 82)" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color:#D63044" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color: rgb(214, 48, 68)" i]{color:#7db1ff !important}
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color:#000" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color: #000" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color: rgb(0, 0, 0)" i],
+html[data-theme="dark"]:not(#_) body #pageContent [style*="color:#111" i]{color:#fff !important}
