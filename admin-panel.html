@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#1D4ED8">
+  <title>Admin Panel | Change Maker Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" href="header-logo.png">
+  <style>
+    /* Shikkhok Bondhu theme: page #F6F8FC, white cards, royal blue #1D4ED8,
+       navy headings #0B1F4D, pale-blue tints, soft shadow, 12px buttons */
+    :root{--blue:#1D4ED8;--blue-dark:#1E40AF;--navy:#0B1F4D;--ink:#0F1B33;--muted:#64748B;--line:#E2E8F0;--line2:#DFE5F0;--soft:#F8FAFF;--tint:#EEF2F9;--pill:#E8EFFF;--sel-border:#BFDBFE;--green:#15803D;--green-soft:#F0FDF4;--green-border:#BBF7D0;--gold:#F5B301;--red:#DC2626;--red-soft:#FEF2F2;--red-border:#FECACA;--paper:#F6F8FC;--shadow:0 4px 24px rgba(15,27,51,.06)}
+    *{box-sizing:border-box}html{min-height:100%;background:var(--paper)}body{margin:0;color:var(--ink);font-family:'Hind Siliguri','Nunito Sans',sans-serif;background:var(--paper);min-height:100vh;padding-bottom:40px}
+    button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1152px;margin:0 auto;padding:16px 16px 48px}.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line2);box-shadow:0 2px 12px rgba(15,27,51,.04)}.top-inner{max-width:1152px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}.top-nav{display:none;gap:4px}.top-nav a{padding:8px 12px;border-radius:999px;color:var(--navy);font-weight:800;font-size:14px;text-decoration:none}.top-nav a:hover{background:var(--soft)}.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand img{width:54px;height:42px;object-fit:contain}.brand b{font:900 17px/1.1 'Nunito Sans',sans-serif;color:var(--navy)}.brand small{display:block;color:var(--muted);font-size:12px;margin-top:4px}.top-actions{display:flex;gap:8px;align-items:center}.top-actions button,.top-actions a{border:0;border-radius:999px;padding:9px 14px;text-decoration:none;font-weight:800}.home-btn{background:var(--pill);color:var(--blue)}.logout{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1px var(--red-border)}.hide{display:none!important}
+    .intro{padding:44px 28px 40px;margin:20px 0 8px;background:linear-gradient(135deg,#EBF1FF 0%,#F5F8FF 45%,#FFF9EC 100%);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}.eyebrow{font:900 11px 'Nunito Sans',sans-serif;letter-spacing:1.6px;color:var(--blue)}h1{font-size:36px;line-height:1.2;margin:10px 0 8px;background:linear-gradient(90deg,#1D4ED8,#9333EA 55%,#DB2777);-webkit-background-clip:text;background-clip:text;color:transparent}.intro p{margin:0;color:var(--muted);font-size:16px}.hero-who{margin-top:14px!important;font-size:13px!important}.hero-who span{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--navy);font-weight:800}.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.hero-cta a{display:inline-block;border-radius:12px;padding:12px 24px;min-height:44px;font-weight:800;text-decoration:none;background:var(--blue);color:#fff;box-shadow:0 4px 14px -6px rgba(29,78,216,.5)}.hero-cta a.ghost{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1px var(--line)}.notice{padding:12px 14px;border-radius:12px;margin:0 0 14px;font-weight:700;font-size:14px}.notice.err{background:var(--red-soft);color:#991B1B;border:1px solid var(--red-border)}.notice.ok{background:var(--green-soft);color:var(--green);border:1px solid var(--green-border)}.notice.info{background:#EFF6FF;color:var(--blue);border:1px solid var(--sel-border)}
+    .panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:var(--shadow);margin-bottom:16px}.login-wrap{max-width:470px;margin:48px auto}.login-logo{width:88px;height:66px;object-fit:contain;display:block;margin:0 auto 12px}.login-title{text-align:center}.login-title h2{margin:0;color:var(--navy);font-size:23px}.login-title p{margin:6px 0 18px;color:var(--muted);font-size:14px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-weight:800;font-size:14px;color:#334155}.field input,.field select,.field textarea{width:100%;min-height:44px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;padding:10px 12px;color:var(--ink);outline:none}.field textarea{min-height:88px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(29,78,216,.12)}.hint{font-size:12px;color:var(--muted);line-height:1.5}.btn{border:0;border-radius:12px;padding:12px 24px;min-height:44px;font-weight:800;background:var(--blue);color:#fff;box-shadow:0 4px 14px -6px rgba(29,78,216,.5)}.btn:hover{background:var(--blue-dark)}.btn:disabled{opacity:.55;cursor:wait}.btn.ghost{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1px var(--line)}.btn.soft{background:var(--pill);color:var(--blue);box-shadow:none}.btn.danger{background:#fff;color:var(--red);box-shadow:inset 0 0 0 1px var(--red-border)}.btn.full{width:100%;min-height:48px}.btn.small{font-size:13px;padding:8px 14px;min-height:36px;border-radius:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tile{min-height:132px;text-align:left;padding:20px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--navy);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between;gap:12px;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}.tile:hover{transform:translateY(-2px);border-color:var(--sel-border);box-shadow:0 10px 28px -12px rgba(29,78,216,.25)}.tile .ico{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:var(--pill);color:var(--blue);font-size:21px}.tile b{display:block;font-size:17px;font-weight:800}.tile small{display:block;color:var(--muted);font-size:12px;line-height:1.4}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.section-head h2{font-size:21px;color:var(--navy);margin:0}.section-head p{margin:3px 0 0;color:var(--muted);font-size:13px}.item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:16px;margin:9px 0;background:#fff}.item img,.thumb{width:86px;height:60px;object-fit:cover;border-radius:10px;background:#F1F4FB;flex:none}.item .info{flex:1;min-width:0}.item .info b{display:block;font-size:15px;line-height:1.3;overflow-wrap:anywhere;color:var(--navy)}.item .info small{display:block;color:var(--muted);font-size:12px;margin-top:3px}.item .acts{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}.empty{padding:28px 12px;text-align:center;color:var(--muted);background:var(--soft);border:1px dashed #CBD5E1;border-radius:16px}.preview{display:block;max-width:230px;max-height:150px;object-fit:contain;border:1px solid var(--line);border-radius:12px;margin-top:8px}.file-name{font-size:12px;color:var(--green);word-break:break-all;margin-top:5px}.checkrow{display:flex;align-items:center;gap:9px;margin:10px 0;font-weight:700;font-size:14px}.member-link{display:inline-block;padding:2px 0;color:var(--blue);font-weight:800;text-decoration:underline}.checkrow input{width:19px;height:19px;accent-color:var(--blue)}.subnav{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}.subnav .btn{flex:1;min-width:130px}.divider{height:1px;background:var(--line);margin:16px 0}.qcard{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;background:var(--soft)}.qtop{display:flex;justify-content:space-between;align-items:center;gap:8px}.qtop b{color:var(--navy)}.opts{display:grid;gap:8px;margin-top:8px}.optrow{display:flex;align-items:center;gap:8px}.optrow input[type=text]{flex:1;min-width:0}.optrow label{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:var(--blue);white-space:nowrap}.optrow input[type=radio],.optrow input[type=checkbox]{width:18px;height:18px;accent-color:var(--blue)}.tiny{font-size:12px;color:var(--muted)}.loading{padding:26px;text-align:center;color:var(--muted)}
+    .rowlist{display:grid;gap:10px}.tile.wide{width:100%;min-height:0;flex-direction:row;align-items:center;gap:14px;padding:15px 18px;margin-bottom:0}.tile.wide:hover{transform:none;background:#F8FAFF}.tile.wide .ico{flex:none}.tile.wide span:nth-child(2){flex:1;min-width:0}.soon-badge{flex:none;background:#FEF3C7;color:#92400E;border:1px solid #FDE68A;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px}.tile.soon{opacity:.9}
+    .sec-head{margin:36px 0 16px}.sec-head h3{font-size:24px;color:var(--navy);margin:6px 0 4px}.sec-head p{margin:0;color:var(--muted);font-size:14px}
+    .tile::after{content:"Manage koro →";color:var(--blue);font-weight:800;font-size:13px}.tile.wide::after{content:"→";color:var(--blue);font-weight:800;font-size:18px;flex:none}
+    .foot{text-align:center;color:var(--muted);font-size:12px;padding:26px 12px 8px}
+    .bottom-nav{display:none}
+    @media(max-width:760px){
+      body:has(#logoutBtn:not(.hide)) .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line2);box-shadow:0 -4px 16px rgba(15,27,51,.06);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+      body:has(#logoutBtn:not(.hide)) .app{padding-bottom:96px}
+      .bottom-nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;color:var(--muted);font-weight:800;font-size:11px}
+      .bottom-nav button .ico{font-size:20px;line-height:1}
+      .bottom-nav button.active{color:var(--blue)}
+    }
+    @media(min-width:760px){.top-nav{display:flex}}
+    @media(max-width:420px){h1{font-size:28px}.intro{padding:32px 20px}}
+    @media(min-width:760px){.app{padding:16px 24px 60px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.login-wrap{margin-top:66px}.panel{padding:24px}.item img,.thumb{width:112px;height:72px}}
+    @media(max-width:420px){.brand b{font-size:14px}.top-inner{padding:8px 12px}.brand img{width:44px}.top-actions button,.top-actions a{padding:8px 10px;font-size:12px}.item{align-items:flex-start}.item img,.thumb{width:68px;height:52px}.item .acts{max-width:88px}.item .acts .btn{padding:6px 8px;font-size:11px}.section-head h2{font-size:19px}}
+.pq-steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.pq-step{flex:1;min-width:64px;text-align:center;font-size:12px;font-weight:700;padding:8px 4px;border-radius:10px;background:#F1F4FB;color:#64748B;border:1px solid #E2E8F0}
+.pq-step.on{background:#1D4ED8;color:#fff;border-color:#1D4ED8}
+.pq-step.done{background:#E8EFFF;color:#1D4ED8;border-color:#BFDBFE}
+.pq-seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.pq-seg .btn{flex:1;justify-content:center;min-width:80px}
+.pq-tpl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 12px}
+.pq-tpl-card{border:2px solid #E2E8F0;border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;background:#fff}
+.pq-tpl-card.on{border-color:#1D4ED8;background:#E8EFFF}
+.pq-tpl-card .mock{height:64px;border:1px solid #CBD5E1;border-radius:6px;margin-bottom:6px;background:repeating-linear-gradient(#fff 0 10px,#F1F4FB 10px 12px);position:relative;overflow:hidden}
+.pq-tpl-card .mock:before{content:"";position:absolute;top:0;left:0;right:0;height:14px;background:#1D4ED8;opacity:.85}
+.pq-tpl-card small{font-weight:700;color:#0B1F4D}
+.pq-swatches{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 12px}
+.pq-sw{width:40px;height:40px;border-radius:50%;cursor:pointer;border:3px solid transparent;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.pq-sw.on{border-color:#0B1F4D;box-shadow:0 0 0 2px #fff,0 0 0 4px #1D4ED8}
+.pq-bank-row{border:1px solid #E2E8F0;border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+.pq-bank-row .qtext{font-weight:700;color:#0B1F4D}
+.pq-preview-wrap{border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:#fff}
+.pq-actions{position:sticky;bottom:0;background:#fff;border-top:1px solid #E2E8F0;padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}
+  </style>
+  <style id="admin-dark-theme">
+    /* Shikkhok Bondhu theme light-i thake — login er poro dark blue na.
+       Agger dark override gulo sorano hoyeche, jate panel shob shomoy
+       eki halka blue theme-e thake. */
+    body:has(#logoutBtn:not(.hide)){
+      --navy:#0B1F4D;--ink:#0F1B33;--muted:#64748B;--line:#E2E8F0;--paper:#F6F8FC;
+      background:var(--paper);
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand"><img src="header-logo.png" alt="CMA"><div><b>CHANGE MAKER ACADEMY</b><small>Secure Admin Panel</small></div></div>
+      <div class="top-actions"><a class="home-btn" id="homeBtn" href="./">হোম</a><button class="logout hide" id="logoutBtn" type="button">Logout</button></div>
+    </div>
+  </header>
+  <main class="app">
+    <div id="notice" aria-live="polite"></div>
+    <section id="loginView" class="panel login-wrap hide">
+      <img class="login-logo" src="header-logo.png" alt="Change Maker Academy">
+      <div class="login-title"><span class="eyebrow">ADMIN LOGIN</span><h2>Admin Login</h2><p>অনুমোদিত Gmail ও Password দিয়ে প্রবেশ করো</p></div>
+      <form id="loginForm">
+        <div class="field"><label for="adminEmail">Gmail</label><input id="adminEmail" type="email" autocomplete="username" placeholder="admin@gmail.com" required></div>
+        <div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="তোমার পাসওয়ার্ড" required></div>
+        <button class="btn full" id="loginSubmit" type="submit">Login to Admin Panel</button>
+        <p class="hint">শুধু Supabase Auth-এ থাকা এবং Admin/Developer role পাওয়া অ্যাকাউন্টই প্রবেশ করতে পারবে।</p>
+      </form>
+    </section>
+    <section id="workspaceView" class="panel hide"><div class="section-head"><div><span class="eyebrow">CMA ADMIN</span><h2 id="workspaceTitle">Manage Content</h2><p id="workspaceDesc"></p></div><button class="btn ghost small" id="backDashboard" type="button">← Home</button></div><div id="workspace"></div></section>
+    <footer class="foot">© Change Maker Academy • Admin Panel</footer>
+  </main>
+  <nav class="bottom-nav">
+    <button data-area="oe" type="button"><span class="ico">🏠</span>Home</button>
+    <button data-area="guides" type="button"><span class="ico">📖</span>Guide</button>
+    <button data-area="go-video" type="button"><span class="ico">🎬</span>ভিডিও</button>
+    <button data-area="management" type="button"><span class="ico">⚙️</span>ম্যানেজমেন্ট</button>
+    <button data-area="dashboard" type="button"><span class="ico">▦</span>ড্যাশবোর্ড</button>
+  </nav>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="js/supabase-config.js"></script>
+  <script defer src="js/cma-video.js"></script>
+  <script defer src="js/push-broadcast.js"></script>
+  <script defer src="js/points.js"></script>
+  <script defer src="js/admin-panel.js"></script>
+</body>
+</html>

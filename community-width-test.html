@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Community width test 2 (temporary — delete later)</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/cma-community-design.css">
+<style>
+  /* Test scaffolding only. The community markup below uses the REAL classes.
+     Two things are forced to mimic a 360px phone viewport (the desktop browser
+     is 1920 wide, so its own media queries would otherwise apply):
+     (1) --cma-pad: 11px (the phone value from the max-width:380px MQ).
+     (2) The min-width:700px MQ's margin-left/right:auto + max-width:850px are
+         neutralised INSIDE the test frame, restoring the phone bleed.
+     The page is kept SHORT on purpose so the window has NO vertical scrollbar:
+     if the white cards reach the frame edge here, the bleed works and the
+     phone gap is the scrollbar gutter; if they still end short, the bleed
+     itself is broken in the CSS. */
+  .test-frame { width: 360px; margin: 20px auto; outline: 3px solid red; background: #F0F2F5; }
+  .test-frame .cma-community { --cma-pad: 11px; min-height: 0 !important; }
+  .test-frame .cma-header,
+  .test-frame .cma-navigation,
+  .test-frame .cma-composer,
+  .test-frame .cma-section-title,
+  .test-frame .cma-story-row,
+  .test-frame .cma-feed-list {
+    max-width: none !important;
+    margin-left: calc(-1 * var(--cma-pad)) !important;
+    margin-right: calc(-1 * var(--cma-pad)) !important;
+  }
+  .test-label { font: 700 16px sans-serif; padding: 8px; background: #fff; color: #000; }
+  .test-control { height: 20px; background: yellow; }
+  .test-photo { height: 118px; background: #888; }
+</style>
+</head>
+<body class="community-active">
+<div class="test-frame">
+  <div class="test-label">FRAME 360px (no window scrollbar) — white cards should touch the red right edge</div>
+  <div class="test-control"></div>
+  <main id="innerPage" class="inner-page active">
+    <div class="container">
+      <div id="pageContent">
+        <main class="cma-community">
+          <header class="cma-header"><div class="cma-header-title">Change Maker <span>Community</span></div></header>
+          <nav class="cma-navigation">
+            <button class="cma-nav-item"><span class="cma-nav-icon">H</span></button>
+            <button class="cma-nav-item"><span class="cma-nav-icon">P</span></button>
+            <button class="cma-nav-item"><span class="cma-nav-icon">R</span></button>
+            <button class="cma-nav-item"><span class="cma-nav-icon">F</span></button>
+            <button class="cma-nav-item"><span class="cma-nav-icon">C</span></button>
+            <button class="cma-nav-item"><span class="cma-nav-icon">N</span></button>
+          </nav>
+          <section class="cma-story-row">
+            <article class="cma-story-card"><div class="test-photo"></div><div style="padding:8px">Create story</div></article>
+          </section>
+          <section class="cma-composer"><p>What's on your mind?</p></section>
+          <section class="cma-feed-list">
+            <article class="cma-post-card"><div class="cma-post-header"><b>Nirif Khan</b></div><p class="cma-post-caption">Hello! Everyone</p></article>
+          </section>
+        </main>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>
