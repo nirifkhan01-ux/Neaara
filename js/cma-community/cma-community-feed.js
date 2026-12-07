@@ -61,6 +61,12 @@
     let longPressFired = false;
     let suppressNextClick = false;
 
+    // Reels video: single tap (pause/play) vs double-tap (like)
+    // alada korte prothom tap-e 280ms wait — Instagram-er moto.
+    let reelTapTimer = null;
+    let reelTapLastTime = 0;
+    let reelTapVideo = null;
+
     // Create Post screen (Facebook-style): khola thakle state,
     // na thakle null. tags = Map(user_id -> profile).
     let createPostState = null;
@@ -76,6 +82,7 @@
         menu: `<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`,
  message: `<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.7L3 21l1.8-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 15h5"/></svg>`,
         thumb: `<svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`,
+        heart: `<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
         share: `<svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>`,
         soundOff: `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
         soundOn: `<svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>`,
@@ -319,26 +326,9 @@
             root.innerHTML = `
                 <main class="cma-community cma-reels-page">
 
-                    <header class="cma-header">
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <button class="cma-back-arrow" type="button"
-                                data-cma-reels-back aria-label="Back">${Icons.back}</button>
-                            <span class="cma-header-title cma-reels-title">Reels</span>
-                        </div>
-
-                        <div style="display:flex;align-items:center;gap:10px;">
-                            <button class="cma-icon-button"
-                                type="button" data-cma-action="search"
-                                aria-label="Search">
-                                ${Icons.search}
-                            </button>
-
-                            <button class="cma-icon-button"
-                                type="button" data-cma-action="menu"
-                                aria-label="Menu">
-                                ${Icons.menu}
-                            </button>
-                        </div>
+                    <header class="cma-header cma-reels-header">
+                        <button class="cma-back-arrow" type="button"
+                            data-cma-reels-back aria-label="Back">${Icons.back}</button>
                     </header>
 
                     <section class="cma-reels" id="cmaReelsList">
@@ -447,10 +437,7 @@
 
                         <div class="cma-reel-play-state" aria-hidden="true"></div>
 
-                        <button type="button"
-                            class="cma-video-sound cma-reel-sound"
-                            data-cma-reel-sound="${postId}"
-                            aria-label="Sound on/off">${Icons.soundOff}</button>
+                        <div class="cma-reel-like-burst" aria-hidden="true"></div>
 
                         <div class="cma-reel-overlay">
                             <div class="cma-reel-author">
@@ -480,7 +467,7 @@
                             <button type="button"
                                 class="cma-reel-action cma-like-btn"
                                 data-cma-like="${postId}" aria-pressed="false">
-                                <span class="cma-like-emoji">${Icons.thumb}</span>
+                                <span class="cma-like-emoji">${Icons.heart}</span>
                                 <span class="cma-reel-count"
                                     data-cma-reel-like-count></span>
                             </button>
@@ -556,6 +543,28 @@
                 // Shares table ekhono toiri na hole (SQL run hoy nai)
                 // count shudhu lukano thakbe — Reels cholbe.
                 console.warn("Reel share count:", e?.message || e);
+            }
+        },
+
+        // Instagram: double-tap = like + boro heart burst.
+        // Double-tap kokhono unlike kore na — age thekei kono
+        // reaction thakle shudhu burst dekhabe.
+        async doubleTapLikeReel(slide) {
+            if (!slide) return;
+
+            flashReelLikeBurst(slide);
+
+            const postId = slide.dataset.postId;
+            if (!postId) return;
+
+            const already = this.myPostReactions &&
+                this.myPostReactions[postId];
+            if (already) return;
+
+            try {
+                await this.toggleReaction(postId, "like");
+            } catch (e) {
+                // toggleReaction nijei error notice dey.
             }
         },
 
@@ -1175,7 +1184,7 @@
                     "[data-cma-react-summary], [data-cma-share], " +
                     "[data-cma-comments], [data-cma-remove-photo], " +
                     "[data-cma-video-sound], video[data-cma-video], " +
-                    "[data-cma-reel-sound], video[data-cma-reel-video], " +
+                    "video[data-cma-reel-video], " +
                     "[data-cma-story-create], [data-cma-story-group]"
                 );
 
@@ -1269,34 +1278,40 @@
                     return;
                 }
 
-                // Reels video: sound button-e tap korle mute on/off.
-                if (button.hasAttribute("data-cma-reel-sound")) {
-                    const slide = button.closest(".cma-reel");
-                    const video = slide?.querySelector("video[data-cma-reel-video]");
-
-                    if (video) {
-                        video.muted = !video.muted;
-                        button.innerHTML = video.muted
-                            ? Icons.soundOff
-                            : Icons.soundOn;
-                    }
-
-                    return;
-                }
-
-                // Reels video-te tap korle play/pause.
+                // Reels video: single tap = play/pause, double-tap =
+                // like (Instagram). Duita tap-er parthokko korte
+                // prothom tap-e 280ms wait — dwitiyo tap ashle
+                // double-tap, na ashle single-tap.
                 if (button.tagName === "VIDEO" &&
                     button.hasAttribute("data-cma-reel-video")) {
                     const slide = button.closest(".cma-reel");
-                    if (button.paused) {
-                        delete button.dataset.cmaUserPaused;
-                        button.play().catch(() => {});
-                        flashReelPlayState(slide, "play");
-                    } else {
-                        button.pause();
-                        button.dataset.cmaUserPaused = "1";
-                        flashReelPlayState(slide, "pause");
+                    const now = Date.now();
+
+                    if (reelTapTimer && reelTapVideo === button &&
+                        (now - reelTapLastTime) < 300) {
+                        clearTimeout(reelTapTimer);
+                        reelTapTimer = null;
+                        reelTapVideo = null;
+                        this.doubleTapLikeReel(slide);
+                        return;
                     }
+
+                    reelTapLastTime = now;
+                    reelTapVideo = button;
+                    clearTimeout(reelTapTimer);
+                    reelTapTimer = setTimeout(() => {
+                        reelTapTimer = null;
+                        reelTapVideo = null;
+                        if (button.paused) {
+                            delete button.dataset.cmaUserPaused;
+                            button.play().catch(() => {});
+                            flashReelPlayState(slide, "play");
+                        } else {
+                            button.pause();
+                            button.dataset.cmaUserPaused = "1";
+                            flashReelPlayState(slide, "pause");
+                        }
+                    }, 280);
 
                     return;
                 }
@@ -2559,7 +2574,14 @@
                     const emojiEl = likeBtn.querySelector(".cma-like-emoji");
                     const labelEl = likeBtn.querySelector(".cma-like-label");
 
-                    if (emojiEl) emojiEl.innerHTML = myType ? REACTION_EMOJI[myType] : Icons.thumb;
+                    // Reels-er rail-e shudhu heart (Instagram): like
+                    // hole .cma-liked-e lal vore jay. Feed card-er
+                    // thumb/emoji ekhane bodlay na.
+                    if (emojiEl) {
+                        emojiEl.innerHTML = likeBtn.closest(".cma-reel")
+                            ? Icons.heart
+                            : (myType ? REACTION_EMOJI[myType] : Icons.thumb);
+                    }
                     if (labelEl) {
                         labelEl.textContent = myType
                             ? (REACTION_TYPES.find(r => r.type === myType)?.label || "Like")
@@ -4053,6 +4075,24 @@
         el._hideTimer = setTimeout(function () {
             el.classList.remove("show");
         }, 700);
+    }
+
+    // Instagram: double-tap-e majhkhane boro shada heart —
+    // khanik boro hoye fade hoye jay.
+    function flashReelLikeBurst(slide) {
+        if (!slide) return;
+        const el = slide.querySelector(".cma-reel-like-burst");
+        if (!el) return;
+
+        el.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>';
+
+        el.classList.remove("show");
+        void el.offsetWidth;
+        el.classList.add("show");
+        clearTimeout(el._hideTimer);
+        el._hideTimer = setTimeout(function () {
+            el.classList.remove("show");
+        }, 900);
     }
 
     const reelVideoObserver = ("IntersectionObserver" in window)
