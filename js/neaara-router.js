@@ -14,7 +14,8 @@ const CMA_COMMUNITY_ROUTES = {
   "community-creator": "creator",
   "community-notifications": "notifications",
   "community-search": "search",
-  "community-messaging": "messaging"
+  "community-messaging": "messaging",
+  "community-menu": "menu"
 };
 
 const CMA_COMMUNITY_URLS = {
@@ -24,7 +25,8 @@ const CMA_COMMUNITY_URLS = {
   creator: "community-creator",
   notifications: "community-notifications",
   search: "community-search",
-  messaging: "community-messaging"
+  messaging: "community-messaging",
+  menu: "community-menu"
 };
 
 const CMA_COMMUNITY_FILES = [
@@ -35,7 +37,8 @@ const CMA_COMMUNITY_FILES = [
   "js/cma-community/cma-community-search.js",
   "js/cma-community/cma-community-notifications.js",
   "js/cma-community/cma-community-creator.js",
-  "js/cma-community/cma-community-main.js"
+  "js/cma-community/cma-community-main.js",
+  "js/cma-community/cma-community-menu.js"
 ];
 
 let cmaCommunityLoadPromise = null;
@@ -60,6 +63,7 @@ function getCommunityModuleName(src) {
     "cma-community-notifications.js": "CMACommunityNotifications",
     "cma-community-creator.js": "CMACommunityCreator",
     "cma-community-messaging.js": "CMACommunityMessaging",
+    "cma-community-menu.js": "CMACommunityMenu",
     "cma-community-main.js": "CMACommunityMain"
   };
 
@@ -368,6 +372,9 @@ const CMA_TOPBAR_ICONS = {
   friends: `<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
   creator: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>`,
   notifications: `<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>`,
+  reels: `<svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M10 8.75v6.5l5.5-3.25z" fill="currentColor" stroke="none"/></svg>`,
+  message: `<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.7L3 21l1.8-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 15h5"/></svg>`,
+  menu: `<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`,
   search: `<svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>`
 };
 
@@ -379,10 +386,10 @@ function cmaInsertTopBar(root, activePage) {
 
   const items = [
     ["home", "Home"],
-    ["profile", "Profile"],
     ["friends", "Friends"],
-    ["creator", "Creator Panel"],
-    ["notifications", "Notification"]
+    ["reels", "Reels"],
+    ["notifications", "Notification"],
+    ["messaging", "Message"]
   ];
 
   const navHtml = items.map(function (item) {
@@ -404,17 +411,23 @@ function cmaInsertTopBar(root, activePage) {
       style="min-height:0;padding-bottom:0;">
 
       <header class="cma-header">
-        <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
         <a href="?" class="cma-header-title"
             style="color:inherit;text-decoration:none;"
             aria-label="Back to main page">
           <span class="cma-green">Neaara</span>
         </a>
 
-        <button class="cma-icon-button" type="button"
-          data-cma-topbar-search aria-label="Search">
-          ${CMA_TOPBAR_ICONS.search}
-        </button>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="cma-icon-button" type="button"
+            data-cma-topbar-search aria-label="Search">
+            ${CMA_TOPBAR_ICONS.search}
+          </button>
+
+          <button class="cma-icon-button" type="button"
+            data-cma-topbar-menu aria-label="Menu">
+            ${CMA_TOPBAR_ICONS.menu}
+          </button>
+        </div>
       </header>
 
       <nav class="cma-navigation">${navHtml}</nav>
@@ -437,6 +450,12 @@ function cmaInsertTopBar(root, activePage) {
 
     if (event.target.closest("[data-cma-topbar-search]")) {
       window.dispatchEvent(new CustomEvent("cma:open-search"));
+    }
+
+    if (event.target.closest("[data-cma-topbar-menu]")) {
+      window.dispatchEvent(new CustomEvent("cma:navigate", {
+        detail: { page: "menu" }
+      }));
     }
   });
 }
@@ -488,7 +507,8 @@ async function renderCommunitySection(
       creator: window.CMACommunityCreator,
       notifications: window.CMACommunityNotifications,
       search: window.CMACommunitySearch,
-      messaging: window.CMACommunityMessaging
+      messaging: window.CMACommunityMessaging,
+      menu: window.CMACommunityMenu
     };
 
     const selectedModule = moduleMap[page];
@@ -505,7 +525,8 @@ async function renderCommunitySection(
         creator: "Creator Panel",
         notifications: "Notifications",
         search: "Search",
-        messaging: "Messages"
+        messaging: "Messages",
+        menu: "Menu"
       };
 
       if (navigationRevision !== cmaNavigationRevision) return;
@@ -529,6 +550,11 @@ async function renderCommunitySection(
 
     if (page === "profile") {
       await selectedModule.render(root, targetUserId);
+    } else if (page === "menu") {
+      const view = new URLSearchParams(
+        window.location.search
+      ).get("view");
+      await selectedModule.render(root, view);
     } else {
       await selectedModule.render(root);
     }
@@ -570,7 +596,8 @@ function navigateCommunity(
     "creator",
     "notifications",
     "search",
-    "messaging"
+    "messaging",
+    "menu"
   ];
 
   if (!allowedPages.includes(page)) return;
@@ -819,7 +846,7 @@ function openPage(page) {
     return;
   }
 
-  // OLD NEXA AI LINKS (?page=demo-ai / ?page=nexa):
+  // OLD AI LINKS (?page=demo-ai / ?page=nexa):
   // Neaara AI ekhon Messages-er vitore conversation akare thake.
   if (page === "demo-ai" || page === "nexa") {
     navigateCommunity("messaging");
