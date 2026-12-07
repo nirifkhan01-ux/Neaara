@@ -3107,3 +3107,470 @@ html[data-theme="dark"] .cma-msg-ai-badge {
   background: #A78BFA;
   color: #1E1033;
 }
+
+/* =========================================
+   NEAARA MENU PAGE (hamburger menu)
+   Header redesign 2026-12-07.
+   Shob color --cma-* variable diye — dark mode safe.
+========================================= */
+
+.cma-menu {
+  padding: 12px 12px 32px;
+}
+
+.cma-menu-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: none;
+  padding: 6px 2px;
+  margin: 0 0 4px;
+  color: var(--cma-green);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Profile card (menu home top) */
+
+.cma-menu-profile {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 16px;
+  padding: 14px;
+  margin: 4px 0 12px;
+}
+
+.cma-menu-profile-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.cma-menu-profile-name {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--cma-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-menu-profile-sub {
+  font-size: 13px;
+  color: var(--cma-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-menu-profile-link {
+  display: inline-block;
+  margin-top: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--cma-green);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Tiles grid */
+
+.cma-menu-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.cma-menu-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px;
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  color: var(--cma-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cma-menu-tile:active {
+  opacity: 0.85;
+}
+
+.cma-menu-tile-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--cma-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cma-green);
+}
+
+.cma-menu-tile-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-menu-tile-label {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* Sections, rows, cards */
+
+.cma-menu-section {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--cma-text);
+  margin: 18px 0 10px;
+}
+
+.cma-menu-empty {
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  padding: 20px 16px;
+  margin: 12px 0;
+  text-align: center;
+  color: var(--cma-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.cma-menu-empty p {
+  margin: 0;
+}
+
+.cma-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  color: var(--cma-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  margin-bottom: 10px;
+}
+
+.cma-menu-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cma-menu-row-title {
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-menu-row-sub {
+  font-size: 13px;
+  color: var(--cma-muted);
+}
+
+.cma-menu-row-side {
+  flex: none;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cma-green);
+}
+
+.cma-menu-card {
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+
+.cma-menu-card-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--cma-text);
+}
+
+.cma-menu-card-text {
+  font-size: 14px;
+  color: var(--cma-text);
+  line-height: 1.5;
+  margin-top: 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cma-menu-card-meta {
+  font-size: 12px;
+  color: var(--cma-muted);
+  margin-top: 8px;
+}
+
+.cma-menu-price {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--cma-green);
+  margin-top: 4px;
+}
+
+.cma-menu-status {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: capitalize;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-top: 6px;
+  background: var(--cma-soft);
+  color: var(--cma-muted);
+}
+
+.cma-menu-status--approved {
+  background: var(--cma-soft);
+  color: var(--cma-green);
+}
+
+.cma-menu-status--rejected {
+  background: var(--cma-soft);
+  color: #dc2626;
+}
+
+/* Avatars, posts */
+
+.cma-menu-avatar {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--cma-avatar);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cma-menu-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cma-menu-avatar--initial {
+  color: var(--cma-on-avatar);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.cma-menu-post {
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.cma-menu-post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cma-menu-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--cma-text);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.cma-menu-person .cma-menu-avatar {
+  width: 38px;
+  height: 38px;
+}
+
+.cma-menu-person .cma-menu-avatar--initial {
+  font-size: 16px;
+}
+
+.cma-menu-person-name {
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cma-menu-date {
+  flex: none;
+  font-size: 12px;
+  color: var(--cma-muted);
+}
+
+.cma-menu-badge {
+  font-size: 13px;
+  color: var(--cma-muted);
+  margin-top: 8px;
+}
+
+.cma-menu-post-text {
+  font-size: 14px;
+  color: var(--cma-text);
+  line-height: 1.5;
+  margin: 10px 0 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.cma-menu-thumb {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 0;
+  background: var(--cma-soft);
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.cma-menu-thumb img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+}
+
+/* Forms */
+
+.cma-menu-form {
+  background: var(--cma-card);
+  border: 1px solid var(--cma-border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 6px;
+}
+
+.cma-menu-form .cma-menu-section {
+  margin-top: 0;
+}
+
+.cma-menu-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 10px;
+  padding: 11px 12px;
+  background: var(--cma-soft);
+  border: 1px solid var(--cma-border);
+  border-radius: 12px;
+  color: var(--cma-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.cma-menu-input::placeholder {
+  color: var(--cma-muted);
+}
+
+.cma-menu-file-label {
+  display: block;
+  font-size: 13px;
+  color: var(--cma-muted);
+  margin-bottom: 10px;
+}
+
+.cma-menu-file-label input {
+  display: block;
+  margin-top: 6px;
+  width: 100%;
+  color: var(--cma-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.cma-menu-button {
+  display: inline-block;
+  padding: 11px 18px;
+  background: var(--cma-red);
+  color: var(--cma-on-accent);
+  border: none;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cma-menu-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.cma-menu-note {
+  font-size: 13px;
+  color: var(--cma-muted);
+  line-height: 1.5;
+  margin: 0 0 12px;
+}
+
+/* Help page */
+
+.cma-menu-help h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--cma-text);
+  margin: 14px 0 6px;
+}
+
+.cma-menu-help p {
+  font-size: 14px;
+  color: var(--cma-text);
+  line-height: 1.6;
+  margin: 0 0 8px;
+}
+
+/* Composer avatar tap-able */
+
+.cma-composer-avatar {
+  cursor: pointer;
+}
+
+.cma-composer-avatar:focus-visible {
+  outline: 2px solid var(--cma-green);
+  outline-offset: 2px;
+}
