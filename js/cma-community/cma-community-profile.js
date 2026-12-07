@@ -1642,18 +1642,20 @@
         );
 
       if (error) {
-        console.warn(
+        console.error(
           "Profile view could not be recorded:",
-          error.message
+          error.message,
+          error
         );
         return false;
       }
 
       return true;
     } catch (error) {
-      console.warn(
+      console.error(
         "Profile view could not be recorded:",
-        error && error.message ? error.message : error
+        error && error.message ? error.message : error,
+        error
       );
       return false;
     }
