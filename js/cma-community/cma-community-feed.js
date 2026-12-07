@@ -479,6 +479,8 @@
                                 class="cma-reel-action cma-action-btn"
                                 data-cma-share="${postId}">
                                 <span class="cma-action-emoji">${Icons.share}</span>
+                                <span class="cma-reel-count"
+                                    data-cma-reel-share-count></span>
                             </button>
                         </div>
                     `;
@@ -487,6 +489,7 @@
 
                     this.loadPostReactions(post.id);
                     this.loadReelCommentCount(post.id, slide);
+                    this.loadReelShareCount(post.id, slide);
                 });
 
                 scanReelVideos();
@@ -515,6 +518,28 @@
                 if (el) el.textContent = (count || 0) > 0 ? String(count) : "";
             } catch (e) {
                 console.warn("Reel comment count:", e?.message || e);
+            }
+        },
+
+        // Reels-er Share count: cma_community_shares table-e koyta
+        // share row ache. 0 hole number lukano thakbe (khali span).
+        async loadReelShareCount(postId, slide) {
+            if (!postId || !slide) return;
+
+            try {
+                const { count, error } = await db
+                    .from("cma_community_shares")
+                    .select("id", { count: "exact", head: true })
+                    .eq("post_id", postId);
+
+                if (error) throw error;
+
+                const el = slide.querySelector("[data-cma-reel-share-count]");
+                if (el) el.textContent = (count || 0) > 0 ? String(count) : "";
+            } catch (e) {
+                // Shares table ekhono toiri na hole (SQL run hoy nai)
+                // count shudhu lukano thakbe — Reels cholbe.
+                console.warn("Reel share count:", e?.message || e);
             }
         },
 
@@ -2565,7 +2590,8 @@
         },
 
         // Post share: phone-er native share sheet, na thakle
-        // link copy kore dao.
+        // link copy kore dao. Share hole DB-te akta row pore —
+        // Reels-er share count-er jonno (recordReelShare).
         async sharePost(postId) {
             if (!postId) return;
             const url = window.location.origin +
@@ -2578,6 +2604,7 @@
                         text,
                         url
                     });
+                    this.recordReelShare(postId);
                     return;
                 } catch (e) {
                     if (e && e.name === "AbortError") return;
@@ -2586,8 +2613,30 @@
             try {
                 await navigator.clipboard.writeText(url);
                 Core.showNotice("Post link copy hoyeche.", "success");
+                this.recordReelShare(postId);
             } catch (e) {
                 Core.showNotice("Share kora jayni.", "error");
+            }
+        },
+
+        // Share korle cma_community_shares-e akta row — Reels-er
+        // share count-er jonno. Table na thakle (SQL run hoy nai)
+        // chupchap kichu hobe na; count pore SQL run korle ashbe.
+        async recordReelShare(postId) {
+            if (!postId) return;
+            try {
+                const myId = Core.getCurrentUser?.()?.id || null;
+                const { error } = await db
+                    .from("cma_community_shares")
+                    .insert({ post_id: postId, user_id: myId });
+                if (error) throw error;
+
+                document.querySelectorAll("[data-post-id]").forEach(card => {
+                    if (card.dataset.postId !== postId) return;
+                    this.loadReelShareCount(postId, card);
+                });
+            } catch (e) {
+                console.warn("Reel share record:", e?.message || e);
             }
         },
 

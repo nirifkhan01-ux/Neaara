@@ -2867,6 +2867,17 @@ body.cma-reels-open #innerPage {
    oder niche namate hobe — naile header-er pichone lukabe. */
 .cma-reels-page .cma-reel-sound {
   top: 112px;
+  /* Rail-er motoi chhoto + halka — shudhu mute toggle, chokhe
+     beshi porbe na. (.cma-video-sound 36px theke chhoto.) */
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.cma-reels-page .cma-reel-sound svg {
+  width: 18px;
+  height: 18px;
 }
 
 .cma-reels {
@@ -2944,7 +2955,7 @@ body.cma-reels-open #innerPage {
 .cma-reel-overlay {
   position: absolute;
   left: 0;
-  right: 64px;
+  right: 0;
   bottom: 0;
   z-index: 2;
   padding: 12px 14px 18px;
@@ -3012,13 +3023,13 @@ body.cma-reels-open #innerPage {
 
 .cma-reel-actions {
   position: absolute;
-  right: 8px;
+  right: 10px;
   bottom: 90px;
   z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
 }
 
 .cma-reel-action {
@@ -3028,7 +3039,9 @@ body.cma-reels-open #innerPage {
   gap: 3px;
   border: 0;
   background: none;
-  padding: 0;
+  /* Gol background nai (Facebook-er moto khali icon), tobu tap
+     korar jayga boro thakbe — padding-e tap target. */
+  padding: 6px 8px;
   cursor: pointer;
   color: #fff;
   font-size: 12px;
@@ -3038,39 +3051,46 @@ body.cma-reels-open #innerPage {
 
 .cma-reel-action .cma-like-emoji,
 .cma-reel-action .cma-action-emoji {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
+  /* Facebook Reels-er moto: khali icon, kono gol background na.
+     Icon boro (28px) + mota stroke — alo video-teo pora jay
+     drop-shadow-e. Age 44px gol + 24px patla icon chilo. */
+  width: 28px;
+  height: 28px;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
+  /* Long-press-e emoji reaction (❤️😂) pick korle setao boro
+     dekhabe — SVG-te font-size-er kono provab pore na. */
+  font-size: 26px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
 }
 
 .cma-reel-action .cma-like-emoji svg,
 .cma-reel-action .cma-action-emoji svg {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   fill: none;
   stroke: #fff;
-  stroke-width: 1.8;
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .cma-reel-action.cma-liked .cma-like-emoji {
-  background: var(--cma-red);
+  background: transparent;
 }
 
 .cma-reel-action.cma-liked .cma-like-emoji svg {
-  fill: #fff;
-  stroke: #fff;
+  fill: var(--cma-red);
+  stroke: var(--cma-red);
 }
 
 .cma-reel-count {
   min-height: 14px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   color: #fff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
 }
