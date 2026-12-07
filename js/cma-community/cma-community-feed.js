@@ -54,6 +54,10 @@
     let storyGroups = [];
     let storySeenIds = new Set();
     let storyViewerState = null;
+
+    // Photo viewer (feed photo tap): khola thakle state,
+    // na thakle null. Story viewer-er motoi pattern.
+    let photoViewerState = null;
     let storyInput = null;
 
     // Long-press (Like dhore rakha) picker-er jonno shared state.
@@ -327,7 +331,7 @@
         // Share ager post card-er motoi kaj kore.
         // ==================================================
 
-        async renderReels(root) {
+        async renderReels(root, options) {
             root = root || Core.getRoot?.();
             if (!root) return;
 
@@ -336,6 +340,7 @@
             document.body.classList.add("cma-reels-open");
 
             this.closeStoryViewer();
+            this.closePhotoViewer();
 
             root.innerHTML = `
                 <main class="cma-community cma-reels-page">
@@ -539,6 +544,28 @@
                 });
 
                 scanReelVideos();
+
+                // Homepage theke video-te tap kore ashle oi
+                // video-ta shamne ano — 50-ta reel-er moddhe
+                // khuje scroll koro. Observer (0.6) tokhon
+                // shetai auto-play korbe. Na pele (purono
+                // video, list-er baire) prothom reel-i thakbe.
+                const targetId = options?.postId;
+
+                if (targetId) {
+                    const target = list.querySelector(
+                        '.cma-reel[data-post-id="' +
+                        String(targetId).replace(/"/g, "") +
+                        '"]'
+                    );
+
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: "auto",
+                            block: "start"
+                        });
+                    }
+                }
 
             } catch (e) {
                 // media_type column ekhono toiri na hole (SQL run
@@ -1342,6 +1369,262 @@
             if (st.overlay) st.overlay.remove();
         },
 
+        // ==================================================
+        // PHOTO VIEWER — feed-er chobi-te tap korle
+        // full-screen viewer (Facebook-er moto): boro chobi,
+        // author + caption + Like / Comment / Share.
+        // Style design.css-e na — ekhan thekei inject hoy,
+        // jate design.css-er version bump na lage.
+        // ==================================================
+
+        ensurePhotoViewerStyles() {
+            if (document.getElementById("cma-photo-viewer-styles")) {
+                return;
+            }
+
+            const style = document.createElement("style");
+            style.id = "cma-photo-viewer-styles";
+            style.textContent = `
+.cma-photo-viewer {
+    position: fixed; inset: 0; z-index: 10050;
+    background: rgba(0,0,0,.94); color: #fff;
+    display: flex; flex-direction: column;
+}
+.cma-photo-viewer-top {
+    display: flex; align-items: center; gap: 10px;
+    padding: 14px 14px 10px;
+}
+.cma-photo-viewer-author {
+    display: flex; align-items: center; gap: 10px;
+    min-width: 0; flex: 1;
+}
+.cma-photo-viewer-author .cma-avatar {
+    width: 40px; height: 40px; flex-shrink: 0;
+}
+.cma-photo-viewer-author-text { min-width: 0; }
+.cma-photo-viewer-author-text strong {
+    display: block; font-size: 15px;
+    overflow-wrap: anywhere;
+}
+.cma-photo-viewer-author-text span {
+    display: block; font-size: 12px;
+    color: rgba(255,255,255,.7); margin-top: 2px;
+    overflow-wrap: anywhere;
+}
+.cma-photo-viewer-close {
+    width: 40px; height: 40px; flex: none;
+    border: 0; border-radius: 50%;
+    background: rgba(255,255,255,.14); color: #fff;
+    cursor: pointer; display: grid; place-items: center;
+}
+.cma-photo-viewer-close svg {
+    width: 20px; height: 20px;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+.cma-photo-viewer-body {
+    flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 0 8px;
+}
+.cma-photo-viewer-body img {
+    max-width: 100%; max-height: 100%;
+    object-fit: contain;
+}
+.cma-photo-viewer-bottom { padding: 4px 16px 20px; }
+.cma-photo-viewer-caption {
+    margin: 0 0 12px; font-size: 15px; line-height: 1.55;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+    max-height: 22vh; overflow-y: auto;
+}
+.cma-photo-viewer-actions {
+    display: flex; gap: 8px;
+    border-top: 1px solid rgba(255,255,255,.16);
+    padding-top: 12px;
+}
+.cma-photo-viewer-actions button {
+    flex: 1; display: flex; align-items: center;
+    justify-content: center; gap: 7px;
+    min-height: 44px; border: 0; border-radius: 10px;
+    background: rgba(255,255,255,.12); color: #fff;
+    font: inherit; font-size: 14px; font-weight: 700;
+    cursor: pointer;
+}
+.cma-photo-viewer-actions button:active { opacity: .8; }
+.cma-photo-viewer-actions button.cma-pv-liked {
+    background: var(--cma-green);
+}
+.cma-photo-viewer-actions svg {
+    width: 19px; height: 19px;
+    fill: none; stroke: currentColor; stroke-width: 2;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+`;
+
+            document.head.appendChild(style);
+        },
+
+        openPhotoViewer(card) {
+            if (!card) return;
+
+            this.closePhotoViewer();
+            this.ensurePhotoViewerStyles();
+
+            const img = card.querySelector("img.cma-post-image");
+            const src = img ? (img.getAttribute("src") || "") : "";
+            if (!src) return;
+
+            const postId = card.dataset.postId || "";
+
+            const caption = (
+                card.querySelector(".cma-post-caption")?.textContent ||
+                ""
+            ).trim();
+
+            const name = (
+                card.querySelector(".cma-post-author strong")?.textContent ||
+                "Member"
+            ).trim();
+
+            const username = (
+                card.querySelector(".cma-post-author .cma-post-user")
+                    ?.textContent || ""
+            ).trim();
+
+            const time = (
+                card.querySelector(
+                    ".cma-post-author > span:not(.cma-post-tagged)" +
+                    ":not(.cma-post-location)"
+                )?.textContent || ""
+            ).trim();
+
+            const avatarEl = card.querySelector(
+                ".cma-post-header .cma-avatar"
+            );
+
+            const avatarHTML = avatarEl ? avatarEl.outerHTML : "";
+
+            const likeBtn = card.querySelector("[data-cma-like]");
+
+            const liked = likeBtn?.getAttribute("aria-pressed") === "true";
+
+            const sub = [username, time].filter(Boolean).join(" · ");
+
+            const overlay = document.createElement("div");
+            overlay.className = "cma-photo-viewer";
+            overlay.id = "cmaPhotoViewer";
+            overlay.setAttribute("role", "dialog");
+            overlay.setAttribute("aria-modal", "true");
+
+            overlay.innerHTML = `
+                <div class="cma-photo-viewer-top">
+                    <div class="cma-photo-viewer-author">
+                        ${avatarHTML}
+                        <div class="cma-photo-viewer-author-text">
+                            <strong>${Core.escapeHTML(name)}</strong>
+                            ${sub ? `<span>${Core.escapeHTML(sub)}</span>` : ""}
+                        </div>
+                    </div>
+                    <button type="button"
+                        class="cma-photo-viewer-close"
+                        data-cma-photo-close
+                        aria-label="Close">${Icons.x}</button>
+                </div>
+                <div class="cma-photo-viewer-body">
+                    <img src="${Core.escapeHTML(src)}" alt="Post image">
+                </div>
+                <div class="cma-photo-viewer-bottom">
+                    ${caption ? `<p class="cma-photo-viewer-caption">${Core.escapeHTML(caption)}</p>` : ""}
+                    <div class="cma-photo-viewer-actions">
+                        <button type="button" data-cma-photo-like
+                            class="${liked ? "cma-pv-liked" : ""}">${Icons.thumb}<span>Like</span></button>
+                        <button type="button" data-cma-photo-comment>${Icons.message}<span>Comment</span></button>
+                        <button type="button" data-cma-photo-share>${Icons.share}<span>Share</span></button>
+                    </div>
+                </div>
+            `;
+
+            document.body.appendChild(overlay);
+
+            const self = this;
+
+            photoViewerState = {
+                overlay,
+                keyHandler(event) {
+                    if (event.key === "Escape") self.closePhotoViewer();
+                }
+            };
+
+            document.addEventListener(
+                "keydown",
+                photoViewerState.keyHandler
+            );
+
+            overlay.addEventListener("click", async (event) => {
+                if (event.target.closest("[data-cma-photo-close]")) {
+                    self.closePhotoViewer();
+                    return;
+                }
+
+                if (event.target.closest("[data-cma-photo-like]")) {
+                    const btn = event.target.closest(
+                        "[data-cma-photo-like]"
+                    );
+
+                    await self.toggleReaction(postId, "like");
+
+                    // Card-er Like button live DOM-e update hoy —
+                    // shekhan theke notun state poro.
+                    const liveLike = document.querySelector(
+                        '[data-cma-like="' +
+                        String(postId).replace(/"/g, "") +
+                        '"]'
+                    );
+
+                    const nowLiked = liveLike?.getAttribute(
+                        "aria-pressed"
+                    ) === "true";
+
+                    btn.classList.toggle("cma-pv-liked", nowLiked);
+                    return;
+                }
+
+                if (event.target.closest("[data-cma-photo-comment]")) {
+                    self.closePhotoViewer();
+                    self.openComments(postId);
+                    return;
+                }
+
+                if (event.target.closest("[data-cma-photo-share]")) {
+                    await self.sharePost(postId);
+                    return;
+                }
+
+                // Backdrop-e tap (chobi / caption / button-er baire).
+                if (
+                    event.target === overlay ||
+                    event.target.classList.contains("cma-photo-viewer-body")
+                ) {
+                    self.closePhotoViewer();
+                }
+            });
+        },
+
+        closePhotoViewer() {
+            const st = photoViewerState;
+            photoViewerState = null;
+
+            if (!st) {
+                document.getElementById("cmaPhotoViewer")?.remove();
+                return;
+            }
+
+            if (st.keyHandler) {
+                document.removeEventListener("keydown", st.keyHandler);
+            }
+            if (st.overlay) st.overlay.remove();
+        },
+
         bindEvents(root) {
             if (!root || root.dataset.cmaFeedBound === "true") return;
 
@@ -1384,7 +1667,7 @@
                     "[data-cma-react-summary], [data-cma-share], " +
                     "[data-cma-comments], [data-cma-remove-photo], " +
                     "[data-cma-video-sound], video[data-cma-video], " +
-                    "video[data-cma-reel-video], " +
+                    "video[data-cma-reel-video], img.cma-post-image, " +
                     "[data-cma-story-create], [data-cma-story-group]"
                 );
 
@@ -1440,14 +1723,25 @@
                     return;
                 }
 
-                // Feed video-te tap korle play/pause.
+                // Feed photo-te tap korle full-screen photo viewer
+                // (Facebook-er moto: boro chobi + caption).
+                if (button.tagName === "IMG" &&
+                    button.classList.contains("cma-post-image")) {
+                    const card = button.closest("[data-post-id]");
+                    if (card) this.openPhotoViewer(card);
+                    return;
+                }
+
+                // Feed video-te tap korle play/pause na — Reels
+                // page-e oi video-ta shamne dekhabe (deep-link).
                 if (button.tagName === "VIDEO" &&
                     button.hasAttribute("data-cma-video")) {
-                    if (button.paused) {
-                        button.play().catch(() => {});
-                    } else {
-                        button.pause();
-                    }
+                    const card = button.closest("[data-post-id]");
+                    const postId = card ? card.dataset.postId || "" : "";
+
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: "reels", postId }
+                    }));
 
                     return;
                 }
@@ -4195,7 +4489,35 @@
         if (typeof Feed.renderReels === "function") {
             const root = (Core.getRoot && Core.getRoot()) ||
                 document.getElementById("pageContent");
-            Feed.renderReels(root);
+            Feed.renderReels(root, { postId: event.detail?.postId });
+        }
+    });
+
+    // Notification / search theke post-er comments kholo.
+    // Age kono listener chilo na — notification-e tap korle
+    // shudhu home-e jeto, comments khulto na. Feed render
+    // howa porjonto wait koro (layer na thakle retry).
+    window.addEventListener("cma:open-post-comments", function (event) {
+        const postId = event.detail?.postId;
+        if (!postId || typeof Feed.openComments !== "function") return;
+
+        let tries = 0;
+        const timer = setInterval(function () {
+            tries += 1;
+
+            if (document.getElementById("cmaCommentsLayer")) {
+                clearInterval(timer);
+                Feed.openComments(postId);
+            } else if (tries >= 15) {
+                clearInterval(timer);
+            }
+        }, 200);
+    });
+
+    // Photo viewer khola thakle onno page-e gele bondho koro.
+    window.addEventListener("cma:navigate", function () {
+        if (typeof Feed.closePhotoViewer === "function") {
+            Feed.closePhotoViewer();
         }
     });
 

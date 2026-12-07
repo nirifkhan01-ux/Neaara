@@ -40,16 +40,22 @@
             "You have a new notification.";
     }
 
-    function getIcon(type) {
-        const icons = {
-            reaction: "❤️",
-            comment: "💬",
-            reply: "↩️",
-            friend_request: "👤",
-            friend_accept: "🤝"
+    // Small white glyph on the brand-coloured badge that sits
+    // on the sender's avatar (Facebook style: avatar + type
+    // badge). Inline SVG — no emoji.
+    function getBadge(type) {
+        const paths = {
+            reaction: '<path fill="currentColor" stroke="none" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>',
+            comment: '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+            reply: '<polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/>',
+            friend_request: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/>',
+            friend_accept: '<polyline points="20 6 9 17 4 12"/>'
         };
 
-        return icons[type] || "🔔";
+        const inner = paths[type] ||
+            '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>';
+
+        return `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
     }
 
     function formatDate(date) {
@@ -64,7 +70,7 @@
         return `
         <style>
         .cma-notifications-page {
-            padding: 16px;
+            padding: 16px 12px 28px;
             color: var(--cma-text);
         }
 
@@ -73,7 +79,7 @@
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            margin-bottom: 18px;
+            margin: 2px 4px 14px;
         }
 
         .cma-notifications-header h2 {
@@ -86,31 +92,65 @@
             border: 0;
             color: var(--cma-mint);
             font-size: 12px;
+            font-weight: 700;
             cursor: pointer;
+        }
+
+        #cmaNotificationsList {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
         .cma-notification-item {
             display: flex;
             gap: 12px;
             align-items: flex-start;
-            padding: 14px 0;
-            border-bottom: 1px solid var(--cma-border);
+            padding: 12px;
+            border-radius: 14px;
             cursor: pointer;
         }
 
         .cma-notification-item.unread {
-            background: rgba(var(--cma-acc-rgb), .07);
+            background: rgba(var(--cma-acc-rgb), .10);
         }
 
-        .cma-notification-icon {
-            width: 42px;
-            height: 42px;
+        .cma-notification-avatar {
+            position: relative;
+            width: 46px;
+            height: 46px;
             flex-shrink: 0;
+        }
+
+        .cma-notification-avatar img,
+        .cma-notification-avatar-letter {
+            width: 46px;
+            height: 46px;
             border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .cma-notification-avatar-letter {
             display: grid;
             place-items: center;
-            background: var(--cma-panel);
+            background: var(--cma-avatar);
+            color: #FFFFFF;
+            font-weight: 800;
             font-size: 18px;
+        }
+
+        .cma-notification-badge {
+            position: absolute;
+            right: -2px;
+            bottom: -2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid var(--cma-card);
+            background: var(--cma-green);
+            color: #FFFFFF;
+            display: grid;
+            place-items: center;
         }
 
         .cma-notification-content {
@@ -212,8 +252,8 @@
             if (!notifications.length) {
                 list.innerHTML = `
                     <div class="cma-notifications-empty">
-                        <div style="font-size:32px;margin-bottom:10px">
-                            🔔
+                        <div style="color:var(--cma-muted);margin-bottom:10px">
+                            <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
                         </div>
                         You have no notifications yet.
                     </div>
@@ -276,6 +316,10 @@
                     senderButton
                 );
 
+                const senderAvatar = sender?.avatar_url
+                    ? `<img src="${escapeHTML(sender.avatar_url)}" alt="">`
+                    : `<div class="cma-notification-avatar-letter">${escapeHTML(senderName.trim().charAt(0).toUpperCase() || "N")}</div>`;
+
                 return `
                     <article
                         class="cma-notification-item ${
@@ -285,8 +329,9 @@
                         data-notification-type="${escapeHTML(item.notification_type)}"
                         data-notification-post="${escapeHTML(item.post_id || "")}"
                     >
-                        <div class="cma-notification-icon">
-                            ${getIcon(item.notification_type)}
+                        <div class="cma-notification-avatar">
+                            ${senderAvatar}
+                            <span class="cma-notification-badge">${getBadge(item.notification_type)}</span>
                         </div>
 
                         <div class="cma-notification-content">
