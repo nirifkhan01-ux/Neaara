@@ -25,7 +25,7 @@ tables, `community-media` bucket) — only user-facing copy was renamed.
 | `css/style.css` | 48 KB | Skeleton (`.cma-sk-*`) + slide (`.cma-anim-*`) classes + redeem option styles. Carried verbatim. |
 | `css/cma-community-design.css` | 59 KB | Community design system, recolored red → purple (`--cma-green` etc. → `#7C3AED` family, light + dark). Plus a Neaara section at the end (`.cma-msg-ai-badge`). |
 | `js/theme.js` | 1.4 KB | Light/dark toggle. Key `neaaraTheme`, event `neaara-theme-change`, light theme-color `#7C3AED`. |
-| `js/neaara-config.js` | 2.7 KB | **THE ONE Supabase config.** Currently points at the OLD project so the feed works with real data today. Header comment documents the switch to the NEW project (ref `kwsermotidmkdhpnesoc` + its publishable key). Never paste a secret/service-role key. |
+| `js/neaara-config.js` | 2.7 KB | **THE ONE Supabase config.** Now points at the NEW project (`kwsermotidmkdhpnesoc`) — switched 2026-12-07 after the tables were created. Never paste a secret/service-role key. |
 | `js/neaara-router.js` | 27 KB | Community-only router. Default route (no `?page=`) → Community. Loads the 8 community modules in order, lazy-loads messaging + AI core. Login gate (logged out → login page). `?page=account` → profile if logged in, else login. Old `?page=demo-ai`/`?page=nexa` → Messages. No `#homePage` dependency, no SW/load-guard. |
 | `js/account.js` | 27 KB | Sign up / log in / account / redeem pages ("Log in to Neaara", "Create your Neaara account"). Username+password login via RPC `get_email_for_username`; sign-up with username regex + DOB. Push bell REMOVED (push not carried). Redeem earn list has no Exam/Video lines. |
 | `js/points.js` | 22 KB | `window.CMAPoints` — post +20, comment +10 via RPC `claim_points` only; redeem min 500, rate 10 points = ৳1, via RPC `request_redeem`. Exam/video claim code is dormant (never called — navigation.js / cma-video not carried). |
@@ -89,7 +89,10 @@ Tables (all `cma_*` names kept — internal names, never shown to users):
 
 ## New-project setup — status 2026-12-07 ~06:33
 - Decision (user, 06:25): Neaara goes on the NEW project
-  (`kwsermotidmkdhpnesoc`), fully separate. Config NOT switched yet.
+  (`kwsermotidmkdhpnesoc`), fully separate. DONE 2026-12-07 06:50:
+  SQL run in the dashboard (all 7 sections OK, 22 tables / 13
+  functions / 2 buckets verified), config switched to the new URL +
+  publishable key.
 - `supabase-setup-new-project.sql` (this folder, 1,781 lines, 270
   statements, parse-checked): creates 22 tables, 13 functions, 73
   policies, 2 buckets on a fresh project. Core Community tables were
@@ -97,12 +100,12 @@ Tables (all `cma_*` names kept — internal names, never shown to users):
   project) — 8 open points marked `-- TODO(verify)` in the file.
 - `SUPABASE-SETUP.md`: run-book (dashboard SQL Editor per-section,
   bucket check, key → config, verification, owner admin rows).
-- BLOCKED: no authorized path exists to run SQL from this machine —
-  the Supabase MCP connector returns 403 (OAuth-only; PAT rejected,
-  established 2026-11-30), no supabase CLI, no DB password. The user
-  must run the SQL in the new project's dashboard SQL Editor (signed
-  in to the NEW 'Neara' account), then copy the new publishable key
-  (Settings → API) into `js/neaara-config.js`. Old project untouched.
+- DONE 2026-12-07 06:50: the SQL was run via browser in the new
+  project's dashboard SQL Editor (all 7 sections OK, no errors);
+  buckets verified in the Storage UI; the new publishable key was
+  copied into `js/neaara-config.js`. Old project untouched.
+  (Direct execution from this machine was blocked — the Supabase MCP
+  connector returns 403 OAuth-only, no supabase CLI, no DB password.)
 - Known gaps (see SQL file): Notifications page has no writer (table
   created, stays empty until a writer is built); `last_seen` has no
   writer in this build (no heartbeat carried over); redeem decisions
@@ -111,23 +114,24 @@ Tables (all `cma_*` names kept — internal names, never shown to users):
   other participant likely can't open attachments (first bug to check
   in phone testing).
 - Vercel (verified live 06:28): project "neaara" under nirifkhan01-ux
-  auto-deploys on push; live `neaara-orcin.vercel.app` currently shows
-  the old CMA site and switches to the Neaara build once uploaded.
+  auto-deploys on push. Build v1 uploaded 06:57 — deploy pending
+  verification (a 06:58 check still showed the cached old page).
   `GEMINI_API_KEY` still to be set on the new Vercel project for
   Neaara AI.
 
 ## Still to do after this build
 
-1. **Supabase setup on the new project** — create the tables/RPCs/buckets
-   above (from the source SQL files), then switch the two constants in
-   `js/neaara-config.js`.
+1. **Supabase setup on the new project** — DONE 2026-12-07 06:50
+   (tables/RPCs/buckets created, config switched to the new project).
 2. **Gemini key** — set `GEMINI_API_KEY` on the new Vercel project
    (optionally `NEAARA_MODEL` / `NEAARA_FALLBACK_MODEL`); `api/neaara.js`
    deploys with the frontend.
-3. **Upload to `nirifkhan01-ux/Neaara`** via the GitHub web UI (the API
-   push-files route is 403-broken). The repo's `manifest.webmanifest`
-   still has absolute icon paths — apply the same relative-path change
-   made in this build's manifest at upload time.
+3. **Upload to `nirifkhan01-ux/Neaara`** — DONE 2026-12-07 06:57
+   (build v1, 23 files, 5 commits, repo now 16 commits; index.html
+   title verified "Neaara", config verified on the new project).
+   Note: the repo's old `api/nexa.js` and other unreferenced old files
+   remain (dead code, not loaded by the new index.html) — cleanup is a
+   follow-up, not a blocker.
 4. **Re-enable GitHub Pages** on the Community-only build.
 5. **Phone test checklist:** feed + stories + Reels (full-screen, no white
    strips, tap-pause), Create Post (photo + video), Messages incl. the
