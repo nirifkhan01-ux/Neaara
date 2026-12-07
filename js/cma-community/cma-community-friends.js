@@ -335,7 +335,7 @@
                     </section>
 
                     <section class="cma-friends-section">
-                        <h3>People You May Know</h3>
+                        <h3>People You May Know <span id="cmaSuggestedCount"></span></h3>
                         <div id="cmaSuggestedFriends"></div>
                     </section>
 
@@ -521,6 +521,15 @@
             const suggestions = (data || [])
                 .filter(p => !excluded.has(p.user_id))
                 .slice(0, 10);
+
+            const countEl =
+                root.querySelector("#cmaSuggestedCount");
+
+            if (countEl) {
+                countEl.textContent = suggestions.length
+                    ? `(${suggestions.length})`
+                    : "";
+            }
 
             box.innerHTML = suggestions.length
                 ? suggestions.map(profile => memberCard(
