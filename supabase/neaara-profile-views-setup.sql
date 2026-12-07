@@ -41,6 +41,16 @@ drop policy if exists "Profile views delete own" on public.cma_profile_views;
 create policy "Profile views delete own" on public.cma_profile_views
   for delete using (auth.uid() = viewer_id);
 
+-- ---------- Table privileges ----------
+-- ASHOL BUG (2026-12-07): RLS policy thakleo table-level
+-- GRANT na thakle authenticated user-er shob query
+-- "permission denied for table cma_profile_views" (42501)
+-- diye fail kore — RLS evaluate howar agei. Tai view
+-- record hoto na, table khali thakto. Kintu count RPC
+-- SECURITY DEFINER bole 0 dekhato, tai mone hoto shob thik.
+-- Eijonno authenticated-ke GRANT ditei hobe.
+grant select, insert, update, delete on public.cma_profile_views to authenticated;
+
 -- ---------- View count (shudhu shongkha, list na) ----------
 -- Jekono logged-in user jekono profile-er view count
 -- pete parbe; ke dekhlo ta ei function dey na.
