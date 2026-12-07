@@ -1019,28 +1019,8 @@
           </div>
 
           <div class="cma-profile-info-row">
-            <span class="cma-profile-info-label" data-i18n="profile.points">Points</span>
-            <span id="cmaAccountPoints">…</span>
-          </div>
-
-          <div class="cma-profile-info-row">
             <span class="cma-profile-info-label" data-i18n="profile.email">Email</span>
             ${escape(currentUserEmail) || "Not added"}
-          </div>
-
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-            <button type="button"
-              class="cma-profile-edit"
-              data-cma-profile-action="redeem-points"
-              data-i18n="profile.redeem">
-              Redeem points
-            </button>
-            <button type="button"
-              class="cma-profile-edit"
-              data-cma-profile-action="logout"
-              data-i18n="profile.logout">
-              Logout
-            </button>
           </div>
         </section>
         ` : ""}
@@ -2364,22 +2344,6 @@ try {
     }
 }
    
-  // Neaara Account section: Community theke joma point balance.
-  async function loadAccountPoints(root) {
-    const el = root ? root.querySelector("#cmaAccountPoints") : null;
-    if (!el) return;
-
-    try {
-      let CP = window.CMAPoints;
-      if (!CP && window.CMAPointsReady) CP = await window.CMAPointsReady;
-      if (!CP) { el.textContent = "—"; return; }
-      const balance = await CP.getBalance();
-      el.textContent = CP.fmt ? CP.fmt(balance) : String(balance);
-    } catch (e) {
-      el.textContent = "—";
-    }
-  }
-
 function bindEvents(root) {
     if (root.dataset.cmaProfileEvents === "true") {
       return;
@@ -2525,23 +2489,6 @@ if (avatarAction) {
               "error"
             );
           }
-        } else if (action === "redeem-points") {
-          // Account section: point redeem page (account.js).
-          if (typeof window.renderRedeemPage === "function") {
-            window.renderRedeemPage(getUser());
-          }
-
-        } else if (action === "logout") {
-          // Account section: sign out, tarpor login screen.
-          try {
-            if (db && db.auth) await db.auth.signOut();
-          } catch (e) {}
-          window.cmaStudentSession = null;
-          document.body.classList.remove("logged-in");
-          window.dispatchEvent(new CustomEvent("cma:navigate", {
-            detail: { page: "home" }
-          }));
-
         } else if (action === "open-viewers") {
           // Eye icon: malik hole viewers list, onno keu hole janiye deo.
           if (lastRenderedIsOwn) {
@@ -2715,10 +2662,6 @@ if (avatarAction) {
           );
 
         bindEvents(root);
-
-        if (isOwnProfile) {
-          loadAccountPoints(root);
-        }
 
         if (!isOwnProfile) {
           await renderFriendActions(

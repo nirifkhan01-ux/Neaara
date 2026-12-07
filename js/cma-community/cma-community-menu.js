@@ -33,6 +33,8 @@
   let currentView = null;
   let lastRoot = null;
   let themeLangListenersBound = false;
+  let pointsBalance = null;
+  let pointsBalanceLoading = false;
 
   // ---------- helpers ----------
 
@@ -215,6 +217,7 @@
     settings: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
     theme: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
     language: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+    points: `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
     logout: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
     invite: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
     group: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
@@ -244,6 +247,7 @@
     { id: "settings", label: "Settings", icon: "settings", kind: "page", target: "profile" },
     { id: "theme", label: "Theme", icon: "theme", kind: "action", target: "theme" },
     { id: "language", label: "Language", icon: "language", kind: "action", target: "language" },
+    { id: "points", label: "Points", icon: "points", kind: "action", target: "points" },
     { id: "invite", label: "Invite friends", icon: "invite", kind: "action", target: "invite" },
     { id: "groups", label: "Group", icon: "group", kind: "view", target: "groups" },
     { id: "neaara-ai", label: "Neaara AI", icon: "ai", kind: "action", target: "ai" },
@@ -343,15 +347,56 @@
       var lang = L ? L.get() : "bn";
       return tr("menu.language") + " · " + (lang === "bn" ? "বাংলা" : "English");
     }
+    if (id === "points") {
+      var label = tr("menu.points");
+      if (pointsBalance !== null && pointsBalance !== undefined) {
+        var fmt = null;
+        try {
+          var CP = window.CMAPoints;
+          if (CP && typeof CP.fmt === "function") fmt = CP.fmt(pointsBalance);
+        } catch (error) {}
+        label += " · " + (fmt !== null ? fmt : String(pointsBalance));
+      }
+      return label;
+    }
     return "";
   }
 
   function updateDynamicTileLabels(root) {
     var scope = root || document;
-    ["theme", "language"].forEach(function (id) {
+    ["theme", "language", "points"].forEach(function (id) {
       var el = scope.querySelector('[data-menu-dynamic-label="' + id + '"]');
       if (el) el.textContent = dynamicTileLabel(id);
     });
+    refreshPointsBalance(scope);
+  }
+
+  // Points tile-er label-e balance dekhay — profile-er Account
+  // section-er motoi, CMAPoints.getBalance() diye. Balance na
+  // pele tile shudhu "Points" dekhabe.
+  async function refreshPointsBalance(root) {
+    if (pointsBalanceLoading) return;
+    pointsBalanceLoading = true;
+    try {
+      var CP = window.CMAPoints || null;
+      if (!CP && window.CMAPointsReady) {
+        var timeout = new Promise(function (resolve) {
+          setTimeout(function () { resolve(null); }, 3000);
+        });
+        CP = await Promise.race([window.CMAPointsReady, timeout]);
+      }
+      if (!CP || typeof CP.getBalance !== "function") return;
+      var balance = await CP.getBalance();
+      if (balance === null || balance === undefined) return;
+      pointsBalance = balance;
+      var scope = root || document;
+      var el = scope.querySelector('[data-menu-dynamic-label="points"]');
+      if (el) el.textContent = dynamicTileLabel("points");
+    } catch (error) {
+      // Balance na pele tile shudhu "Points" dekhabe.
+    } finally {
+      pointsBalanceLoading = false;
+    }
   }
 
   // ---------- menu home ----------
@@ -384,7 +429,7 @@
         : tile.kind === "view"
           ? `data-menu-view="${tile.target}"`
           : `data-menu-action="${tile.target}"`;
-      if (tile.id === "theme" || tile.id === "language") {
+      if (tile.id === "theme" || tile.id === "language" || tile.id === "points") {
         const idAttr = tile.id === "theme" ? ` id="themeBtn"` : "";
         return `
           <button class="cma-menu-tile" type="button"${idAttr} ${attr}>
@@ -509,6 +554,12 @@
       if (window.neaaraLang && typeof window.neaaraLang.openChooser === "function") {
         window.neaaraLang.openChooser();
       }
+    } else if (action === "points") {
+      // Menu Points tile: profile-er Redeem button-er motoi
+      // account.js-er redeem page khole (notun system na).
+      if (typeof window.renderRedeemPage === "function") {
+        window.renderRedeemPage(getUser());
+      }
     } else if (action === "invite") {
       await doInvite();
     } else if (action === "logout") {
@@ -559,6 +610,11 @@
       content.innerHTML = emptyHTML(
         "Something went wrong. Please try again."
       );
+    }
+
+    if (!currentView) {
+      // Points tile-er label-e balance dekhabe.
+      refreshPointsBalance(content);
     }
   }
 
