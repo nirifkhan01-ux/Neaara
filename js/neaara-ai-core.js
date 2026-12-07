@@ -1,0 +1,239 @@
+// ==================================================
+// NEAARA — NEAARA AI CORE (headless chat logic for the Messages thread)
+//   - text prosno  -> likhe likhe (streaming) uttor
+//   - photo upload -> AI photo pore uttor dey
+//   - single thread -> phone-e save (localStorage), kono multi-chat drawer nai
+// Backend: POST /api/neaara  (api/neaara.js, Gemini free tier)
+// NOTE: kono page UI nai, kono DOM chat rendering nai, kono router dependency nai.
+// Messages thread (caller) UI render + input handling nijer moto korbe,
+// ar streaming / storage-r jonno ei helper-ke call korbe.
+// ==================================================
+(function () {
+  "use strict";
+
+  var KEY = "neaaraAiChats";
+  var MAX_MSGS_PER_CHAT = 60;
+  var SEND_HISTORY = 16;
+  var IMG_MAX_SIDE = 1280;   // AI-r jonno photo-r max width/height
+  var THUMB_SIDE = 150;      // thread-e rakha chhoto copy
+  var MAX_TEXT_LEN = 2000;
+  var MAX_FILE_SIZE = 20 * 1024 * 1024;
+
+  var FAIL_MSG = "Neaara AI উত্তর দিতে পারলো না।";
+  var OFFLINE_MSG = "ইন্টারনেট সংযোগ নেই।";
+
+  var busy = false;
+  var ctrl = null;
+
+  // ---------- storage (single thread) ----------
+  function loadMessages() {
+    try {
+      var d = JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (!Array.isArray(d)) return [];
+      return d.filter(function (m) {
+        return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string";
+      });
+    } catch (e) { return []; }
+  }
+
+  function saveMessages(msgs) {
+    msgs = (msgs || []).slice(-MAX_MSGS_PER_CHAT);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(msgs));
+    } catch (e) {
+      // jaiga shesh hole chhoto photo-gulo (thumb) bad diye abar try
+      try {
+        msgs.forEach(function (m) { delete m.img; });
+        localStorage.setItem(KEY, JSON.stringify(msgs));
+      } catch (e2) {}
+    }
+    return msgs;
+  }
+
+  function getLastMessage() {
+    var msgs = loadMessages();
+    for (var i = msgs.length - 1; i >= 0; i--) {
+      var m = msgs[i];
+      if (m.role === "assistant" || m.role === "user") {
+        return { text: m.content || (m.img ? "[ছবি]" : ""), time: m.created_at || 0 };
+      }
+    }
+    return null;
+  }
+
+  function clearMessages() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+  }
+
+  // ---------- photo ----------
+  function loadImage(file) {
+    return new Promise(function (ok, bad) {
+      var url = URL.createObjectURL(file);
+      var im = new Image();
+      im.onload = function () { URL.revokeObjectURL(url); ok(im); };
+      im.onerror = function () { URL.revokeObjectURL(url); bad(new Error("decode")); };
+      im.src = url;
+    });
+  }
+  function shrink(im, maxSide, q) {
+    var w = im.naturalWidth, h = im.naturalHeight;
+    var s = Math.min(1, maxSide / Math.max(w, h));
+    var c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w * s));
+    c.height = Math.max(1, Math.round(h * s));
+    var g = c.getContext("2d");
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", q);
+  }
+
+  // ---------- send / stream ----------
+  function isSending() { return busy; }
+  function stop() { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }
+
+  function send(userText, imageFile, cb) {
+    cb = cb || {};
+    function onUserMessage(m) { if (typeof cb.onUserMessage === "function") cb.onUserMessage(m); }
+    function onChunk(t) { if (typeof cb.onChunk === "function") cb.onChunk(t); }
+    function onDone(t) { if (typeof cb.onDone === "function") cb.onDone(t); }
+    function onError(m) { if (typeof cb.onError === "function") cb.onError(m); }
+
+    if (busy) { onError("Neaara AI এখনো উত্তর দিচ্ছে।"); return; }
+
+    var text = String(userText == null ? "" : userText).trim().slice(0, MAX_TEXT_LEN);
+
+    // photo thakle age shrink kore nao; user message store-e jabe shrink howar pore
+    var photoPromise;
+    if (imageFile) {
+      if (!/^image\//.test(imageFile.type || "")) {
+        onError("শুধু ছবি দেওয়া যাবে।");
+        return;
+      }
+      if (imageFile.size > MAX_FILE_SIZE) {
+        onError("ছবিটা অনেক বড়। ছোট ছবি দাও।");
+        return;
+      }
+      photoPromise = loadImage(imageFile).then(function (im) {
+        return {
+          data: shrink(im, IMG_MAX_SIDE, 0.82).split(",")[1],
+          mime: "image/jpeg",
+          thumb: shrink(im, THUMB_SIDE, 0.6)
+        };
+      }).catch(function () {
+        throw new Error("ছবিটা খোলা গেল না। JPG বা PNG ছবি দাও।");
+      });
+    } else {
+      photoPromise = Promise.resolve(null);
+    }
+
+    if (!text && !imageFile) return;
+
+    photoPromise.then(function (img) {
+      if (!text && !img) return;
+
+      var msgs = loadMessages();
+      var userMsg = {
+        role: "user",
+        content: text || "[ছবি]",
+        created_at: Date.now()
+      };
+      if (img) userMsg.img = img.thumb;
+      msgs.push(userMsg);
+      msgs = saveMessages(msgs);
+      onUserMessage(userMsg);
+
+      var history = msgs.slice(-SEND_HISTORY).map(function (m) {
+        return { role: m.role, content: m.content || (m.img ? "[ছবি]" : "") };
+      });
+      var payload = { messages: history };
+      if (img) payload.image = { mime: img.mime, data: img.data };
+
+      busy = true;
+      ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      var full = "";
+
+      function finish(errText) {
+        busy = false;
+        ctrl = null;
+        var cur = loadMessages();
+        if (full) {
+          cur.push({ role: "assistant", content: full, created_at: Date.now() });
+          saveMessages(cur);
+          onDone(full);
+        } else if (errText) {
+          // fail hole just-add kora user message tule dei, jate abar pathano jay
+          if (cur.length && cur[cur.length - 1] === userMsg) cur.pop();
+          else {
+            // saveMessages slice korle reference bodle jete pare; content+time miliye khujo
+            for (var i = cur.length - 1; i >= 0; i--) {
+              if (cur[i].role === "user" && cur[i].created_at === userMsg.created_at) { cur.splice(i, 1); break; }
+            }
+          }
+          saveMessages(cur);
+          onError(errText);
+        } else {
+          // abort, kichhu aseni: user message tule dei, kono error janai na
+          for (var j = cur.length - 1; j >= 0; j--) {
+            if (cur[j].role === "user" && cur[j].created_at === userMsg.created_at) { cur.splice(j, 1); break; }
+          }
+          saveMessages(cur);
+        }
+      }
+
+      fetch("/api/neaara", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        var type = r.headers.get("content-type") || "";
+        if (!r.ok || type.indexOf("text/event-stream") === -1) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            throw new Error(d.error || FAIL_MSG);
+          });
+        }
+        var parse = function (line) {
+          if (line.indexOf("data:") !== 0) return;
+          var j; try { j = JSON.parse(line.slice(5)); } catch (e) { return; }
+          if (j.t) { full += j.t; onChunk(full); }
+          if (j.done) { /* stream shesh, response emnitei shesh hobe */ }
+          if (j.error) throw new Error(j.error);
+        };
+        if (!r.body || !r.body.getReader) {
+          return r.text().then(function (t) { t.split("\n").forEach(parse); });
+        }
+        var reader = r.body.getReader(), dec = new TextDecoder(), buf = "";
+        return (function pump() {
+          return reader.read().then(function (x) {
+            if (x.done) { if (buf) parse(buf); return; }
+            buf += dec.decode(x.value, { stream: true });
+            var i;
+            while ((i = buf.indexOf("\n")) >= 0) { parse(buf.slice(0, i).replace(/\r$/, "")); buf = buf.slice(i + 1); }
+            return pump();
+          });
+        })();
+      }).then(function () {
+        finish("");
+      }).catch(function (err) {
+        var msg;
+        if (err && err.name === "AbortError") msg = "";
+        else if (typeof navigator !== "undefined" && navigator.onLine === false) msg = OFFLINE_MSG;
+        else msg = (err && err.message) || "কিছু একটা সমস্যা হয়েছে।";
+        finish(msg);
+      });
+    }).catch(function (err) {
+      onError((err && err.message) || FAIL_MSG);
+    });
+  }
+
+  window.NeaaraAI = {
+    loadMessages: loadMessages,
+    saveMessages: saveMessages,
+    getLastMessage: getLastMessage,
+    clearMessages: clearMessages,
+    send: send,
+    stop: stop,
+    isSending: isSending
+  };
+})();
