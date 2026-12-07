@@ -184,8 +184,9 @@ body.community-active #pageContent {
   stroke-linejoin: round;
 }
 
-/* Community theke main page-e ferar back arrow: shudhu ekta tan,
-   kono box / background / border nai — akdom minimal. */
+/* Community theke main page-e ferar back arrow: 40px tap area,
+   22px tir, Reels-e kalo gol background (video-r upore porar
+   jonno) — Reels override-e dekhun. */
 .cma-back-arrow {
   width: 40px;
   height: 40px;
@@ -195,10 +196,10 @@ body.community-active #pageContent {
   align-items: center;
   justify-content: center;
   margin-left: -8px;
-  /* Title jeno tir-er gaye lege thake, majhe kuno space na:
-     box-er vetor tir-er pore khali jayga (~17px) + header gap (10px)
-     — duita-i tule dewa holo. Tap area 40px-i thakbe. */
-  margin-right: -27px;
+  /* AGE CHILO margin-right: -27px — title-ke 27px bame tene
+     22px tir-er upore boshato, tai "Reels" hoye jeto "eels".
+     Ekhon flex gap (10px)-i title-er age thik space dey. */
+  margin-right: 0;
   color: var(--cma-text);
   text-decoration: none;
   cursor: pointer;
@@ -2830,8 +2831,11 @@ body.cma-reels-open #innerPage {
 }
 
 .cma-reels-page .cma-header .cma-back-arrow {
-  /* Video-r upore shada tir — base color var(--cma-text) kalo hoto. */
+  /* Video-r upore shada tir — base color var(--cma-text) kalo hoto.
+     Halka video frame-eo jeno tir pora jay: kalo gol background. */
   color: #fff;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 50%;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
 }
 
