@@ -875,8 +875,6 @@
     // offline hole shesh active shomoy (2h / 17m).
     const lastSeen = metadata.last_seen || "";
     const username = metadata.username || "";
-    const currentUserEmail =
-      (typeof getUser === "function" && getUser() && getUser().email) || "";
     const profileOnline =
       typeof Core.isUserOnline === "function" &&
       !!user.id &&
@@ -1011,19 +1009,6 @@
             }
           </div>
         </section>
-
-        ${isOwnProfile ? `
-        <section class="cma-profile-section">
-          <div class="cma-profile-section-title" data-i18n="profile.account">
-            Account
-          </div>
-
-          <div class="cma-profile-info-row">
-            <span class="cma-profile-info-label" data-i18n="profile.email">Email</span>
-            ${escape(currentUserEmail) || "Not added"}
-          </div>
-        </section>
-        ` : ""}
 
         <div class="cma-profile-tabs">
           <button type="button"
