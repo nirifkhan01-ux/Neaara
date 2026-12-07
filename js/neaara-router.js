@@ -587,7 +587,8 @@ async function renderCommunitySection(
 function navigateCommunity(
   page,
   updateHistory = true,
-  targetUserId = null
+  targetUserId = null,
+  view = null
 ) {
   const allowedPages = [
     "home",
@@ -616,6 +617,15 @@ function navigateCommunity(
       params.set("userId", targetUserId);
     } else {
       params.delete("userId");
+    }
+
+    // Menu view (jemon "marketplace"): shudhu menu-te gele ar
+    // view dile URL-e boshe; onno shob navigation-e muche jay,
+    // jate purono view pore vul kore abar na khole.
+    if (page === "menu" && view) {
+      params.set("view", view);
+    } else {
+      params.delete("view");
     }
 
     const newUrl = "?" + params.toString();
@@ -652,6 +662,15 @@ function handleCMACommunityNavigate(event) {
     ? (detail.userId || detail.targetUserId || null)
     : null;
 
+  // Menu view (jemon "marketplace"): cma:navigate-er detail-e
+  // view thakle seta URL-e likhte hoy — openPage menu-r view
+  // shudhu URL thekei pore, event theke na.
+  const targetView = typeof detail === "object"
+    && typeof detail.view === "string"
+    && detail.view
+    ? detail.view
+    : null;
+
   if (!page) return;
 
   const normalizedPage = CMA_COMMUNITY_ROUTES[page] || page;
@@ -659,7 +678,8 @@ function handleCMACommunityNavigate(event) {
   navigateCommunity(
     normalizedPage,
     true,
-    targetUserId
+    targetUserId,
+    targetView
   );
 }
 
