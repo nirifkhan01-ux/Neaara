@@ -386,13 +386,18 @@
             root.innerHTML = `
                 <main class="cma-community cma-search-page">
 
-                    <header class="cma-header cma-header--start">
-                        <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+                    <header class="cma-header">
                         <a href="?" class="cma-header-title"
             style="color:inherit;text-decoration:none;"
             aria-label="Back to main page">
                             <span class="cma-green">Neaara</span>
                         </a>
+
+                        <button class="cma-icon-button"
+                            type="button" data-cma-search-menu
+                            aria-label="Menu">
+                            <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                        </button>
                     </header>
 
                     <header class="cma-search-header">
@@ -483,6 +488,13 @@
                 if (event.target.closest("[data-cma-search-back]")) {
                     window.dispatchEvent(new CustomEvent("cma:navigate", {
                         detail: { page: "home" }
+                    }));
+                    return;
+                }
+
+                if (event.target.closest("[data-cma-search-menu]")) {
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: "menu" }
                     }));
                     return;
                 }

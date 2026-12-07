@@ -73,6 +73,7 @@
         notification: `<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>`,
         reels: `<svg viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M10 8.75v6.5l5.5-3.25z" fill="currentColor" stroke="none"/></svg>`,
         search: `<svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>`,
+        menu: `<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>`,
  message: `<svg viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.7L3 21l1.8-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 11h8M8 15h5"/></svg>`,
         thumb: `<svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>`,
         share: `<svg viewBox="0 0 24 24"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>`,
@@ -115,7 +116,10 @@
 
                     <div class="cma-composer-top">
 
-                        <div id="cmaComposerAvatar" class="cma-composer-avatar">
+                        <div id="cmaComposerAvatar" class="cma-composer-avatar"
+                            role="button" tabindex="0"
+                            data-cma-action="open-profile"
+                            aria-label="Open your profile">
                             <svg viewBox="0 0 24 24"
                                 width="22" height="22"
                                 fill="none" stroke="var(--cma-text)"
@@ -212,18 +216,17 @@
 },
        
 
-        // Facebook-style top icon nav — Home / Profile / Reels /
-        // Friends / Creator Panel / Notification. Home + Reels
-        // ekhanei banano hoy; baki page-er nav router/profile
-        // theke ashe (Reels button observer diye jog hoy).
+        // Facebook-style top icon nav — Home / Friends / Reels /
+        // Notification / Message. Home + Reels ekhanei banano
+        // hoy; baki page-er nav router/profile theke ashe
+        // (Reels button observer diye jog hoy).
         topNavHTML(activePage) {
             const items = [
                 ["home", "Home", Icons.home],
-                ["profile", "Profile", Icons.profile],
-                ["reels", "Reels", Icons.reels],
                 ["friends", "Friends", Icons.friends],
-                ["creator", "Creator Panel", Icons.creator],
-                ["notifications", "Notification", Icons.notification]
+                ["reels", "Reels", Icons.reels],
+                ["notifications", "Notification", Icons.notification],
+                ["messaging", "Message", Icons.message]
             ];
 
             return `
@@ -248,7 +251,6 @@
                 <main class="cma-community">
 
                     <header class="cma-header">
-                        <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
                         <a href="?" class="cma-header-title"
             style="color:inherit;text-decoration:none;"
             aria-label="Back to main page">
@@ -257,15 +259,15 @@
 
                         <div style="display:flex;align-items:center;gap:10px;">
     <button class="cma-icon-button"
-        type="button" data-cma-page="messaging"
-        aria-label="Messages">
-        ${Icons.message}
-    </button>
-
-    <button class="cma-icon-button"
         type="button" data-cma-action="search"
         aria-label="Search">
         ${Icons.search}
+    </button>
+
+    <button class="cma-icon-button"
+        type="button" data-cma-action="menu"
+        aria-label="Menu">
+        ${Icons.menu}
     </button>
 </div>
                     </header>
@@ -319,20 +321,19 @@
                     ${this.topNavHTML("reels")}
 
                     <header class="cma-header">
-                        <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
                         <span class="cma-header-title cma-reels-title">Reels</span>
 
                         <div style="display:flex;align-items:center;gap:10px;">
                             <button class="cma-icon-button"
-                                type="button" data-cma-page="messaging"
-                                aria-label="Messages">
-                                ${Icons.message}
-                            </button>
-
-                            <button class="cma-icon-button"
                                 type="button" data-cma-action="search"
                                 aria-label="Search">
                                 ${Icons.search}
+                            </button>
+
+                            <button class="cma-icon-button"
+                                type="button" data-cma-action="menu"
+                                aria-label="Menu">
+                                ${Icons.menu}
                             </button>
                         </div>
                     </header>
@@ -1098,6 +1099,19 @@
 
             root.dataset.cmaFeedBound = "true";
 
+            // Composer avatar: keyboard-eo profile khola jay.
+            root.addEventListener("keydown", event => {
+                if (
+                    (event.key === "Enter" || event.key === " ") &&
+                    event.target && event.target.id === "cmaComposerAvatar"
+                ) {
+                    event.preventDefault();
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: "profile" }
+                    }));
+                }
+            });
+
             root.addEventListener("click", async event => {
                 const profileButton = event.target.closest(
                     "[data-cma-open-profile]"
@@ -1179,6 +1193,20 @@
                     window.dispatchEvent(
                         new CustomEvent("cma:open-search")
                     );
+                    return;
+                }
+
+                if (action === "menu") {
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: "menu" }
+                    }));
+                    return;
+                }
+
+                if (action === "open-profile") {
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: "profile" }
+                    }));
                     return;
                 }
 

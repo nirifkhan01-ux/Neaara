@@ -5078,6 +5078,17 @@
     bindEvents(rootElement);
 
     await showInbox();
+
+    // Menu theke Neaara AI tile: inbox kholar por
+    // soja AI thread-e dhukiye dao.
+    if (window.cmaOpenNeaaraAi) {
+      window.cmaOpenNeaaraAi = false;
+      try {
+        await openConversation("neaara-ai");
+      } catch (error) {
+        console.warn("Could not open Neaara AI thread:", error);
+      }
+    }
   }
 
   /* ---------- Global start (online status + incoming calls anywhere) ---------- */
@@ -5141,6 +5152,7 @@
 
   MODULE.render = render;
   MODULE.openDirect = openDirect;
+  MODULE.openConversation = openConversation;
   MODULE.cleanup = cleanup;
 
 })();

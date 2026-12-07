@@ -25,7 +25,9 @@
     creator: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="5" rx="1.5"></rect><rect x="13" y="10" width="8" height="11" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect></svg>`,
     notification: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg>`,
     reels: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><path d="M10 8.75v6.5l5.5-3.25z" fill="currentColor" stroke="none"></path></svg>`,
-    search: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>`
+    search: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>`,
+    message: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.7L3 21l1.8-5.2A8.5 8.5 0 1 1 21 11.5Z"></path><path d="M8 11h8M8 15h5"></path></svg>`,
+    menu: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>`
   };
 
   function escape(value) {
@@ -94,17 +96,25 @@
   function renderNavigation() {
     return `
       <header class="cma-header">
-        <a href="?" class="cma-back-arrow" aria-label="Back to main page"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
         <div class="cma-header-title">
           <span class="cma-green">Neaara</span>
         </div>
 
-        <button class="cma-icon-button"
-          type="button"
-          data-cma-profile-action="search"
-          aria-label="Search">
-          ${Icons.search}
-        </button>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <button class="cma-icon-button"
+            type="button"
+            data-cma-profile-action="search"
+            aria-label="Search">
+            ${Icons.search}
+          </button>
+
+          <button class="cma-icon-button"
+            type="button"
+            data-cma-profile-action="menu"
+            aria-label="Menu">
+            ${Icons.menu}
+          </button>
+        </div>
       </header>
 
       <nav class="cma-navigation" aria-label="Community navigation">
@@ -114,23 +124,6 @@
           aria-label="Home">
           <span class="cma-nav-icon">${Icons.home}</span>
           <span>Home</span>
-        </button>
-
-        <button class="cma-nav-item active"
-          type="button"
-          data-cma-profile-page="profile"
-          aria-label="Profile"
-          aria-current="page">
-          <span class="cma-nav-icon">${Icons.profile}</span>
-          <span>Profile</span>
-        </button>
-
-        <button class="cma-nav-item"
-          type="button"
-          data-cma-profile-page="reels"
-          aria-label="Reels">
-          <span class="cma-nav-icon">${Icons.reels}</span>
-          <span>Reels</span>
         </button>
 
         <button class="cma-nav-item"
@@ -143,10 +136,10 @@
 
         <button class="cma-nav-item"
           type="button"
-          data-cma-profile-page="creator"
-          aria-label="Creator Panel">
-          <span class="cma-nav-icon">${Icons.creator}</span>
-          <span>Creator Panel</span>
+          data-cma-profile-page="reels"
+          aria-label="Reels">
+          <span class="cma-nav-icon">${Icons.reels}</span>
+          <span>Reels</span>
         </button>
 
         <button class="cma-nav-item"
@@ -155,6 +148,14 @@
           aria-label="Notification">
           <span class="cma-nav-icon">${Icons.notification}</span>
           <span>Notification</span>
+        </button>
+
+        <button class="cma-nav-item"
+          type="button"
+          data-cma-profile-page="messaging"
+          aria-label="Message">
+          <span class="cma-nav-icon">${Icons.message}</span>
+          <span>Message</span>
         </button>
       </nav>
     `;
@@ -2113,6 +2114,9 @@ if (avatarAction) {
 
         if (action === "search") {
           navigateCommunity("search");
+
+        } else if (action === "menu") {
+          navigateCommunity("menu");
 
         } else if (action === "edit-profile") {
           if (lastRenderedUser) {
