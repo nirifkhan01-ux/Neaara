@@ -319,10 +319,12 @@
             root.innerHTML = `
                 <main class="cma-community cma-reels-page">
 
-                    ${this.topNavHTML("reels")}
-
                     <header class="cma-header">
-                        <span class="cma-header-title cma-reels-title">Reels</span>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <button class="cma-back-arrow" type="button"
+                                data-cma-reels-back aria-label="Back">${Icons.back}</button>
+                            <span class="cma-header-title cma-reels-title">Reels</span>
+                        </div>
 
                         <div style="display:flex;align-items:center;gap:10px;">
                             <button class="cma-icon-button"
@@ -350,6 +352,20 @@
             `;
 
             this.bindEvents(root);
+
+            // Reels-er back arrow: ager page-e fero. App-ta SPA —
+            // in-app page history-te jay na (kono pushState nai),
+            // tai history.back() ekhane app theke ber kore dito.
+            // Ager page-ta niche cma:navigate listener-e mone rakha
+            // hoy; na thakle feed ("home").
+            const reelsBack = root.querySelector("[data-cma-reels-back]");
+            if (reelsBack) {
+                reelsBack.addEventListener("click", () => {
+                    window.dispatchEvent(new CustomEvent("cma:navigate", {
+                        detail: { page: cmaReelsReturnPage || "home" }
+                    }));
+                });
+            }
 
             const list = root.querySelector("#cmaReelsList");
             if (!list) return;
@@ -3907,12 +3923,19 @@
     // "reels" router-er allowedPages-e nai, tai cma:navigate
     // ashle router chup thake — ekhanei dhore renderReels chalao.
     // ==================================================
+    // Reels theke back-arrow-e ager page-e ferar jonno mone rakho.
+    // Default feed ("home") — sorasori Reels khulleo feed-ei jabe.
+    let cmaReelsReturnPage = "home";
+
     window.addEventListener("cma:navigate", function (event) {
         const page = event.detail?.page;
         // Reels khulle body kalo, onno page-e gele shoriye dao —
         // naile shob page kalo hoye thakbe.
         document.body.classList.toggle("cma-reels-open", page === "reels");
-        if (!event || page !== "reels") return;
+        if (!event || page !== "reels") {
+            if (page) cmaReelsReturnPage = page;
+            return;
+        }
 
         if (typeof Feed.renderReels === "function") {
             const root = (Core.getRoot && Core.getRoot()) ||

@@ -2830,6 +2830,8 @@ body.cma-reels-open #innerPage {
 }
 
 .cma-reels-page .cma-header .cma-back-arrow {
+  /* Video-r upore shada tir — base color var(--cma-text) kalo hoto. */
+  color: #fff;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
 }
 
@@ -3029,7 +3031,7 @@ body.cma-reels-open #innerPage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
 }
 
 .cma-reel-action {
@@ -3052,25 +3054,25 @@ body.cma-reels-open #innerPage {
 .cma-reel-action .cma-like-emoji,
 .cma-reel-action .cma-action-emoji {
   /* Facebook Reels-er moto: khali icon, kono gol background na.
-     Icon boro (28px) + mota stroke — alo video-teo pora jay
-     drop-shadow-e. Age 44px gol + 24px patla icon chilo. */
-  width: 28px;
-  height: 28px;
+     Icon 24px + mota stroke — alo video-teo pora jay drop-shadow-e.
+     Age 28px chilo — beshi boro lagto, tai chhoto kora holo. */
+  width: 24px;
+  height: 24px;
   background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
   /* Long-press-e emoji reaction (❤️😂) pick korle setao boro
      dekhabe — SVG-te font-size-er kono provab pore na. */
-  font-size: 26px;
+  font-size: 22px;
   line-height: 1;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
 }
 
 .cma-reel-action .cma-like-emoji svg,
 .cma-reel-action .cma-action-emoji svg {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   fill: none;
   stroke: #fff;
   stroke-width: 2.2;
