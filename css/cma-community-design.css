@@ -2821,9 +2821,11 @@ body.cma-reels-open #innerPage {
   box-shadow: none;
 }
 
-/* Facebook-er "Reels" title — boro, mota, shada. */
+/* "Reels" title — boro, mota, shada. Header-er 40px button /
+   22px tir-er sathe miliye 24px theke 22px — ager cheye ektu
+   kom jore, title-ta header-e boshe thake. */
 .cma-reels-page .cma-reels-title {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 800;
   letter-spacing: 0.2px;
   color: #fff;
@@ -2869,21 +2871,26 @@ body.cma-reels-open #innerPage {
   box-shadow: none;
 }
 
-/* Header + nav (~103px) video-r upore vashe, tai sound button-ta
-   oder niche namate hobe — naile header-er pichone lukabe. */
+/* Header (~46px) video-r upore vashe, tai sound button-ta or
+   thik niche — top 76px: header-er gaye lege thakbe, majh
+   khaner faka kalo jaygay eka vasbe na. Age top chilo 112px —
+   button-ta header theke ~70px niche, faka jaygay eka pore
+   thakto. Base .cma-video-sound-e bottom:10px ache — duita
+   eksathe thakle over-constrained hoy, tai bottom:auto. */
 .cma-reels-page .cma-reel-sound {
-  top: 112px;
-  /* Rail-er motoi chhoto + halka — shudhu mute toggle, chokhe
-     beshi porbe na. (.cma-video-sound 36px theke chhoto.) */
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  background: rgba(0, 0, 0, 0.4);
+  top: 76px;
+  bottom: auto;
+  /* Mute toggle — chhoto + halka, chokhe beshi porbe na.
+     32px theke 28px, glyph 18px theke 16px. */
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  background: rgba(0, 0, 0, 0.45);
 }
 
 .cma-reels-page .cma-reel-sound svg {
-  width: 18px;
-  height: 18px;
+  width: 16px;
+  height: 16px;
 }
 
 .cma-reels {
@@ -2964,7 +2971,7 @@ body.cma-reels-open #innerPage {
   right: 0;
   bottom: 0;
   z-index: 2;
-  padding: 12px 14px 18px;
+  padding: 10px 14px 14px;
   background: linear-gradient(
     to top,
     rgba(0, 0, 0, 0.65),
@@ -2977,7 +2984,7 @@ body.cma-reels-open #innerPage {
 .cma-reel-author {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   pointer-events: auto;
 }
 
@@ -3019,7 +3026,7 @@ body.cma-reels-open #innerPage {
 }
 
 .cma-reel-caption {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   font-size: 14px;
   line-height: 1.45;
   color: #fff;

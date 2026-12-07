@@ -25,7 +25,7 @@
   // stylesheet inject korle browser fresh CSS fetch kore.
   // *** design.css bodlale DESIGN_CSS_VERSION-tao barao. ***
   (function ensureFreshDesignCSS() {
-    var DESIGN_CSS_VERSION = "8";
+    var DESIGN_CSS_VERSION = "9";
     try {
       var links = document.querySelectorAll(
         'link[href*="cma-community-design.css"]'
