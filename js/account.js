@@ -185,7 +185,6 @@
           <input
             id="cmaLoginUsername"
             type="text"
-            placeholder="rahim_123"
             autocomplete="username"
             required
           >
@@ -252,7 +251,6 @@
           <input
             id="cmaSignupUsername"
             type="text"
-            placeholder="rahim_123"
             autocomplete="username"
             maxlength="30"
             required
