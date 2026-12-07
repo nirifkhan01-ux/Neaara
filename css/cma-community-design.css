@@ -2,21 +2,21 @@
 
 :root {
   --cma-bg: #F0F2F5;
-  --cma-deep: #FFF3F4;
-  --cma-panel: #FFF1F2;
+  --cma-deep: #F5F3FF;
+  --cma-panel: #EDE9FE;
   --cma-bubble: #F0F2F5;
   --cma-card: #FFFFFF;
-  --cma-soft: #FDECEE;
+  --cma-soft: #F1EBFF;
   --cma-pop: #FFFFFF;
-  --cma-border: #F0D5D9;
-  --cma-avatar: #D93A4A;
-  --cma-green: #D93A4A;
-  --cma-acc2: #C92A44;
-  --cma-acc3: #B02238;
-  --cma-accl: #EF4A52;
-  --cma-acc-rgb: 217, 58, 74;
-  --cma-mint: #C92A44;
-  --cma-red: #C92A44;
+  --cma-border: #E3D9F2;
+  --cma-avatar: #7C3AED;
+  --cma-green: #7C3AED;
+  --cma-acc2: #6D28D9;
+  --cma-acc3: #5B21B6;
+  --cma-accl: #8B5CF6;
+  --cma-acc-rgb: 124, 58, 237;
+  --cma-mint: #6D28D9;
+  --cma-red: #7C3AED;
   --cma-presence-off: #9AA3AD;
   --cma-text: #1C2236;
   --cma-white: #1C2236;
@@ -37,14 +37,14 @@ html[data-theme="dark"] {
   --cma-soft: #12234A;
   --cma-pop: #0C162F;
   --cma-border: #1F3263;
-  --cma-avatar: #1D4FBF;
-  --cma-green: #3B82F6;
-  --cma-acc2: #2563EB;
-  --cma-acc3: #1D4ED8;
-  --cma-accl: #4C93FF;
-  --cma-acc-rgb: 59, 130, 246;
-  --cma-mint: #7DB1FF;
-  --cma-red: #F0566B;
+  --cma-avatar: #8B5CF6;
+  --cma-green: #A78BFA;
+  --cma-acc2: #8B5CF6;
+  --cma-acc3: #7C3AED;
+  --cma-accl: #C4B5FD;
+  --cma-acc-rgb: 167, 139, 250;
+  --cma-mint: #C4B5FD;
+  --cma-red: #A78BFA;
   --cma-presence-off: #5F6E85;
   --cma-text: #FFFFFF;
   --cma-white: #FFFFFF;
@@ -3085,4 +3085,25 @@ body.cma-reels-open #innerPage {
   color: var(--cma-red);
   font-size: 13px;
   font-weight: 600;
+}
+
+/* =========================================
+   NEAARA — AI conversation bits
+   (Community-only build: pinned Neaara AI row)
+========================================= */
+.cma-msg-ai-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #7C3AED;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.5;
+  vertical-align: 2px;
+}
+html[data-theme="dark"] .cma-msg-ai-badge {
+  background: #A78BFA;
+  color: #1E1033;
 }
