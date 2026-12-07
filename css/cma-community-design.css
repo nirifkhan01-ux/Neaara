@@ -2833,39 +2833,19 @@ body.cma-reels-open #innerPage {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
-.cma-reels-page .cma-header .cma-back-arrow {
-  /* Video-r upore shada tir — base color var(--cma-text) kalo hoto.
-     Halka video frame-eo jeno tir pora jay: kalo gol background. */
-  color: #fff;
-  background: rgba(0, 0, 0, 0.4);
-  border-radius: 50%;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
-}
-
-/* Instagram Reels-er moto: Reels-e kono title bar nai — shudhu
-   ekta chhoto vasman back chevron upore bame, video-r upore.
-   Title, Search, Menu sorano hoyeche. */
-.cma-reels-page .cma-reels-header {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 10;
-  width: auto;
-  min-height: 0;
-  margin: 0;
-  padding: 12px;
-  background: transparent;
-}
-
+/* Facebook Reels-er moto: Reels-e kono vasman back chevron
+   nai — upore nav bar-i navigation. Back-arrow-er CSS
+   ekhane ar dorkar nai. */
 .cma-reels-page .cma-navigation {
   position: relative;
   z-index: 10;
   width: 100%;
   margin: 0;
-  /* Header-er motoi: gradient soriye puro transparent — upore
-     kono dhushor band thakbe na, video-i dekhabe. */
-  background: transparent;
-  border-bottom: none;
+  /* Facebook-er dark nav bar: solid kalo, halka border —
+     video-r upore vashe, icon shada. Transparent na, karon
+     design-e nav bar-ta alada band hishebe dekha jay. */
+  background: rgba(0, 0, 0, 0.85);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: none;
 }
 
@@ -2882,8 +2862,10 @@ body.cma-reels-open #innerPage {
 }
 
 .cma-reels-page .cma-navigation .cma-nav-item.active {
-  color: #fff;
-  border-bottom-color: #fff;
+  /* Active Reels: Neaara brand purple (Facebook-er niler
+     bodle — app-e --cma-red-i brand rong #7C3AED). */
+  color: var(--cma-red);
+  border-bottom-color: var(--cma-red);
   box-shadow: none;
 }
 
@@ -2981,7 +2963,7 @@ body.cma-reels-open #innerPage {
   height: 34px;
 }
 
-/* Instagram: double-tap-e majhkhane boro shada heart burst —
+/* Facebook: double-tap-e majhkhane boro shada thumbs-up burst —
    khanik boro hoye fade hoye jay. */
 .cma-reel-like-burst {
   position: absolute;
@@ -3063,6 +3045,49 @@ body.cma-reels-open #innerPage {
   font-size: 13px;
 }
 
+/* Facebook Reels: naam-er pashe globe (public) + Follow pill. */
+.cma-reel-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cma-reel-globe {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.cma-reel-globe svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cma-reel-follow {
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: transparent;
+  color: #fff;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.cma-reel-follow:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
 .cma-reel-time {
   color: rgba(255, 255, 255, 0.7);
   font-size: 12px;
@@ -3070,6 +3095,9 @@ body.cma-reels-open #innerPage {
 
 .cma-reel-caption {
   margin: 8px 0 0;
+  /* Dan-niche "..." button (32px) — caption jeno or niche
+     na jay, dan dike jayga chhere dao. */
+  padding-right: 44px;
   font-size: 14px;
   line-height: 1.45;
   color: #fff;
@@ -3149,6 +3177,90 @@ body.cma-reels-open #innerPage {
   font-weight: 700;
   color: #fff;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* "..." (more) button: caption-er dan-niche, gol kalo. */
+.cma-reel-more {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  z-index: 3;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.cma-reel-more svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* "..." menu: chhoto shada popup — Share / Copy link.
+   Save / Report app-e nai, tai menu-teo nei (fake button na). */
+.cma-reel-more-menu {
+  position: absolute;
+  right: 12px;
+  bottom: 52px;
+  z-index: 6;
+  min-width: 140px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  padding: 4px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+
+.cma-reel-more-menu.open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.cma-reel-more-menu button {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #111;
+  text-align: left;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cma-reel-more-menu button:active {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+/* Video progress bar: slide-er ekdom nicher kinaray thin bar,
+   video-r currentTime/duration theke JS-e bhorbe. */
+.cma-reel-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+
+.cma-reel-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #fff;
 }
 
 /* Composer-er video preview (photo preview-er motoi). */
