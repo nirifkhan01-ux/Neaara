@@ -32,6 +32,7 @@
 
   let currentView = null;
   let lastRoot = null;
+  let themeLangListenersBound = false;
 
   // ---------- helpers ----------
 
@@ -212,6 +213,8 @@
     search: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>`,
     close: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
     settings: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+    theme: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+    language: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
     logout: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
     invite: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>`,
     group: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
@@ -231,6 +234,7 @@
 
   // kind: "page" = router page, "view" = menu sub-view,
   // "action" = menu module-e handle kora kaj.
+  // Menu order: Log out shobar sheshe, Add account tar age.
   const TILES = [
     { id: "messages", label: "Messages", icon: "message", kind: "page", target: "messaging" },
     { id: "friends", label: "Friends", icon: "friends", kind: "page", target: "friends" },
@@ -238,7 +242,8 @@
     { id: "creator", label: "Creator Panel", icon: "creator", kind: "page", target: "creator" },
     { id: "notifications", label: "Notifications", icon: "notification", kind: "page", target: "notifications" },
     { id: "settings", label: "Settings", icon: "settings", kind: "page", target: "profile" },
-    { id: "logout", label: "Log out", icon: "logout", kind: "action", target: "logout" },
+    { id: "theme", label: "Theme", icon: "theme", kind: "action", target: "theme" },
+    { id: "language", label: "Language", icon: "language", kind: "action", target: "language" },
     { id: "invite", label: "Invite friends", icon: "invite", kind: "action", target: "invite" },
     { id: "groups", label: "Group", icon: "group", kind: "view", target: "groups" },
     { id: "neaara-ai", label: "Neaara AI", icon: "ai", kind: "action", target: "ai" },
@@ -250,16 +255,18 @@
     { id: "events", label: "Events", icon: "events", kind: "view", target: "events" },
     { id: "adcenter", label: "Ad center", icon: "adcenter", kind: "view", target: "adcenter" },
     { id: "help", label: "Help & support", icon: "help", kind: "view", target: "help" },
-    { id: "addaccount", label: "Add account", icon: "addaccount", kind: "action", target: "addaccount" }
+    { id: "addaccount", label: "Add account", icon: "addaccount", kind: "action", target: "addaccount" },
+    { id: "logout", label: "Log out", icon: "logout", kind: "action", target: "logout" }
   ];
 
   // ---------- shared shell ----------
 
   function headerHTML(title) {
+    const titleAttr = title === "Menu" ? ' data-i18n="menu.title"' : "";
     return `
       <header class="cma-header">
         <div class="cma-header-title">
-          <span class="cma-green">${escape(title)}</span>
+          <span class="cma-green"${titleAttr}>${escape(title)}</span>
         </div>
 
         <div style="display:flex;align-items:center;gap:10px;">
@@ -291,12 +298,13 @@
     return `
       <nav class="cma-navigation" aria-label="Community navigation">
         ${items.map(function (item) {
+          const i18nKey = item[0] === "messaging" ? "nav.message" : "nav." + item[0];
           return `
             <button class="cma-nav-item${item[0] === activePage ? " active" : ""}"
               type="button" data-cma-page="${item[0]}"
               aria-label="${item[1]}">
               <span class="cma-nav-icon">${item[2]}</span>
-              <span>${item[1]}</span>
+              <span data-i18n="${i18nKey}">${item[1]}</span>
             </button>
           `;
         }).join("")}
@@ -317,6 +325,33 @@
       <h2 class="cma-menu-section">${escape(title)}</h2>
       ${inner}
     `;
+  }
+
+  // Theme / Language tile-er label-e bortoman obostha dekhay.
+  function dynamicTileLabel(id) {
+    var L = window.neaaraLang;
+    var tr = function (key) {
+      return L ? L.t(key) : key;
+    };
+    if (id === "theme") {
+      var dark = window.neaaraTheme && window.neaaraTheme.get
+        ? window.neaaraTheme.get() === "dark"
+        : document.documentElement.getAttribute("data-theme") === "dark";
+      return tr("menu.theme") + " · " + (dark ? tr("theme.night") : tr("theme.day"));
+    }
+    if (id === "language") {
+      var lang = L ? L.get() : "bn";
+      return tr("menu.language") + " · " + (lang === "bn" ? "বাংলা" : "English");
+    }
+    return "";
+  }
+
+  function updateDynamicTileLabels(root) {
+    var scope = root || document;
+    ["theme", "language"].forEach(function (id) {
+      var el = scope.querySelector('[data-menu-dynamic-label="' + id + '"]');
+      if (el) el.textContent = dynamicTileLabel(id);
+    });
   }
 
   // ---------- menu home ----------
@@ -349,10 +384,22 @@
         : tile.kind === "view"
           ? `data-menu-view="${tile.target}"`
           : `data-menu-action="${tile.target}"`;
+      if (tile.id === "theme" || tile.id === "language") {
+        const idAttr = tile.id === "theme" ? ` id="themeBtn"` : "";
+        return `
+          <button class="cma-menu-tile" type="button"${idAttr} ${attr}>
+            <span class="cma-menu-tile-icon">${Icons[tile.icon]}</span>
+            <span class="cma-menu-tile-label" data-menu-dynamic-label="${tile.id}">${escape(dynamicTileLabel(tile.id))}</span>
+          </button>
+        `;
+      }
+      const i18nKey = "menu." + tile.id.replace(/-([a-z])/g, function (m, c) {
+        return c.toUpperCase();
+      });
       return `
         <button class="cma-menu-tile" type="button" ${attr}>
           <span class="cma-menu-tile-icon">${Icons[tile.icon]}</span>
-          <span class="cma-menu-tile-label">${escape(tile.label)}</span>
+          <span class="cma-menu-tile-label" data-i18n="${i18nKey}">${escape(tile.label)}</span>
         </button>
       `;
     }).join("");
@@ -364,7 +411,8 @@
           <div class="cma-menu-profile-name">${escape(name)}</div>
           ${username ? `<div class="cma-menu-profile-sub">${escape(username)}</div>` : ""}
           <button class="cma-menu-profile-link" type="button"
-            data-cma-page="profile">
+            data-cma-page="profile"
+            data-i18n="menu.viewProfile">
             View your profile
           </button>
         </div>
@@ -419,6 +467,17 @@
       event.preventDefault();
       await handleMenuForm(form);
     });
+
+    // Theme/Language bodle gele tile-er label-e obostha update hobe.
+    if (!themeLangListenersBound) {
+      themeLangListenersBound = true;
+      window.addEventListener("neaara-theme-change", function () {
+        updateDynamicTileLabels(lastRoot);
+      });
+      window.addEventListener("neaara-lang-change", function () {
+        updateDynamicTileLabels(lastRoot);
+      });
+    }
   }
 
   function ensureFeedEvents(root) {
@@ -442,6 +501,14 @@
       go("home");
     } else if (action === "ai") {
       openAiThread();
+    } else if (action === "theme") {
+      // Toggle theme.js kore (#themeBtn click handler);
+      // neaara-theme-change event-e label update hobe.
+      updateDynamicTileLabels(lastRoot);
+    } else if (action === "language") {
+      if (window.neaaraLang && typeof window.neaaraLang.openChooser === "function") {
+        window.neaaraLang.openChooser();
+      }
     } else if (action === "invite") {
       await doInvite();
     } else if (action === "logout") {

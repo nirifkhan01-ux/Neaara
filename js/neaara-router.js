@@ -401,7 +401,7 @@ function cmaInsertTopBar(root, activePage) {
       <button class="cma-nav-item${active}"
         type="button" data-cma-topbar-page="${key}">
         <span class="cma-nav-icon">${CMA_TOPBAR_ICONS[key]}</span>
-        <span>${label}</span>
+        <span data-i18n="${key === "messaging" ? "nav.message" : "nav." + key}">${label}</span>
       </button>
     `;
   }).join("");

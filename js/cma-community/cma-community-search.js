@@ -410,7 +410,7 @@
                                 <path d="M15 5l-7 7 7 7"/>
                             </svg>
                         </button>
-                        <h1 class="cma-search-title">Search</h1>
+                        <h1 class="cma-search-title" data-i18n="search.title">Search</h1>
                     </header>
 
                     <form class="cma-search-form" role="search"
@@ -420,10 +420,11 @@
                             id="cmaSearchInput"
                             type="search"
                             placeholder="Search members or posts..."
+                            data-i18n-placeholder="search.placeholder"
                             aria-label="Search members or posts"
                             autocomplete="off"
                             maxlength="60">
-                        <button class="cma-search-submit" type="submit">
+                        <button class="cma-search-submit" type="submit" data-i18n="search.button">
                             Search
                         </button>
                     </form>
@@ -431,10 +432,10 @@
                     <div class="cma-search-tabs" id="cmaSearchTabs">
                         <button type="button"
                             class="cma-search-tab active"
-                            data-cma-search-tab="members">Members</button>
+                            data-cma-search-tab="members" data-i18n="search.members">Members</button>
                         <button type="button"
                             class="cma-search-tab"
-                            data-cma-search-tab="posts">Posts</button>
+                            data-cma-search-tab="posts" data-i18n="search.posts">Posts</button>
                     </div>
 
                     <section class="cma-search-results"

@@ -13,6 +13,8 @@
   let activeTab = "posts";
   let lastRenderedRoot = null;
   let lastRenderedUser = null;
+  let lastRenderedIsOwn = false;
+  let lastProfileViewCount = null;
   let currentPrivateInfo = {
     mobile_number: "",
     address: ""
@@ -27,7 +29,8 @@
     reels: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect><path d="M10 8.75v6.5l5.5-3.25z" fill="currentColor" stroke="none"></path></svg>`,
     search: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>`,
     message: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.2 7.7L3 21l1.8-5.2A8.5 8.5 0 1 1 21 11.5Z"></path><path d="M8 11h8M8 15h5"></path></svg>`,
-    menu: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>`
+    menu: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>`,
+    eye: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`
   };
 
   function escape(value) {
@@ -123,7 +126,7 @@
           data-cma-profile-page="home"
           aria-label="Home">
           <span class="cma-nav-icon">${Icons.home}</span>
-          <span>Home</span>
+          <span data-i18n="nav.home">Home</span>
         </button>
 
         <button class="cma-nav-item"
@@ -131,7 +134,7 @@
           data-cma-profile-page="friends"
           aria-label="Friends">
           <span class="cma-nav-icon">${Icons.friends}</span>
-          <span>Friends</span>
+          <span data-i18n="nav.friends">Friends</span>
         </button>
 
         <button class="cma-nav-item"
@@ -139,7 +142,7 @@
           data-cma-profile-page="reels"
           aria-label="Reels">
           <span class="cma-nav-icon">${Icons.reels}</span>
-          <span>Reels</span>
+          <span data-i18n="nav.reels">Reels</span>
         </button>
 
         <button class="cma-nav-item"
@@ -147,7 +150,7 @@
           data-cma-profile-page="notifications"
           aria-label="Notification">
           <span class="cma-nav-icon">${Icons.notification}</span>
-          <span>Notification</span>
+          <span data-i18n="nav.notifications">Notification</span>
         </button>
 
         <button class="cma-nav-item"
@@ -155,7 +158,7 @@
           data-cma-profile-page="messaging"
           aria-label="Message">
           <span class="cma-nav-icon">${Icons.message}</span>
-          <span>Message</span>
+          <span data-i18n="nav.message">Message</span>
         </button>
       </nav>
     `;
@@ -174,12 +177,21 @@
       }
 
       /* Facebook-style cover: kinara gheshe, lomba — kono
-         rounded corner na, screen-er dui pashe lege thakbe. */
+         rounded corner na, screen-er dui pashe lege thakbe.
+         MAPA (user screenshot 13:28, 360 CSS px frame):
+         cover chilo 0..345.5px, dan dike 14.5px faka.
+         Karon: profile #pageContent-e render hoy (Core.getRoot),
+         .cma-community-r padded box-e NA — tai containing block
+         puro viewport; width:100% + margin:0 -14px dile LTR
+         over-constrained layout-e box dan dike viewport-14px-e
+         theme jay. Fix: margin 0 — width:100% = containing
+         block = viewport, faka 0. */
       .cma-profile-cover {
         position: relative;
+        width: 100%;
         height: 200px;
         isolation: isolate;
-        margin: 0 -14px 55px;
+        margin: 0 0 55px;
         border-radius: 0;
         overflow: visible;
         background: linear-gradient(135deg,var(--cma-panel),var(--cma-deep),var(--cma-green));
@@ -192,6 +204,111 @@
         object-fit: cover;
         border-radius: 0;
         pointer-events: none;
+      }
+
+      /* Profile viewers — TikTok-style eye + count,
+         @username-er niche. */
+      .cma-profile-views {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 8px;
+        padding: 4px 10px 4px 7px;
+        border: 1px solid var(--cma-border);
+        border-radius: 20px;
+        background: var(--cma-panel);
+        color: var(--cma-muted);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .cma-profile-views svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .cma-profile-viewers-list {
+        display: flex;
+        flex-direction: column;
+        max-height: 55vh;
+        overflow-y: auto;
+        margin: 6px 0 12px;
+      }
+
+      .cma-profile-viewer-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 9px 2px;
+        background: none;
+        border: none;
+        border-bottom: 1px solid var(--cma-border);
+        color: var(--cma-text);
+        font-family: inherit;
+        font-size: 13px;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .cma-profile-viewer-row:last-child {
+        border-bottom: 0;
+      }
+
+      .cma-profile-viewer-avatar {
+        flex: none;
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        border-radius: 50%;
+        background: var(--cma-soft, #EDE9FE);
+        color: var(--cma-green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-size: 17px;
+        font-weight: 800;
+      }
+
+      .cma-profile-viewer-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .cma-profile-viewer-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .cma-profile-viewer-name {
+        font-weight: 800;
+        overflow-wrap: anywhere;
+      }
+
+      .cma-profile-viewer-sub {
+        color: var(--cma-muted);
+        font-size: 11px;
+      }
+
+      .cma-profile-viewer-time {
+        flex: none;
+        color: var(--cma-muted);
+        font-size: 11px;
+        text-align: right;
       }
 
       .cma-profile-avatar {
@@ -740,7 +857,7 @@
   }
   setInterval(updateProfileBadge, 60000);
 
-  function renderProfileContent(user, isOwnProfile) {
+  function renderProfileContent(user, isOwnProfile, viewCount) {
     const metadata = getMetadata(user);
     const fullName = metadata.full_name || "Community Member";
     const description = metadata.short_description || "";
@@ -843,13 +960,21 @@
                 ? `<div class="cma-profile-description">${escape(description)}</div>`
                 : ""
             }
+            ${viewCount !== null && viewCount !== undefined ? `
+            <button type="button"
+              class="cma-profile-views"
+              data-cma-profile-action="open-viewers"
+              aria-label="Profile viewers">
+              ${Icons.eye}<span>${viewCount}</span>
+            </button>` : ""}
           </div>
 
           ${
             isOwnProfile
               ? `<button type="button"
                   class="cma-profile-edit"
-                  data-cma-profile-action="edit-profile">
+                  data-cma-profile-action="edit-profile"
+                  data-i18n="profile.edit">
                   Edit
                 </button>`
               : ""
@@ -859,7 +984,7 @@
         ${renderFriendActionsPlaceholder(isOwnProfile)}
 
         <section class="cma-profile-section">
-          <div class="cma-profile-section-title">
+          <div class="cma-profile-section-title" data-i18n="profile.personalInfo">
             Personal Information
           </div>
 
@@ -889,34 +1014,31 @@
 
         ${isOwnProfile ? `
         <section class="cma-profile-section">
-          <div class="cma-profile-section-title">
+          <div class="cma-profile-section-title" data-i18n="profile.account">
             Account
           </div>
 
           <div class="cma-profile-info-row">
-            <span class="cma-profile-info-label">Points</span>
+            <span class="cma-profile-info-label" data-i18n="profile.points">Points</span>
             <span id="cmaAccountPoints">…</span>
           </div>
 
           <div class="cma-profile-info-row">
-            <span class="cma-profile-info-label">Email</span>
+            <span class="cma-profile-info-label" data-i18n="profile.email">Email</span>
             ${escape(currentUserEmail) || "Not added"}
           </div>
 
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
             <button type="button"
               class="cma-profile-edit"
-              data-cma-profile-action="redeem-points">
+              data-cma-profile-action="redeem-points"
+              data-i18n="profile.redeem">
               Redeem points
             </button>
             <button type="button"
               class="cma-profile-edit"
-              data-cma-profile-action="toggle-theme">
-              Day / Night
-            </button>
-            <button type="button"
-              class="cma-profile-edit"
-              data-cma-profile-action="logout">
+              data-cma-profile-action="logout"
+              data-i18n="profile.logout">
               Logout
             </button>
           </div>
@@ -926,25 +1048,29 @@
         <div class="cma-profile-tabs">
           <button type="button"
             class="cma-profile-tab ${activeTab === "posts" ? "active" : ""}"
-            data-cma-profile-tab="posts">
+            data-cma-profile-tab="posts"
+            data-i18n="profile.posts">
             Posts
           </button>
 
           <button type="button"
             class="cma-profile-tab ${activeTab === "photos" ? "active" : ""}"
-            data-cma-profile-tab="photos">
+            data-cma-profile-tab="photos"
+            data-i18n="profile.photos">
             Photos
           </button>
 
           <button type="button"
             class="cma-profile-tab ${activeTab === "reacted" ? "active" : ""}"
-            data-cma-profile-tab="reacted">
+            data-cma-profile-tab="reacted"
+            data-i18n="profile.reacted">
             Reacted On
           </button>
 
           <button type="button"
             class="cma-profile-tab ${activeTab === "friends" ? "active" : ""}"
-            data-cma-profile-tab="friends">
+            data-cma-profile-tab="friends"
+            data-i18n="profile.friends">
             Friends
           </button>
         </div>
@@ -1489,6 +1615,222 @@
           profile.address_is_public === true
       }
     };
+  }
+
+  // ---------- Profile views (TikTok-style eye) ----------
+  // Protibar onner profile khulle ekta view record hoy
+  // (nijer profile-e na). Ek viewer-er jonno ek row — notun
+  // view purano row-r viewed_at update kore (upsert).
+  // Viewers list shudhu malik dekhte pare (RLS); count
+  // shob logged-in user RPC diye pabe.
+
+  async function recordProfileView(profileUserId, viewerId) {
+    if (!db || !profileUserId || !viewerId || profileUserId === viewerId) {
+      return false;
+    }
+
+    try {
+      const { error } = await db
+        .from("cma_profile_views")
+        .upsert(
+          {
+            profile_id: profileUserId,
+            viewer_id: viewerId,
+            viewed_at: new Date().toISOString()
+          },
+          { onConflict: "profile_id,viewer_id" }
+        );
+
+      if (error) {
+        console.warn(
+          "Profile view could not be recorded:",
+          error.message
+        );
+        return false;
+      }
+
+      return true;
+    } catch (error) {
+      console.warn(
+        "Profile view could not be recorded:",
+        error && error.message ? error.message : error
+      );
+      return false;
+    }
+  }
+
+  async function getProfileViewCount(profileUserId) {
+    if (!db || !profileUserId) return null;
+
+    try {
+      const { data, error } = await db.rpc(
+        "cma_profile_view_count",
+        { p_profile_id: profileUserId }
+      );
+
+      if (error) {
+        console.warn(
+          "Profile view count could not be loaded:",
+          error.message
+        );
+        return null;
+      }
+
+      return typeof data === "number" ? data : null;
+    } catch (error) {
+      console.warn(
+        "Profile view count could not be loaded:",
+        error && error.message ? error.message : error
+      );
+      return null;
+    }
+  }
+
+  async function loadProfileViewers(profileUserId) {
+    const { data, error } = await db
+      .from("cma_profile_views")
+      .select("viewer_id, viewed_at")
+      .eq("profile_id", profileUserId)
+      .order("viewed_at", { ascending: false })
+      .limit(100);
+
+    if (error) throw error;
+
+    const ids = [...new Set((data || []).map(function (row) {
+      return row.viewer_id;
+    }))];
+
+    let map = {};
+
+    if (ids.length) {
+      const { data: profiles, error: profilesError } = await db
+        .from("cma_community_profiles")
+        .select("user_id,full_name,username,avatar_url")
+        .in("user_id", ids);
+
+      if (profilesError) throw profilesError;
+
+      (profiles || []).forEach(function (p) {
+        map[p.user_id] = p;
+      });
+    }
+
+    return (data || []).map(function (row) {
+      return {
+        viewer_id: row.viewer_id,
+        viewed_at: row.viewed_at,
+        profile: map[row.viewer_id] || null
+      };
+    });
+  }
+
+  function formatDhakaTime(value) {
+    try {
+      return new Date(value).toLocaleString("en-GB", {
+        timeZone: "Asia/Dhaka",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      });
+    } catch (error) {
+      return String(value || "");
+    }
+  }
+
+  function closeViewersModal(root) {
+    const modal = (root || getProfileRoot()).querySelector(
+      "#cmaProfileViewersModal"
+    );
+    if (modal) modal.remove();
+  }
+
+  function openViewersModal(root) {
+    root = root || getProfileRoot();
+    if (!root || !lastRenderedUser) return;
+
+    closeViewersModal(root);
+
+    const title = window.neaaraLang
+      ? window.neaaraLang.t("profile.viewers")
+      : "Profile viewers";
+
+    const modal = document.createElement("div");
+    modal.id = "cmaProfileViewersModal";
+    modal.className = "cma-profile-modal show";
+
+    modal.innerHTML = `
+      <div class="cma-profile-modal-content">
+        <div class="cma-profile-modal-title">${escape(title)}</div>
+        <div class="cma-profile-viewers-list">
+          <p style="color:var(--cma-muted);font-size:13px;">Loading...</p>
+        </div>
+        <button type="button"
+          class="cma-profile-cancel"
+          data-cma-profile-action="close-viewers">
+          ${escape(window.neaaraLang ? window.neaaraLang.t("common.close") : "Close")}
+        </button>
+      </div>
+    `;
+
+    modal.addEventListener("click", (event) => {
+      if (event.target === modal) {
+        closeViewersModal(root);
+      }
+    });
+
+    root.appendChild(modal);
+
+    const list = modal.querySelector(".cma-profile-viewers-list");
+
+    loadProfileViewers(lastRenderedUser.id)
+      .then(function (rows) {
+        if (!list.isConnected) return;
+
+        if (!rows.length) {
+          list.innerHTML = `<p style="color:var(--cma-muted);font-size:13px;">${escape(
+            window.neaaraLang
+              ? window.neaaraLang.t("profile.viewersEmpty")
+              : "No one has viewed this profile yet."
+          )}</p>`;
+          return;
+        }
+
+        list.innerHTML = rows.map(function (row) {
+          const p = row.profile;
+          const name = p && p.full_name
+            ? p.full_name
+            : (p && p.username ? "@" + p.username : "Neaara user");
+          const username = p && p.username ? "@" + p.username : "";
+          const avatar = p ? safeImage(p.avatar_url || "") : "";
+          const initial = String(name || "?").trim().charAt(0).toUpperCase() || "?";
+
+          return `
+            <button type="button"
+              class="cma-profile-viewer-row"
+              data-cma-open-profile="${escape(row.viewer_id)}">
+              <span class="cma-profile-viewer-avatar">
+                ${avatar
+                  ? `<img src="${avatar}" alt="">`
+                  : `<span>${escape(initial)}</span>`}
+              </span>
+              <span class="cma-profile-viewer-main">
+                <span class="cma-profile-viewer-name">${escape(name)}</span>
+                ${username ? `<span class="cma-profile-viewer-sub">${escape(username)}</span>` : ""}
+              </span>
+              <span class="cma-profile-viewer-time">${escape(formatDhakaTime(row.viewed_at))}</span>
+            </button>
+          `;
+        }).join("");
+      })
+      .catch(function (error) {
+        console.error("Profile viewers could not be loaded:", error);
+        if (list.isConnected) {
+          list.innerHTML = `<p style="color:var(--cma-muted);font-size:13px;">Could not load viewers. Please try again.</p>`;
+        }
+      });
   }
 
   function syncProfileComposer(root, shouldShow, user) {
@@ -2187,12 +2529,6 @@ if (avatarAction) {
             window.renderRedeemPage(getUser());
           }
 
-        } else if (action === "toggle-theme") {
-          // Account section: Day / Night.
-          if (window.neaaraTheme && typeof window.neaaraTheme.toggle === "function") {
-            window.neaaraTheme.toggle();
-          }
-
         } else if (action === "logout") {
           // Account section: sign out, tarpor login screen.
           try {
@@ -2203,6 +2539,22 @@ if (avatarAction) {
           window.dispatchEvent(new CustomEvent("cma:navigate", {
             detail: { page: "home" }
           }));
+
+        } else if (action === "open-viewers") {
+          // Eye icon: malik hole viewers list, onno keu hole janiye deo.
+          if (lastRenderedIsOwn) {
+            openViewersModal(root);
+          } else {
+            showNotice(
+              window.neaaraLang
+                ? window.neaaraLang.t("profile.viewersOnlyOwner")
+                : "Only the profile owner can see who viewed this profile.",
+              "info"
+            );
+          }
+
+        } else if (action === "close-viewers") {
+          closeViewersModal(root);
         }
 
         return;
@@ -2336,14 +2688,28 @@ if (avatarAction) {
           };
         }
 
+        // Profile view: onner profile khulle record koro (nijer ta na),
+        // tarpor count ano — eye-te dekhabe. Table/SQL na thakle
+        // fail korleo profile thik moto khulbe (eye lukano thakbe).
+        let viewCount = null;
+
+        if (!isOwnProfile) {
+          await recordProfileView(profileUserId, currentUser.id);
+        }
+
+        viewCount = await getProfileViewCount(profileUserId);
+
         lastRenderedRoot = root;
         lastRenderedUser = profileUser;
+        lastRenderedIsOwn = isOwnProfile;
+        lastProfileViewCount = viewCount;
 
         root.innerHTML =
           renderNavigation() +
           renderProfileContent(
             profileUser,
-            isOwnProfile
+            isOwnProfile,
+            viewCount
           );
 
         bindEvents(root);

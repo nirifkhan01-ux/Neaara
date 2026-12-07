@@ -133,7 +133,8 @@
                             type="button"
                             class="cma-composer-pill"
                             data-cma-action="create-post"
-                            aria-label="Create a post">
+                            aria-label="Create a post"
+                            data-i18n="composer.whatsOnMind">
                             What's on your mind?
                         </button>
 
@@ -151,7 +152,7 @@
                                 <circle cx="8.5" cy="9" r="1.5"/>
                                 <path d="m21 15-5-5L5 20"/>
                             </svg>
-                            <span>Photo</span>
+                            <span data-i18n="feed.photo">Photo</span>
                         </button>
 
                         <button
@@ -167,7 +168,7 @@
                                 <rect x="2" y="5" width="15" height="14" rx="2"/>
                                 <path d="m17 10 5-3v10l-5-3z"/>
                             </svg>
-                            <span>Video</span>
+                            <span data-i18n="feed.video">Video</span>
                         </button>
 
                     </div>
@@ -236,7 +237,7 @@
                             type="button" data-cma-page="${item[0]}"
                             aria-label="${item[1]}">
                             <span class="cma-nav-icon">${item[2]}</span>
-                            <span>${item[1]}</span>
+                            <span data-i18n="${item[0] === "messaging" ? "nav.message" : "nav." + item[0]}">${item[1]}</span>
                         </button>
                     `).join("")}
                 </nav>
@@ -1509,7 +1510,7 @@
                                 <span class="cma-create-public">${Icons.globe}<span>Public</span></span>
                             </span>
                         </div>
-                        <textarea class="cma-create-input" id="cmaCreatePostInput" placeholder="What's on your mind?" rows="3" aria-label="What's on your mind?"></textarea>
+                        <textarea class="cma-create-input" id="cmaCreatePostInput" placeholder="What's on your mind?" data-i18n-placeholder="composer.whatsOnMind" rows="3" aria-label="What's on your mind?"></textarea>
                         <div class="cma-create-error" id="cmaCreatePostError" role="alert" hidden></div>
                         <div class="cma-create-media">
                             <div id="cmaSelectedPhoto" class="cma-selected-photo"></div>
@@ -1519,10 +1520,10 @@
                         <div class="cma-create-loc" id="cmaCreatePostLocation"></div>
                         <div class="cma-create-options">
                             <button type="button" class="cma-create-opt" data-cma-create-opt="photo">
-                                <span class="cma-create-opt-icon" style="--cma-opt-c:#16a34a">${Icons.photo}</span><span>Photo</span>
+                                <span class="cma-create-opt-icon" style="--cma-opt-c:#16a34a">${Icons.photo}</span><span data-i18n="feed.photo">Photo</span>
                             </button>
                             <button type="button" class="cma-create-opt" data-cma-create-opt="video">
-                                <span class="cma-create-opt-icon" style="--cma-opt-c:#C92A44">${Icons.video}</span><span>Video</span>
+                                <span class="cma-create-opt-icon" style="--cma-opt-c:#C92A44">${Icons.video}</span><span data-i18n="feed.video">Video</span>
                             </button>
                             <button type="button" class="cma-create-opt" data-cma-create-opt="camera">
                                 <span class="cma-create-opt-icon" style="--cma-opt-c:#D97706">${Icons.camera}</span><span>Camera</span>

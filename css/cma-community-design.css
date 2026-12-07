@@ -2666,12 +2666,17 @@ button.cma-comment-input:active {
   overflow: visible;
 }
 
+/* Cover full-bleed: profile #pageContent-e render hoy (puro
+   viewport), tai width:100% + margin:0 — dan dike -14px
+   margin dile 14px faka porto (user screenshot-e mapa).
+   Injected profile styles-er sathe milano, jate cascade
+   order bodleo eki result ashe. */
 .cma-profile-cover {
   position: relative;
   width: 100%;
   height: 200px;
-  margin-bottom: 0;
-  border-radius: 20px;
+  margin: 0 0 55px;
+  border-radius: 0;
   overflow: visible;
   isolation: isolate;
   background: linear-gradient(135deg, var(--cma-panel), var(--cma-deep), var(--cma-green));
@@ -2686,7 +2691,7 @@ button.cma-comment-input:active {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  border-radius: 16px;
+  border-radius: 0;
   pointer-events: none;
 }
 
@@ -3573,4 +3578,60 @@ html[data-theme="dark"] .cma-msg-ai-badge {
 .cma-composer-avatar:focus-visible {
   outline: 2px solid var(--cma-green);
   outline-offset: 2px;
+}
+
+/* =========================================
+   LANGUAGE CHOOSER SHEET (neaara-lang.js)
+========================================= */
+
+.cma-lang-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, .5);
+}
+
+.cma-lang-sheet-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--cma-card);
+  border-radius: 18px 18px 0 0;
+  padding: 8px 14px 22px;
+  box-shadow: 0 -4px 24px rgba(0, 0, 0, .2);
+}
+
+.cma-lang-sheet-title {
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--cma-text);
+  padding: 12px 0 8px;
+}
+
+.cma-lang-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 14px 12px;
+  margin-top: 8px;
+  background: var(--cma-soft);
+  border: 1px solid var(--cma-border);
+  border-radius: 12px;
+  color: var(--cma-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cma-lang-option[aria-checked="true"] {
+  border-color: var(--cma-green);
+}
+
+.cma-lang-close {
+  background: transparent;
 }
