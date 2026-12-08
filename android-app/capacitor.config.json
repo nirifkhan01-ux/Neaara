@@ -1,9 +1,9 @@
 {
-  "appId": "com.changemaker.academy",
-  "appName": "Change Maker Academy",
+  "appId": "com.neaara.app",
+  "appName": "Neaara",
   "webDir": "www",
   "server": {
-    "url": "https://change-makaer-academy.vercel.app",
+    "url": "https://neaara-orcin.vercel.app",
     "cleartext": false,
     "androidScheme": "https",
     "allowNavigation": [
@@ -15,6 +15,6 @@
     "errorPath": "offline.html"
   },
   "android": {
-    "overrideUserAgent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36 CMAApp"
+    "overrideUserAgent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36 NeaaraApp"
   }
 }

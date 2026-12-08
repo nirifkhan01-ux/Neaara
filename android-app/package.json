@@ -1,5 +1,5 @@
 {
-  "name": "change-maker-academy-app",
+  "name": "neaara-app",
   "version": "1.0.0",
   "private": true,
   "dependencies": {
@@ -8,5 +8,8 @@
     "@capacitor/core": "^6.2.0",
     "@capacitor/push-notifications": "^6.0.0",
     "@capacitor/local-notifications": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.1"
   }
 }
