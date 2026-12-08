@@ -1,0 +1,94 @@
+# Neaara debug build: debug-signed .apk for phone testing.
+# Manual trigger only: Actions tab -> "Build Neaara debug APK" -> Run workflow.
+# No secrets needed: assembleDebug signs with the standard debug key.
+# This exists because the local Gradle build is blocked in this sandbox
+# (Java loopback TCP intercepted); the release workflow still needs the
+# 4 ANDROID_KEYSTORE_* secrets before it can run.
+#
+# Notes:
+# - Remote-URL app: the APK loads https://neaara-orcin.vercel.app, so web
+#   and Supabase updates flow into the installed app with no rebuild.
+# - The android/ native project is generated in the runner by
+#   `npx cap add android` and is NOT committed to the repo.
+# - appId is com.neaara.app (android-app/capacitor.config.json).
+# - DEBUG build: install it only after UNINSTALLING the v1 test APK —
+#   Android refuses to install a differently-signed APK over it.
+
+name: Build Neaara debug APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        working-directory: android-app
+        run: npm install
+
+      - name: Add Android platform
+        working-directory: android-app
+        run: npx cap add android
+
+      - name: Patch splash theme (white launch, no black screen)
+        working-directory: android-app
+        run: python3 patch-splash-theme.py
+
+      - name: Wire custom native plugins
+        working-directory: android-app
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          dest = pathlib.Path("android/app/src/main/java/com/neaara/app")
+          dest.mkdir(parents=True, exist_ok=True)
+          # Remove the generated MainActivity.java; the repo's copy registers
+          # ScreenGuardPlugin + AppUpdatePlugin.
+          for f in dest.glob("*.java"):
+              f.unlink()
+          for src in sorted(pathlib.Path("native").glob("*.java")):
+              text = src.read_text(encoding="utf-8")
+              # Repo sources still carry the old CMA package; rewrite it to
+              # the Neaara appId (no-op if already updated).
+              text = text.replace("package com.changemaker.academy;",
+                                  "package com.neaara.app;")
+              (dest / src.name).write_text(text, encoding="utf-8")
+              print(f"wired {src} -> {dest / src.name}")
+          PY
+
+      - name: Generate launcher icons
+        working-directory: android-app
+        run: npx @capacitor/assets generate --iconBackgroundColor '#7C3AED'
+
+      - name: Sync Capacitor
+        working-directory: android-app
+        run: npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android-app
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: neaara-apk-debug
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
