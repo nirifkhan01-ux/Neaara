@@ -99,7 +99,7 @@ jobs:
       - name: Set version (code 2 / package.json version)
         # `npx cap add android` always generates versionCode 1 and
         # versionName "1.0" — it never reads package.json's version.
-        # Set them here from package.json so the APK reports 1.0.1.
+        # Set them here from package.json so the APK reports 1.0.2.
         # Bump versionCode on every release (Play requires it to rise).
         working-directory: android-app
         run: |
@@ -108,10 +108,10 @@ jobs:
           ver = json.loads(pathlib.Path("package.json").read_text())["version"]
           p = pathlib.Path("android/app/build.gradle")
           text = p.read_text(encoding="utf-8")
-          text = re.sub(r"versionCode \d+", "versionCode 2", text, count=1)
+          text = re.sub(r"versionCode \d+", "versionCode 3", text, count=1)
           text = re.sub(r'versionName "[^"]*"', f'versionName "{ver}"', text, count=1)
           p.write_text(text, encoding="utf-8")
-          print(f"version set: versionCode 2, versionName {ver}")
+          print(f"version set: versionCode 3, versionName {ver}")
           PY
 
       - name: Use shared debug keystore (stable signature for test updates)
