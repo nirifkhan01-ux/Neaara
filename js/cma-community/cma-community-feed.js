@@ -189,19 +189,6 @@
             `;
         },
 
-        // PWA Install banner (js/neaara-install.js): app install
-        // kora na thakle prottek home load-e dekhabe. X sudhu
-        // oi load-er jonno lukay — porer bar abar ashbe.
-        renderInstallBanner() {
-            try {
-                if (window.neaaraInstall &&
-                    typeof window.neaaraInstall.bannerHTML === "function") {
-                    return window.neaaraInstall.bannerHTML();
-                }
-            } catch (e) {}
-            return "";
-        },
-
        async loadComposerAvatar(root) {
     const avatarBox = root?.querySelector("#cmaComposerAvatar");
     const user = Core.getCurrentUser();
@@ -313,8 +300,6 @@
                     </header>
 
                     ${this.topNavHTML("home")}
-
-                    ${this.renderInstallBanner()}
 
                     ${this.renderComposer()}
 
@@ -1799,25 +1784,6 @@
                 if (action === "video") {
                     // Screen khule sathe sathe video picker.
                     this.openCreatePost("video");
-                    return;
-                }
-
-                // PWA Install banner: Install tap = native prompt
-                // (thakle) naile manual steps-er sheet.
-                if (action === "install-app") {
-                    if (window.neaaraInstall &&
-                        typeof window.neaaraInstall.prompt === "function") {
-                        window.neaaraInstall.prompt();
-                    }
-                    return;
-                }
-
-                // Banner-er X: sudhu ei load-er jonno lukao —
-                // porer home load-e banner abar ashbe
-                // (kono localStorage-e mone rakha hoy na).
-                if (action === "install-dismiss") {
-                    const banner = button.closest(".neaara-install-banner");
-                    if (banner) banner.remove();
                     return;
                 }
 
