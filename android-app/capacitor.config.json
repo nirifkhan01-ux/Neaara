@@ -2,6 +2,7 @@
   "appId": "com.neaara.app",
   "appName": "Neaara",
   "webDir": "www",
+  "backgroundColor": "#FFFFFF",
   "server": {
     "url": "https://neaara-orcin.vercel.app",
     "cleartext": false,
