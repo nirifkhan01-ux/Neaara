@@ -114,25 +114,6 @@
           font: inherit;
         }
 
-        .cma-login-notice {
-          display: flex;
-          flex-direction: column;
-          gap: 3px;
-          margin-bottom: 18px;
-          padding: 13px 15px;
-          border: 1.5px solid #8B5CF6;
-          border-radius: 14px;
-          background: #F5F3FF;
-          color: #6D28D9;
-          font-size: 14px;
-          line-height: 1.5;
-        }
-
-        .cma-login-notice span {
-          font-size: 12.5px;
-          opacity: .85;
-        }
-
         #cmaAccountMessage {
           min-height: 20px;
           margin-top: 14px;
@@ -157,24 +138,12 @@
     `;
   }
 
-  function loginNoticeHTML() {
-    const n = window.cmaLoginNotice;
-    if (!n) return "";
-    return `
-      <div class="cma-login-notice" role="alert">
-        <strong>${escapeHTML(n.text)}</strong>
-        <span>${escapeHTML(n.sub || "")}</span>
-      </div>
-    `;
-  }
-
   function renderLogin() {
     const content = getPageContent();
     if (!content) return;
 
     content.innerHTML = accountStyles() + `
       <div class="cma-account-wrap">
-        ${loginNoticeHTML()}
         <h2>Log in to Neaara</h2>
         <div class="cma-account-subtitle">
           Sign in to continue on Neaara.

@@ -799,9 +799,9 @@ function openPage(page) {
           window.cmaCommunityGateOk = true;
           try { openPage(page); } finally { window.cmaCommunityGateOk = false; }
         } else {
+          // Box-ta ar dekhano hoy na, kintu `next` dorkar —
+          // login-er pore user-ke oi page-ei pathano hoy.
           window.cmaLoginNotice = {
-            text: "কমিউনিটিতে প্রবেশ করতে আগে লগইন করো।",
-            sub: "Login first to enter Neaara.",
             next: page
           };
           try { history.replaceState({}, "", "?page=account"); } catch (e) {}
