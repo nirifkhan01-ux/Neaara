@@ -9,15 +9,15 @@
 //
 // Vercel -> Settings -> Environment Variables:
 //   GEMINI_API_KEY        (required) https://aistudio.google.com/apikey  (free)
-//   NEAARA_MODEL          (optional) default: gemini-2.5-flash
-//   NEAARA_FALLBACK_MODEL (optional) default: gemini-2.5-flash-lite
+//   NEAARA_MODEL          (optional) default: gemini-3.5-flash
+//   NEAARA_FALLBACK_MODEL (optional) default: gemini-3.5-flash-lite
 //                         (main model-er free quota shesh hole eta try kore)
 // Key kokhono frontend-e jay na.
 // =====================================================
 
 const BASE = process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta";
-const MODEL = process.env.NEAARA_MODEL || "gemini-2.5-flash";
-const FALLBACK = process.env.NEAARA_FALLBACK_MODEL || "gemini-2.5-flash-lite";
+const MODEL = process.env.NEAARA_MODEL || "gemini-3.5-flash";
+const FALLBACK = process.env.NEAARA_FALLBACK_MODEL || "gemini-3.5-flash-lite";
 
 const MAX_MESSAGES = 16;          // history-te max koyta message
 const MAX_CHARS = 2000;           // ekta message-er max length
