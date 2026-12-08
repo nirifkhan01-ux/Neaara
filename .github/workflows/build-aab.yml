@@ -101,7 +101,7 @@ jobs:
         working-directory: android-app
         run: npx cap sync android
 
-      - name: Set version (code 2 / package.json version)
+      - name: Set version (code 4 / package.json version)
         # `npx cap add android` always generates versionCode 1 and
         # versionName "1.0" — it never reads package.json's version.
         # Set them here from package.json so the APK reports 1.0.3.
@@ -127,7 +127,7 @@ jobs:
           storePassword=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           keyAlias=${{ secrets.ANDROID_KEY_ALIAS }}
           keyPassword=${{ secrets.ANDROID_KEY_PASSWORD }}
-          storeFile=app/neaara-release.keystore
+          storeFile=neaara-release.keystore
           EOF
 
       - name: Patch build.gradle for release signing
