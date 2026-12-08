@@ -114,6 +114,17 @@ jobs:
           print(f"version set: versionCode 2, versionName {ver}")
           PY
 
+      - name: Use shared debug keystore (stable signature for test updates)
+        # Debug keystore-ta repo-tei ache (android-app/debug.keystore,
+        # standard debug credentials: android/android). Eita na thakle
+        # prottek run-e notun random debug key hoy, ar notun APK puran
+        # app-er upor install hoy na (signature mismatch) — Update
+        # button tokhon kaj korto na.
+        working-directory: android-app
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
+
       - name: Build debug APK
         working-directory: android-app
         run: |
