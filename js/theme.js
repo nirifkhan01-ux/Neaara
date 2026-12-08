@@ -5,7 +5,7 @@
   function apply(t){
     if(t==='dark') root.setAttribute('data-theme','dark'); else root.removeAttribute('data-theme');
     var m=document.querySelector('meta[name="theme-color"]');
-    if(m) m.setAttribute('content', t==='dark' ? '#070D1F' : '#7C3AED');
+    if(m) m.setAttribute('content', t==='dark' ? '#0E1A36' : '#FFFFFF');
     var b=document.getElementById('themeBtn');
     if(b){
       b.setAttribute('aria-label', t==='dark' ? 'Day mode-e jao' : 'Night mode-e jao');
