@@ -230,8 +230,7 @@
     events: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
     adcenter: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`,
     help: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
-    addaccount: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>`,
-    install: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
+    addaccount: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>`
   };
 
   // ---------- tiles ----------
@@ -250,7 +249,6 @@
     { id: "language", label: "Language", icon: "language", kind: "action", target: "language" },
     { id: "points", label: "Points", icon: "points", kind: "action", target: "points" },
     { id: "invite", label: "Invite friends", icon: "invite", kind: "action", target: "invite" },
-    { id: "install", label: "Install App", icon: "install", kind: "action", target: "install" },
     { id: "groups", label: "Group", icon: "group", kind: "view", target: "groups" },
     { id: "neaara-ai", label: "Neaara AI", icon: "ai", kind: "action", target: "ai" },
     { id: "marketplace", label: "Marketplace", icon: "marketplace", kind: "view", target: "marketplace" },
@@ -425,16 +423,7 @@
       ? "@" + profile.username
       : (me && me.email ? me.email : "");
 
-    // Installed PWA-te Install tile dekhabe na.
-    const tiles = TILES.filter(function (tile) {
-      if (tile.id === "install" &&
-          window.neaaraInstall &&
-          typeof window.neaaraInstall.isInstalled === "function" &&
-          window.neaaraInstall.isInstalled()) {
-        return false;
-      }
-      return true;
-    }).map(function (tile) {
+    const tiles = TILES.map(function (tile) {
       const attr = tile.kind === "page"
         ? `data-cma-page="${tile.target}"`
         : tile.kind === "view"
@@ -573,15 +562,6 @@
       }
     } else if (action === "invite") {
       await doInvite();
-    } else if (action === "install") {
-      // PWA Install: native prompt (thakle) naile
-      // manual steps-er sheet (neaara-install.js).
-      if (window.neaaraInstall &&
-          typeof window.neaaraInstall.prompt === "function") {
-        window.neaaraInstall.prompt();
-      } else {
-        showNotice("Install option-ta load hoy nai — page-ta reload koro.", "error");
-      }
     } else if (action === "logout") {
       await doLogout();
     } else if (action === "addaccount") {
