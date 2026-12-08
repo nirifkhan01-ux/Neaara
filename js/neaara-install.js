@@ -3,9 +3,10 @@
    Website-er Install = APK download
    (downloads/neaara.apk — site-er latest APK).
    - Browser-e (install hoy nai): bar + Menu tile
-     "Install" dekhabe; tap korle APK download hobe.
-   - Installed app-e (native): notun version thakle
-     oi jaigai "Update" dekhabe; tap korle notun APK
+     "Install" dekhabe ALWAYS; tap korle APK download hobe.
+   - Installed app-e (native): "Install" KOKHONO dekhabe
+     na — notun version thakle SHUDHU "Update" dekhabe;
+     na thakle kichui dekhabe na. Tap korle notun APK
      download hobe (browser-e khule), install korlei
      app update hoye jabe.
    - Version check: /version.json (latest) vs
@@ -65,7 +66,11 @@
   }
 
   function isInstalled() {
-    return isStandalone();
+    // PWA (standalone) ba native app — duitai "installed".
+    // Shudhu standalone check korle app-e vul kore
+    // "Install" dekhaito, karon WebView display-mode:
+    // standalone report kore na.
+    return isStandalone() || isNativeApp();
   }
 
   function isUpdateAvailable() {
@@ -85,9 +90,13 @@
   }
 
   function shouldShow() {
-    if (!isStandalone()) return true; // browser: Install
-    if (isNativeApp() && updateAvailable) return true; // app: Update
-    return false;
+    // App-er vitore: update thakle SHUDHU "Update",
+    // na thakle kichui na — "Install" kokhono na.
+    if (isNativeApp()) return updateAvailable;
+    // Installed PWA: lukano thakbe, ager moto.
+    if (isStandalone()) return false;
+    // Browser: ALWAYS "Install".
+    return true;
   }
 
   function apkUrl() {
@@ -181,7 +190,13 @@
 
   function refreshFloatBar() {
     var bar = document.querySelector(".neaara-install-float");
-    if (!bar) return;
+    if (!bar) {
+      // Version check-ta 600ms timer-er pore shesh hole
+      // (app-e Update ashle) bar-ta ekhono toiri hoy nai —
+      // ekhon dekhao, naile Update kokhono ashto na.
+      if (shouldShow()) showFloatBar();
+      return;
+    }
     // Update ashle bar-ta ar dekhano jabe na (app up-to-date).
     if (!shouldShow()) {
       hideFloatBar(true);
