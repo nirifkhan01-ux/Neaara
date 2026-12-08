@@ -1,4 +1,4 @@
-package com.changemaker.academy;
+package com.neaara.app;
 
 import android.view.WindowManager;
 
