@@ -361,12 +361,18 @@
       }
       return label;
     }
+    if (id === "install") {
+      var upd = window.neaaraInstall &&
+        typeof window.neaaraInstall.isUpdateAvailable === "function" &&
+        window.neaaraInstall.isUpdateAvailable();
+      return upd ? tr("menu.updateApp") : tr("menu.install");
+    }
     return "";
   }
 
   function updateDynamicTileLabels(root) {
     var scope = root || document;
-    ["theme", "language", "points"].forEach(function (id) {
+    ["theme", "language", "points", "install"].forEach(function (id) {
       var el = scope.querySelector('[data-menu-dynamic-label="' + id + '"]');
       if (el) el.textContent = dynamicTileLabel(id);
     });
@@ -425,12 +431,16 @@
       ? "@" + profile.username
       : (me && me.email ? me.email : "");
 
-    // Installed PWA-te Install tile dekhabe na.
+    // Installed PWA-te Install tile dekhabe na — kintu
+    // installed app-e notun version thakle "Update" tile
+    // dekhabe (neaara-install.js check kore).
     const tiles = TILES.filter(function (tile) {
       if (tile.id === "install" &&
           window.neaaraInstall &&
           typeof window.neaaraInstall.isInstalled === "function" &&
-          window.neaaraInstall.isInstalled()) {
+          window.neaaraInstall.isInstalled() &&
+          !(typeof window.neaaraInstall.isUpdateAvailable === "function" &&
+            window.neaaraInstall.isUpdateAvailable())) {
         return false;
       }
       return true;
@@ -440,7 +450,7 @@
         : tile.kind === "view"
           ? `data-menu-view="${tile.target}"`
           : `data-menu-action="${tile.target}"`;
-      if (tile.id === "theme" || tile.id === "language" || tile.id === "points") {
+      if (tile.id === "theme" || tile.id === "language" || tile.id === "points" || tile.id === "install") {
         const idAttr = tile.id === "theme" ? ` id="themeBtn"` : "";
         return `
           <button class="cma-menu-tile" type="button"${idAttr} ${attr}>
