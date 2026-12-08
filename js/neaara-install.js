@@ -1,6 +1,6 @@
 /* =========================================
    NEAARA — PWA INSTALL
-   Nijer Install banner + Menu tile: prottek
+   Nijer Install bar + Menu tile: prottek
    visit-e dekhabe (Chrome-er address-bar
    Install icon Chrome-er iccha moto ashe,
    jor kore anano jay na — tai nijer UI).
@@ -9,17 +9,21 @@
      Install button/mini-infobar-o cholbe.
    - Install tap: prompt thakle native prompt,
      na thakle manual steps-er sheet.
-   - Installed (standalone) hole banner/tile
+   - Installed (standalone) hole bar/tile
      konotai dekhabe na.
-   - Banner-er X sudhu oi load-er jonno lukay:
-     kono localStorage-e mone rakha hoy na,
-     porer load-e banner abar ashbe.
+   - Bar-ta TRANSIENT floating bar: viewport-er
+     niche slide-up hoye ashe, 8 second pore
+     nijei chole jay; X chaple tokhoni jay.
+     Kono localStorage-e mone rakha hoy na —
+     prottek page load-e abar ashbe.
 ========================================= */
 (function () {
   "use strict";
 
   var deferredPrompt = null;
   var escapeBound = false;
+  var autoHideTimer = null;
+  var floatShown = false;
 
   // ---------- installed check ----------
 
@@ -67,29 +71,87 @@
 
   function hideInstallUI() {
     try {
-      var banners = document.querySelectorAll(".neaara-install-banner");
-      for (var i = 0; i < banners.length; i++) banners[i].remove();
+      hideFloatBar(true);
       var tiles = document.querySelectorAll('[data-menu-action="install"]');
       for (var j = 0; j < tiles.length; j++) tiles[j].remove();
     } catch (e) {}
     closeManualSheet();
   }
 
-  // ---------- banner ----------
+  // ---------- floating bar (transient, viewport bottom) ----------
 
-  function bannerHTML() {
-    if (!shouldShow()) return "";
+  // Chrome-er mini-infobar-er moto: ashe, tarpor chole
+  // jay. Parthokko ektai — prottek page load-e abar ashe.
+  var FLOAT_AUTO_HIDE_MS = 8000;
+  var FLOAT_SHOW_DELAY_MS = 600;
+
+  function floatBarHTML() {
     return "" +
-      '<section class="neaara-install-banner" role="region" aria-label="Install Neaara app">' +
-        '<img class="neaara-install-icon" src="android-app/assets/icon.png" alt="Neaara">' +
-        '<div class="neaara-install-text">' +
-          '<div class="neaara-install-title">Neaara app install koro</div>' +
-          '<div class="neaara-install-sub">Home Screen-e add hobe — khulte ek tap-i enough</div>' +
-        '</div>' +
-        '<button type="button" class="neaara-install-btn" data-cma-action="install-app">Install</button>' +
-        '<button type="button" class="neaara-install-close" data-cma-action="install-dismiss" aria-label="Hide for now">\u2715</button>' +
-      '</section>';
+      '<div class="neaara-install-float" role="region" aria-label="Install Neaara app">' +
+        '<img class="neaara-install-float-icon" src="android-app/assets/icon.png" alt="Neaara">' +
+        '<div class="neaara-install-float-text">Neaara app install koro</div>' +
+        '<button type="button" class="neaara-install-float-btn" data-neaara-install-float-install>Install</button>' +
+        '<button type="button" class="neaara-install-float-close" data-neaara-install-float-close aria-label="Hide for now">\u2715</button>' +
+      '</div>';
   }
+
+  function showFloatBar() {
+    if (!shouldShow()) return;
+    if (floatShown) return;
+    if (!document.body) return;
+    floatShown = true;
+
+    var holder = document.createElement("div");
+    holder.innerHTML = floatBarHTML();
+    var el = holder.firstChild;
+    document.body.appendChild(el);
+
+    el.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t.closest && t.closest("[data-neaara-install-float-install]")) {
+        hideFloatBar();
+        promptInstall();
+      } else if (t.closest && t.closest("[data-neaara-install-float-close]")) {
+        hideFloatBar();
+      }
+    });
+
+    // Slide-up: age lukano obosthay boshao, tarpor ek
+    // frame pore visible class — transition cholbe.
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        el.classList.add("neaara-install-float--visible");
+      });
+    });
+
+    autoHideTimer = setTimeout(function () {
+      hideFloatBar();
+    }, FLOAT_AUTO_HIDE_MS);
+  }
+
+  function hideFloatBar(immediate) {
+    if (autoHideTimer) {
+      clearTimeout(autoHideTimer);
+      autoHideTimer = null;
+    }
+    var el = document.querySelector(".neaara-install-float");
+    if (!el) return;
+    if (immediate) {
+      if (el.parentNode) el.parentNode.removeChild(el);
+      return;
+    }
+    el.classList.remove("neaara-install-float--visible");
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 400);
+  }
+
+  // Puran in-feed banner ar nai — puran cached feed.js
+  // jodi dake, khali string pabe (kono crash na).
+  function bannerHTML() { return ""; }
+
+  // Prottek page load-e ekbar: web khullei bar-ta ashbe.
+  setTimeout(showFloatBar, FLOAT_SHOW_DELAY_MS);
 
   // ---------- manual steps sheet ----------
 
@@ -151,8 +213,9 @@
         ev.prompt();
         if (ev.userChoice && typeof ev.userChoice.then === "function") {
           ev.userChoice.then(function () {
-            // Accepted hole appinstalled event-e banner
-            // nijei lukabe; dismissed hole banner thakbe.
+            // Accepted hole appinstalled event-e bar
+            // nijei lukabe; dismissed hole bar thakbe na —
+            // ei load-er jonno emnitei chole jeto.
           }).catch(function () {});
         }
         return;
@@ -168,6 +231,8 @@
     isInstalled: isInstalled,
     shouldShow: shouldShow,
     bannerHTML: bannerHTML,
+    showFloatBar: showFloatBar,
+    hideFloatBar: hideFloatBar,
     prompt: promptInstall,
     openManualSheet: openManualSheet,
     closeManualSheet: closeManualSheet,
