@@ -1,6 +1,6 @@
 /* CMA Service Worker: network-first with timeout, cache fallback.
    Slow/unstable net e-o app khulbe; notun deploy hole auto update hobe. */
-const VERSION = "cma-v32";
+const VERSION = "cma-v33";
 const CACHE = "cma-cache-" + VERSION;
 const CORE = [
   "./", "index.html", "manifest.webmanifest", "android-app/assets/icon.png", "css/style.css", "css/cma-community-design.css?v=3", "css/theme-dark.css?v=8", "js/theme.js", "js/nexa-ai.js", "header-logo-dark.png",
