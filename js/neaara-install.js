@@ -1,31 +1,46 @@
 /* =========================================
-   NEAARA — PWA INSTALL
-   Nijer Install bar + Menu tile: prottek
-   visit-e dekhabe (Chrome-er address-bar
-   Install icon Chrome-er iccha moto ashe,
-   jor kore anano jay na — tai nijer UI).
-   - beforeinstallprompt save koro, kintu
-     preventDefault DIO NA: Chrome-er nijer
-     Install button/mini-infobar-o cholbe.
-   - Install tap: prompt thakle native prompt,
-     na thakle manual steps-er sheet.
-   - Installed (standalone) hole bar/tile
-     konotai dekhabe na.
+   NEAARA — APK INSTALL / UPDATE
+   Website-er Install = APK download
+   (downloads/neaara.apk — site-er latest APK).
+   - Browser-e (install hoy nai): bar + Menu tile
+     "Install" dekhabe; tap korle APK download hobe.
+   - Installed app-e (native): notun version thakle
+     oi jaigai "Update" dekhabe; tap korle notun APK
+     download hobe (browser-e khule), install korlei
+     app update hoye jabe.
+   - Version check: /version.json (latest) vs
+     AppUpdate plugin (installed version — app-er
+     vitorei shudhu). PWA-te (standalone, native na)
+     kono version compare hoy na — tile/bar lukano
+     thakbe, ager moto.
    - Bar-ta TRANSIENT floating bar: viewport-er
      niche slide-up hoye ashe, 8 second pore
      nijei chole jay; X chaple tokhoni jay.
      Kono localStorage-e mone rakha hoy na —
      prottek page load-e abar ashbe.
+   - Normal web update (design/feature/data) app-e
+     nijei chole ashe — remote-URL app, kono
+     reinstall lage na. Shudhu app-er nijer
+     jinish (icon, version, splash, permission)
+     bodle gele notun APK lage — oitar jonnoi
+     Update button.
 ========================================= */
 (function () {
   "use strict";
 
-  var deferredPrompt = null;
-  var escapeBound = false;
-  var autoHideTimer = null;
-  var floatShown = false;
+  var APK_PATH = "/downloads/neaara.apk";
+  var VERSION_URL = "/version.json";
 
-  // ---------- installed check ----------
+  var latestCode = null;
+  var latestName = null;
+  var installedCode = null;
+  var installedName = null;
+  var updateAvailable = false;
+  var checkStarted = false;
+  var floatShown = false;
+  var autoHideTimer = null;
+
+  // ---------- environment ----------
 
   function isStandalone() {
     try {
@@ -40,32 +55,97 @@
     return false;
   }
 
+  function isNativeApp() {
+    try {
+      return !!(window.Capacitor && window.Capacitor.isNativePlatform &&
+        window.Capacitor.isNativePlatform());
+    } catch (e) {
+      return false;
+    }
+  }
+
   function isInstalled() {
     return isStandalone();
   }
 
-  function shouldShow() {
-    return !isStandalone();
+  function isUpdateAvailable() {
+    return updateAvailable;
   }
 
-  // ---------- prompt event ----------
+  function getState() {
+    return {
+      installed: isInstalled(),
+      nativeApp: isNativeApp(),
+      updateAvailable: updateAvailable,
+      latestVersionCode: latestCode,
+      latestVersionName: latestName,
+      installedVersionCode: installedCode,
+      installedVersionName: installedName
+    };
+  }
 
-  // preventDefault DIO NA — Chrome-er nijer Install
-  // UI-o cholte thakbe, ar event-ta pore prompt()
-  // korar jonno save thakbe.
-  window.addEventListener("beforeinstallprompt", function (e) {
-    deferredPrompt = e;
-  });
+  function shouldShow() {
+    if (!isStandalone()) return true; // browser: Install
+    if (isNativeApp() && updateAvailable) return true; // app: Update
+    return false;
+  }
 
-  window.addEventListener("appinstalled", function () {
-    deferredPrompt = null;
-    hideInstallUI();
+  function apkUrl() {
+    try {
+      return window.location.origin + APK_PATH;
+    } catch (e) {
+      return APK_PATH;
+    }
+  }
+
+  // ---------- version check ----------
+
+  function emitChange() {
     try {
       window.dispatchEvent(new CustomEvent("neaara-install-change", {
-        detail: { installed: true }
+        detail: getState()
       }));
     } catch (e) {}
-  });
+  }
+
+  function readInstalledVersion() {
+    if (!isNativeApp()) return Promise.resolve();
+    try {
+      var P = window.Capacitor && window.Capacitor.Plugins &&
+        window.Capacitor.Plugins.AppUpdate;
+      if (!P || typeof P.getVersion !== "function") return Promise.resolve();
+      return P.getVersion().then(function (v) {
+        if (v && typeof v.versionCode === "number") installedCode = v.versionCode;
+        if (v && v.versionName) installedName = String(v.versionName);
+      }).catch(function () {});
+    } catch (e) {
+      return Promise.resolve();
+    }
+  }
+
+  function finishCheck() {
+    if (latestCode !== null && installedCode !== null &&
+        latestCode > installedCode) {
+      updateAvailable = true;
+    }
+    refreshFloatBar();
+    emitChange();
+  }
+
+  function checkUpdate() {
+    if (checkStarted) return;
+    checkStarted = true;
+    // version.json: sw.js already cache theke dey na.
+    fetch(VERSION_URL, { cache: "no-store" }).then(function (r) {
+      return r.json();
+    }).then(function (v) {
+      if (v && typeof v.versionCode === "number") latestCode = v.versionCode;
+      if (v && v.versionName) latestName = String(v.versionName);
+      return readInstalledVersion();
+    }).catch(function () {
+      // version.json na pele Install-i thakbe.
+    }).then(finishCheck);
+  }
 
   // ---------- hide everywhere ----------
 
@@ -75,7 +155,6 @@
       var tiles = document.querySelectorAll('[data-menu-action="install"]');
       for (var j = 0; j < tiles.length; j++) tiles[j].remove();
     } catch (e) {}
-    closeManualSheet();
   }
 
   // ---------- floating bar (transient, viewport bottom) ----------
@@ -86,13 +165,36 @@
   var FLOAT_SHOW_DELAY_MS = 600;
 
   function floatBarHTML() {
+    var update = updateAvailable;
     return "" +
       '<div class="neaara-install-float" role="region" aria-label="Install Neaara app">' +
         '<img class="neaara-install-float-icon" src="android-app/assets/icon.png" alt="Neaara">' +
-        '<div class="neaara-install-float-text">Neaara app install koro</div>' +
-        '<button type="button" class="neaara-install-float-btn" data-neaara-install-float-install>Install</button>' +
+        '<div class="neaara-install-float-text">' +
+          (update ? "Notun version asche — update koro" : "Neaara app install koro") +
+        '</div>' +
+        '<button type="button" class="neaara-install-float-btn" data-neaara-install-float-install>' +
+          (update ? "Update" : "Install") +
+        '</button>' +
         '<button type="button" class="neaara-install-float-close" data-neaara-install-float-close aria-label="Hide for now">\u2715</button>' +
       '</div>';
+  }
+
+  function refreshFloatBar() {
+    var bar = document.querySelector(".neaara-install-float");
+    if (!bar) return;
+    // Update ashle bar-ta ar dekhano jabe na (app up-to-date).
+    if (!shouldShow()) {
+      hideFloatBar(true);
+      return;
+    }
+    var btn = bar.querySelector("[data-neaara-install-float-install]");
+    var txt = bar.querySelector(".neaara-install-float-text");
+    if (btn) btn.textContent = updateAvailable ? "Update" : "Install";
+    if (txt) {
+      txt.textContent = updateAvailable
+        ? "Notun version asche — update koro"
+        : "Neaara app install koro";
+    }
   }
 
   function showFloatBar() {
@@ -150,92 +252,51 @@
   // jodi dake, khali string pabe (kono crash na).
   function bannerHTML() { return ""; }
 
-  // Prottek page load-e ekbar: web khullei bar-ta ashbe.
+  // Version check age shuru, bar-ta pore ashbe —
+  // label-ta prothom thekei thik thakbe.
+  checkUpdate();
   setTimeout(showFloatBar, FLOAT_SHOW_DELAY_MS);
 
-  // ---------- manual steps sheet ----------
-
-  function openManualSheet() {
-    if (isInstalled()) return;
-    closeManualSheet();
-
-    var overlay = document.createElement("div");
-    overlay.className = "neaara-install-sheet";
-    overlay.id = "neaaraInstallSheet";
-    overlay.setAttribute("role", "dialog");
-    overlay.setAttribute("aria-label", "Install Neaara app");
-    overlay.innerHTML = "" +
-      '<div class="neaara-install-sheet-card">' +
-        '<button type="button" class="neaara-install-sheet-x" data-neaara-install-sheet-close aria-label="Close">\u2715</button>' +
-        '<img class="neaara-install-sheet-icon" src="android-app/assets/icon.png" alt="Neaara">' +
-        '<div class="neaara-install-sheet-title">Neaara app install koro</div>' +
-        '<p class="neaara-install-sheet-sub">Chrome theke manually install koro:</p>' +
-        '<ol class="neaara-install-steps">' +
-          '<li>Chrome-er upore dan dike <b>\u22EE</b> (3 dot) menu khulo</li>' +
-          '<li><b>\u201CInstall app\u201D</b> ba <b>\u201CAdd to Home screen\u201D</b> tap koro</li>' +
-          '<li><b>Install</b> / <b>Add</b> tap kore confirm koro</li>' +
-        '</ol>' +
-        '<button type="button" class="neaara-install-sheet-ok" data-neaara-install-sheet-close>Bujhsi</button>' +
-      '</div>';
-
-    overlay.addEventListener("click", function (e) {
-      if (e.target === overlay ||
-          (e.target.closest &&
-           e.target.closest("[data-neaara-install-sheet-close]"))) {
-        closeManualSheet();
-      }
-    });
-
-    document.body.appendChild(overlay);
-
-    if (!escapeBound) {
-      escapeBound = true;
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") closeManualSheet();
-      });
-    }
-  }
-
-  function closeManualSheet() {
-    var el = document.getElementById("neaaraInstallSheet");
-    if (el && el.parentNode) el.parentNode.removeChild(el);
-  }
-
-  // ---------- install tap ----------
+  // ---------- install / update tap: APK download ----------
 
   function promptInstall() {
-    if (isInstalled()) return;
-
-    if (deferredPrompt) {
-      var ev = deferredPrompt;
-      deferredPrompt = null;
+    var url = apkUrl();
+    if (isNativeApp()) {
+      // App-er WebView-e APK download hoy na — link-ta
+      // browser-e khule dao (AppUpdate plugin-er openUrl).
       try {
-        ev.prompt();
-        if (ev.userChoice && typeof ev.userChoice.then === "function") {
-          ev.userChoice.then(function () {
-            // Accepted hole appinstalled event-e bar
-            // nijei lukabe; dismissed hole bar thakbe na —
-            // ei load-er jonno emnitei chole jeto.
-          }).catch(function () {});
+        var P = window.Capacitor && window.Capacitor.Plugins &&
+          window.Capacitor.Plugins.AppUpdate;
+        if (P && typeof P.openUrl === "function") {
+          P.openUrl({ url: url }).catch(function () {
+            window.location.href = url;
+          });
+          return;
         }
-        return;
-      } catch (e) {
-        // prompt fail korle niche manual sheet.
-      }
+      } catch (e) {}
+      window.location.href = url;
+      return;
     }
-
-    openManualSheet();
+    // Browser: APK-ta download hobe.
+    var a = document.createElement("a");
+    a.href = url;
+    a.setAttribute("download", "neaara.apk");
+    document.body.appendChild(a);
+    a.click();
+    if (a.parentNode) a.parentNode.removeChild(a);
   }
 
   window.neaaraInstall = {
     isInstalled: isInstalled,
+    isNativeApp: isNativeApp,
+    isUpdateAvailable: isUpdateAvailable,
+    getState: getState,
     shouldShow: shouldShow,
     bannerHTML: bannerHTML,
     showFloatBar: showFloatBar,
     hideFloatBar: hideFloatBar,
     prompt: promptInstall,
-    openManualSheet: openManualSheet,
-    closeManualSheet: closeManualSheet,
+    checkUpdate: checkUpdate,
     hideInstallUI: hideInstallUI
   };
 })();
