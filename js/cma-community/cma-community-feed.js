@@ -476,6 +476,7 @@
                     slide.className = "cma-reel";
                     slide.dataset.postId = post.id;
                     slide._cmaDesc = post.description || "";
+                    if (post.hide_reactions) slide.classList.add("cma-reel-hide-reactions");
 
                     // Video edit: filter + text/sticker overlay + effect.
                     const vf = window.CMACommunityVideo?.FILTERS?.[post.video_filter];
@@ -3109,7 +3110,7 @@
 
             const cardHTML = `
                 <article
-                    class="cma-post-card"
+                    class="cma-post-card${item.hide_reactions ? " cma-hide-reactions" : ""}"
                     data-post-id="${postId}">
 
                     <div class="cma-post-header">

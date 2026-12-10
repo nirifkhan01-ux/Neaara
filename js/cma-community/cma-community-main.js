@@ -640,6 +640,9 @@
                     if (extra.description) {
                         postPayload.description = String(extra.description).slice(0, 5000);
                     }
+                    if (extra.hideReactions) {
+                        postPayload.hide_reactions = true;
+                    }
                 }
                 if (mediaType === "video" && thumbUrl) {
                     postPayload.thumbnail_url = thumbUrl;
@@ -653,7 +656,7 @@
 
                 if (
                     insertRes.error &&
-                    /tagged_user_ids|location|sound_id|video_overlays|video_filter|video_effect|comments_enabled|made_for_kids|description|thumbnail_url/.test(
+                    /tagged_user_ids|location|sound_id|video_overlays|video_filter|video_effect|comments_enabled|made_for_kids|description|thumbnail_url|hide_reactions/.test(
                         insertRes.error.message || ""
                     )
                 ) {

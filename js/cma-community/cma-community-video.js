@@ -26,7 +26,9 @@
         else if (typeof Core.notice === "function") Core.notice(msg);
     }
     function fmtTime(sec) {
-        sec = Math.max(0, Math.round(sec || 0));
+        sec = Number(sec);
+        if (!isFinite(sec) || sec < 0) sec = 0;
+        sec = Math.round(sec);
         return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
     }
     function uid() { return "ov" + Math.random().toString(36).slice(2, 9); }
@@ -69,7 +71,8 @@
         search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
         gallery: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 18l5-5 3 3 4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
         smile: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="10" r="1.3" fill="currentColor"/><circle cx="15.5" cy="10" r="1.3" fill="currentColor"/><path d="M8 14.5a5 5 0 0 0 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-        filters: '<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="16" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>'
+        filters: '<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="16" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+        thumb: '<svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     };
 
     // ================= STATE =================
@@ -97,6 +100,8 @@
         duration: 0,
         muted: true,
         commentsOn: true,
+        hideReactions: false,  // on = reaction count lukano
+        _recSecs: 0,           // record kora video-r ashol second
         audience: "not-kids",  // 'kids' | 'not-kids'
         overlays: [],          // {id, kind:'text'|'sticker', text, x, y, size}
         caption: "",
@@ -107,7 +112,6 @@
         location: "",
         lastTool: "text",
         uploading: false,
-        author: null           // {name, username, avatar}
     };
 
     function resetFlowState(keepSound) {
@@ -128,6 +132,8 @@
         S.tags = [];
         S.location = "";
         S.commentsOn = true;
+        S.hideReactions = false;
+        S._recSecs = 0;
         S.audience = "not-kids";
         S.muted = true;
         S.speed = 1;
@@ -163,6 +169,7 @@
                 caption: S.caption,
                 description: S.description,
                 thumbFile: S.thumbFile,
+                hideReactions: S.hideReactions,
                 sound: S.sound ? { id: S.sound.id, title: S.sound.title } : null,
                 overlays: S.overlays,
                 filter: S.filter,
@@ -256,6 +263,7 @@
                 const rec = new MediaRecorder(S.stream, pickMime() ? { mimeType: pickMime() } : undefined);
                 rec.ondataavailable = function (e) { if (e.data && e.data.size) S.chunks.push(e.data); };
                 rec.onstop = function () {
+                    S._recSecs = (Date.now() - S.recStart) / 1000;
                     const type = rec.mimeType || "video/webm";
                     const blob = new Blob(S.chunks, { type: type });
                     const ext = type.indexOf("mp4") !== -1 ? "mp4" : "webm";
@@ -360,37 +368,6 @@
             syncTryBar();
         } catch (e) {}
     }
-    async function loadAuthor() {
-        const user = typeof Core.getCurrentUser === "function" ? Core.getCurrentUser() : null;
-        if (!user) return;
-        S.author = { name: user.user_metadata?.full_name || "Member", username: "", avatar: user.user_metadata?.avatar_url || "" };
-        try {
-            const { data } = await db
-                .from("cma_community_profiles")
-                .select("username,full_name,avatar_url")
-                .eq("user_id", user.id)
-                .maybeSingle();
-            if (data) {
-                S.author = {
-                    name: data.full_name || S.author.name,
-                    username: data.username || "",
-                    avatar: data.avatar_url || S.author.avatar
-                };
-            }
-        } catch (e) {}
-        const row = document.getElementById("cmaYtAuthorRow");
-        if (row) row.innerHTML = authorRowHTML();
-    }
-    function authorRowHTML() {
-        const a = S.author || { name: "Member", username: "", avatar: "" };
-        const av = a.avatar
-            ? '<img src="' + esc(a.avatar) + '" alt="">'
-            : '<span class="cma-yt-author-av-fallback">' + esc(String(a.name || "M").slice(0, 1).toUpperCase()) + '</span>';
-        return '<span class="cma-yt-author-av">' + av + '</span>' +
-            '<span class="cma-yt-author-name">' + esc(a.name) +
-            (a.username ? '<small>@' + esc(a.username) + '</small>' : "") + '</span>';
-    }
-
     function openFlow() {
         closeFlow(true);
         const root = document.createElement("div");
@@ -526,7 +503,7 @@
         const v = document.getElementById("cmaYtEditVideo");
         if (v) {
             v.playbackRate = S.speed;
-            v.addEventListener("loadedmetadata", function () { S.duration = v.duration || 0; });
+            v.addEventListener("loadedmetadata", function () { if (isFinite(v.duration)) S.duration = v.duration; else if (S._recSecs) S.duration = S._recSecs; });
             v.play().catch(function () {});
             v.addEventListener("click", function () { togglePreviewPlay(); });
         }
@@ -738,7 +715,6 @@
                         <span class="cma-yt-desc-label">Description</span>
                         <textarea id="cmaYtDesc" rows="3" placeholder="Describe your Short..." maxlength="5000">${esc(S.description || "")}</textarea>
                     </label>
-                    <div class="cma-yt-author-row" id="cmaYtAuthorRow">${authorRowHTML()}</div>
                     <button type="button" class="cma-yt-row" data-yt="details-visibility">
                         <span class="cma-yt-row-ico">${IC.globe}</span>
                         <span class="cma-yt-row-text"><small>Visibility</small><b>Public</b></span>
@@ -766,6 +742,11 @@
                             <span class="cma-yt-row-text"><b>Comments</b><small>${S.commentsOn ? "On" : "Off"}</small></span>
                             <i class="cma-yt-toggle${S.commentsOn ? " on" : ""}"></i>
                         </button>
+                        <button type="button" class="cma-yt-row" data-yt="details-hide-reactions">
+                            <span class="cma-yt-row-ico">${IC.thumb}</span>
+                            <span class="cma-yt-row-text"><b>Hide reaction</b><small>${S.hideReactions ? "Reaction count lukano" : "Reaction count dekhabe"}</small></span>
+                            <i class="cma-yt-toggle${S.hideReactions ? " on" : ""}"></i>
+                        </button>
                         <p class="cma-yt-coppa">Regardless of your location, you're legally required to comply with the Children's Online Privacy Protection Act (COPPA) and/or other laws. You're required to tell us whether your videos are made for kids.</p>
                     </div>
                 </div>
@@ -776,7 +757,6 @@
                 <input type="file" id="cmaYtThumbInput" accept="image/*" hidden>
                 <div class="cma-yt-sheet" id="cmaYtSheet" hidden></div>
             </div>`;
-        loadAuthor();
         if (S.thumbUrl) {
             const img0 = document.getElementById("cmaYtThumbImg");
             const tv0 = document.getElementById("cmaYtThumbVideo");
@@ -786,7 +766,8 @@
         const tv = document.getElementById("cmaYtThumbVideo");
         if (tv) {
             tv.addEventListener("loadedmetadata", function () {
-                S.duration = tv.duration || S.duration;
+                if (isFinite(tv.duration)) S.duration = tv.duration;
+                else if (S._recSecs) S.duration = S._recSecs;
                 const d = document.getElementById("cmaYtThumbDur");
                 if (d) d.textContent = fmtTime(S.duration);
             });
@@ -832,7 +813,8 @@
                     commentsOn: S.commentsOn,
                     madeForKids: S.audience === "kids",
                     description: S.description,
-                    thumbBlob: S.thumbFile
+                    thumbBlob: S.thumbFile,
+                    hideReactions: S.hideReactions
                 }
             );
         } catch (e) { ok = false; }
@@ -1025,6 +1007,13 @@
             if (small) small.textContent = S.commentsOn ? "On" : "Off";
             return;
         }
+        if (act === "details-hide-reactions") {
+            S.hideReactions = !S.hideReactions;
+            btn.querySelector(".cma-yt-toggle").classList.toggle("on", S.hideReactions);
+            const small = btn.querySelector(".cma-yt-row-text small");
+            if (small) small.textContent = S.hideReactions ? "Reaction count lukano" : "Reaction count dekhabe";
+            return;
+        }
         if (act === "details-draft") { saveDraft(); return; }
         if (act === "details-upload") { uploadShort(); return; }
     }
@@ -1090,6 +1079,7 @@
         S.sound = d.sound || S.sound;
         S.caption = d.caption || "";
         S.description = d.description || "";
+        S.hideReactions = d.hideReactions === true;
         S.thumbFile = d.thumbFile || null;
         if (S.thumbFile) { try { S.thumbUrl = URL.createObjectURL(S.thumbFile); } catch (e) { S.thumbUrl = null; } }
         S.overlays = Array.isArray(d.overlays) ? d.overlays : [];
