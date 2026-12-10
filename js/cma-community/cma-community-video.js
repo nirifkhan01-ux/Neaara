@@ -1044,6 +1044,15 @@
     // ================= PUBLIC =================
     function openVideoFlow(opts) {
         opts = opts || {};
+        // Create post screen khola thakle age bondho koro — naile
+        // camera page-ta or pichhone (z-index 10000) pore jay,
+        // ar back chaple tobei dekha jay.
+        try {
+            const Feed = window.CMACommunityFeed;
+            if (Feed && typeof Feed.closeCreatePost === "function") {
+                Feed.closeCreatePost(true);
+            }
+        } catch (e) {}
         if (!S.flow) openFlow();
         resetFlowState(true);
         if (opts.sound) S.sound = opts.sound;
