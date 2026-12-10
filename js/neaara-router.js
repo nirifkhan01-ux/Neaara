@@ -15,7 +15,8 @@ const CMA_COMMUNITY_ROUTES = {
   "community-notifications": "notifications",
   "community-search": "search",
   "community-messaging": "messaging",
-  "community-menu": "menu"
+  "community-menu": "menu",
+  "community-sound": "sound"
 };
 
 const CMA_COMMUNITY_URLS = {
@@ -26,7 +27,8 @@ const CMA_COMMUNITY_URLS = {
   notifications: "community-notifications",
   search: "community-search",
   messaging: "community-messaging",
-  menu: "community-menu"
+  menu: "community-menu",
+  sound: "community-sound"
 };
 
 const CMA_COMMUNITY_FILES = [
@@ -37,6 +39,7 @@ const CMA_COMMUNITY_FILES = [
   "js/cma-community/cma-community-search.js",
   "js/cma-community/cma-community-notifications.js",
   "js/cma-community/cma-community-creator.js",
+  "js/cma-community/cma-community-sounds.js",
   "js/cma-community/cma-community-main.js",
   "js/cma-community/cma-community-menu.js"
 ];
@@ -62,6 +65,7 @@ function getCommunityModuleName(src) {
     "cma-community-search.js": "CMACommunitySearch",
     "cma-community-notifications.js": "CMACommunityNotifications",
     "cma-community-creator.js": "CMACommunityCreator",
+    "cma-community-sounds.js": "CMACommunitySounds",
     "cma-community-messaging.js": "CMACommunityMessaging",
     "cma-community-menu.js": "CMACommunityMenu",
     "cma-community-main.js": "CMACommunityMain"
@@ -508,7 +512,8 @@ async function renderCommunitySection(
       notifications: window.CMACommunityNotifications,
       search: window.CMACommunitySearch,
       messaging: window.CMACommunityMessaging,
-      menu: window.CMACommunityMenu
+      menu: window.CMACommunityMenu,
+      sound: window.CMACommunitySounds
     };
 
     const selectedModule = moduleMap[page];
@@ -526,7 +531,8 @@ async function renderCommunitySection(
         notifications: "Notifications",
         search: "Search",
         messaging: "Messages",
-        menu: "Menu"
+        menu: "Menu",
+        sound: "Sound"
       };
 
       if (navigationRevision !== cmaNavigationRevision) return;
@@ -598,7 +604,8 @@ function navigateCommunity(
     "notifications",
     "search",
     "messaging",
-    "menu"
+    "menu",
+    "sound"
   ];
 
   if (!allowedPages.includes(page)) return;
@@ -617,6 +624,13 @@ function navigateCommunity(
       params.set("userId", targetUserId);
     } else {
       params.delete("userId");
+    }
+
+    // Sound page: soundId URL-e thake (profile-er userId-er moto).
+    if (page === "sound" && targetUserId) {
+      params.set("soundId", targetUserId);
+    } else {
+      params.delete("soundId");
     }
 
     // Menu view (jemon "marketplace"): shudhu menu-te gele ar
