@@ -968,7 +968,18 @@
         }
         if (act === "details-showmore") {
             const more = document.getElementById("cmaYtMore");
-            if (more) { more.hidden = !more.hidden; btn.classList.toggle("open", !more.hidden); }
+            if (more) {
+                more.hidden = !more.hidden;
+                const open = !more.hidden;
+                btn.classList.toggle("open", open);
+                if (open) {
+                    more.after(btn);  // khulle button niche jabe (Hide reaction-er pore)
+                    btn.innerHTML = "Show less " + IC.chevD;
+                } else {
+                    more.before(btn);  // bondho korle ager jaigai fire ashbe
+                    btn.innerHTML = "Show more " + IC.chevD;
+                }
+            }
             return;
         }
         if (act === "details-tag") { openTagSheet(); return; }
