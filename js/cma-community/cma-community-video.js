@@ -100,6 +100,9 @@
         audience: "not-kids",  // 'kids' | 'not-kids'
         overlays: [],          // {id, kind:'text'|'sticker', text, x, y, size}
         caption: "",
+        description: "",       // YouTube-style description
+        thumbFile: null,       // custom thumbnail (File)
+        thumbUrl: null,        // custom thumbnail preview object URL
         tags: [],              // {id, username, name}
         location: "",
         lastTool: "text",
@@ -118,6 +121,10 @@
         S.effect = "none";
         S.overlays = [];
         S.caption = "";
+        S.description = "";
+        if (S.thumbUrl) { try { URL.revokeObjectURL(S.thumbUrl); } catch (e) {} }
+        S.thumbFile = null;
+        S.thumbUrl = null;
         S.tags = [];
         S.location = "";
         S.commentsOn = true;
@@ -154,6 +161,8 @@
             tx.objectStore("drafts").put({
                 blob: S.videoFile,
                 caption: S.caption,
+                description: S.description,
+                thumbFile: S.thumbFile,
                 sound: S.sound ? { id: S.sound.id, title: S.sound.title } : null,
                 overlays: S.overlays,
                 filter: S.filter,
@@ -613,6 +622,36 @@
                 return '<button type="button" class="cma-yt-grid-item' + (S.filter === id ? " on" : "") + '" data-yt="filter-pick" data-filter="' + id + '"><span class="cma-yt-grid-sw cma-yt-grid-sw-filter" style="filter:' + (FILTERS[id].css || "none") + '"></span>' + esc(FILTERS[id].label) + '</button>';
             }).join("") + '</div>');
     }
+    // Thumbnail sheet: pencil-e tap korle custom upload / video frame.
+    function openThumbSheet() {
+        openSheet(sheetHead("Thumbnail") +
+            '<button type="button" class="cma-yt-radio-row' + (S.thumbFile ? " on" : "") + '" data-yt="thumb-upload"><span>Upload custom thumbnail</span><i></i></button>' +
+            '<button type="button" class="cma-yt-radio-row' + (!S.thumbFile ? " on" : "") + '" data-yt="thumb-frame"><span>Use video frame</span><i></i></button>' +
+            '<p class="cma-yt-sheet-hint">Custom thumbnail: JPG / PNG / WEBP, 5MB-er niche.</p>');
+    }
+    function setCustomThumb(file) {
+        if (!file) return;
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { notice("Shudhu JPG, PNG ba WEBP chhobi cholbe.", "error"); return; }
+        if (file.size > 5 * 1024 * 1024) { notice("Thumbnail 5MB-er niche hote hobe.", "error"); return; }
+        if (S.thumbUrl) { try { URL.revokeObjectURL(S.thumbUrl); } catch (e) {} }
+        S.thumbFile = file;
+        S.thumbUrl = URL.createObjectURL(file);
+        const img = document.getElementById("cmaYtThumbImg");
+        const tv = document.getElementById("cmaYtThumbVideo");
+        if (img) { img.src = S.thumbUrl; img.hidden = false; }
+        if (tv) tv.hidden = true;
+        closeSheet();
+        notice("Custom thumbnail bechhe neya hoise.");
+    }
+    function clearCustomThumb() {
+        if (S.thumbUrl) { try { URL.revokeObjectURL(S.thumbUrl); } catch (e) {} }
+        S.thumbFile = null;
+        S.thumbUrl = null;
+        const img = document.getElementById("cmaYtThumbImg");
+        const tv = document.getElementById("cmaYtThumbVideo");
+        if (img) { img.hidden = true; img.removeAttribute("src"); }
+        if (tv) tv.hidden = false;
+    }
     function openVisibilitySheet() {
         openSheet(sheetHead("Visibility") +
             '<button type="button" class="cma-yt-radio-row on" data-yt="visibility-pick" data-vis="public"><span>' + IC.globe + ' Public</span><i></i></button>' +
@@ -689,11 +728,16 @@
                     <div class="cma-yt-thumb-row">
                         <div class="cma-yt-thumb">
                             <video id="cmaYtThumbVideo" src="${S.videoUrl}" muted preload="metadata" playsinline></video>
+                            <img class="cma-yt-thumb-img" id="cmaYtThumbImg" alt="" hidden>
                             <span class="cma-yt-thumb-dur" id="cmaYtThumbDur">${fmtTime(S.duration)}</span>
-                            <button type="button" class="cma-yt-thumb-edit" data-yt="details-thumb-edit" aria-label="Edit video">${IC.pencil}</button>
+                            <button type="button" class="cma-yt-thumb-edit" data-yt="details-thumb-edit" aria-label="Thumbnail">${IC.pencil}</button>
                         </div>
                         <textarea id="cmaYtCaption" placeholder="Caption your Short" maxlength="500">${esc(S.caption)}</textarea>
                     </div>
+                    <label class="cma-yt-desc-field">
+                        <span class="cma-yt-desc-label">Description</span>
+                        <textarea id="cmaYtDesc" rows="3" placeholder="Describe your Short..." maxlength="5000">${esc(S.description || "")}</textarea>
+                    </label>
                     <div class="cma-yt-author-row" id="cmaYtAuthorRow">${authorRowHTML()}</div>
                     <button type="button" class="cma-yt-row" data-yt="details-visibility">
                         <span class="cma-yt-row-ico">${IC.globe}</span>
@@ -729,9 +773,16 @@
                     <button type="button" class="cma-yt-draft-btn" data-yt="details-draft">Save draft</button>
                     <button type="button" class="cma-yt-upload-btn" data-yt="details-upload">Upload Short</button>
                 </div>
+                <input type="file" id="cmaYtThumbInput" accept="image/*" hidden>
                 <div class="cma-yt-sheet" id="cmaYtSheet" hidden></div>
             </div>`;
         loadAuthor();
+        if (S.thumbUrl) {
+            const img0 = document.getElementById("cmaYtThumbImg");
+            const tv0 = document.getElementById("cmaYtThumbVideo");
+            if (img0) { img0.src = S.thumbUrl; img0.hidden = false; }
+            if (tv0) tv0.hidden = true;
+        }
         const tv = document.getElementById("cmaYtThumbVideo");
         if (tv) {
             tv.addEventListener("loadedmetadata", function () {
@@ -755,6 +806,8 @@
         if (S.uploading || !S.videoFile) return;
         const capEl = document.getElementById("cmaYtCaption");
         S.caption = capEl ? String(capEl.value || "").trim() : S.caption;
+        const descEl = document.getElementById("cmaYtDesc");
+        S.description = descEl ? String(descEl.value || "").trim() : S.description;
         const Main = window.CMACommunityMain;
         if (!Main || typeof Main.createPost !== "function") {
             notice("Upload kora jay nai — abar cheshta koro.", "error");
@@ -777,7 +830,9 @@
                     filter: S.filter,
                     effect: S.effect,
                     commentsOn: S.commentsOn,
-                    madeForKids: S.audience === "kids"
+                    madeForKids: S.audience === "kids",
+                    description: S.description,
+                    thumbBlob: S.thumbFile
                 }
             );
         } catch (e) { ok = false; }
@@ -917,7 +972,9 @@
 
         // Details
         if (act === "details-back") { renderEdit(); return; }
-        if (act === "details-thumb-edit") { renderEdit(); return; }
+        if (act === "details-thumb-edit") { openThumbSheet(); return; }
+        if (act === "thumb-upload") { const inp = document.getElementById("cmaYtThumbInput"); if (inp) inp.click(); return; }
+        if (act === "thumb-frame") { clearCustomThumb(); closeSheet(); return; }
         if (act === "details-visibility") { openVisibilitySheet(); return; }
         if (act === "details-audience") { openAudienceSheet(); return; }
         if (act === "visibility-pick") { closeSheet(); return; }
@@ -981,6 +1038,7 @@
     function onFlowInput(event) {
         const t = event.target;
         if (t.id === "cmaYtCaption") S.caption = String(t.value || "");
+        if (t.id === "cmaYtDesc") S.description = String(t.value || "");
         if (t.id === "cmaYtGalleryInput") return;
         if (t.id === "cmaYtTagSearch") {
             const q = String(t.value || "").trim();
@@ -1031,6 +1089,9 @@
         const file = d.blob instanceof File ? d.blob : new File([d.blob], "neaara-draft.webm", { type: d.blob.type || "video/webm" });
         S.sound = d.sound || S.sound;
         S.caption = d.caption || "";
+        S.description = d.description || "";
+        S.thumbFile = d.thumbFile || null;
+        if (S.thumbFile) { try { S.thumbUrl = URL.createObjectURL(S.thumbFile); } catch (e) { S.thumbUrl = null; } }
         S.overlays = Array.isArray(d.overlays) ? d.overlays : [];
         S.filter = d.filter || "none";
         S.effect = d.effect || "none";
@@ -1078,6 +1139,11 @@
     // Gallery input change (flow-er baire thekeo).
     document.addEventListener("change", function (event) {
         if (event.target && event.target.id === "cmaYtGalleryInput") onGalleryChange(event);
+        if (event.target && event.target.id === "cmaYtThumbInput") {
+            const f = event.target.files && event.target.files[0];
+            event.target.value = "";
+            if (f) setCustomThumb(f);
+        }
     });
 
 })();

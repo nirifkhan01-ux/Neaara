@@ -566,6 +566,24 @@
                     mediaType = "image";
                 }
 
+                // Custom thumbnail (YouTube-style flow): video-r
+                // frame-er bodle nijer chhobi (5MB-er niche).
+                let thumbUrl = null;
+                if (mediaType === "video" && extra && extra.thumbBlob) {
+                    try {
+                        const tf = extra.thumbBlob;
+                        const thumbExts = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+                        if (thumbExts[tf.type] && tf.size <= 5 * 1024 * 1024) {
+                            const tPath = user.id + "/thumb-" + Date.now() + "." + thumbExts[tf.type];
+                            const { error: tErr } = await db.storage.from(BUCKET).upload(tPath, tf, { upsert: false, contentType: tf.type });
+                            if (!tErr) {
+                                const { data: tPub } = db.storage.from(BUCKET).getPublicUrl(tPath);
+                                thumbUrl = tPub?.publicUrl || null;
+                            }
+                        }
+                    } catch (e) {}
+                }
+
                 // Sound: video post-e sound thakle attach hobe.
                 // Bechhe neya sound na thakle video-r nijer audio
                 // theke ekta "Original audio" sound auto toiri hobe
@@ -619,6 +637,12 @@
                     if (extra.madeForKids) {
                         postPayload.made_for_kids = true;
                     }
+                    if (extra.description) {
+                        postPayload.description = String(extra.description).slice(0, 5000);
+                    }
+                }
+                if (mediaType === "video" && thumbUrl) {
+                    postPayload.thumbnail_url = thumbUrl;
                 }
 
                 let insertRes = await db
@@ -629,7 +653,7 @@
 
                 if (
                     insertRes.error &&
-                    /tagged_user_ids|location|sound_id|video_overlays|video_filter|video_effect|comments_enabled|made_for_kids/.test(
+                    /tagged_user_ids|location|sound_id|video_overlays|video_filter|video_effect|comments_enabled|made_for_kids|description|thumbnail_url/.test(
                         insertRes.error.message || ""
                     )
                 ) {

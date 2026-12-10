@@ -475,6 +475,7 @@
                     const slide = document.createElement("section");
                     slide.className = "cma-reel";
                     slide.dataset.postId = post.id;
+                    slide._cmaDesc = post.description || "";
 
                     // Video edit: filter + text/sticker overlay + effect.
                     const vf = window.CMACommunityVideo?.FILTERS?.[post.video_filter];
@@ -500,6 +501,7 @@
                     slide.innerHTML = `
                         <video class="cma-reel-video"
                             src="${videoURL}"
+                            ${post.thumbnail_url ? `poster="${Core.escapeHTML(post.thumbnail_url)}"` : ""}
                             muted loop playsinline
                             preload="metadata"
                             data-cma-reel-video${reelFilterAttr}></video>
@@ -538,7 +540,7 @@
                                     <span class="cma-reel-time">${time}</span>
                                 </div>
                             </div>
-                            ${caption ? `<p class="cma-reel-caption">${caption}</p>` : ""}
+                            ${caption ? `<button type="button" class="cma-reel-caption" data-cma-reel-desc="${postId}">${caption}</button>` : ""}
                         </div>
 
                         <div class="cma-reel-actions">
@@ -1718,7 +1720,7 @@
                     "[data-cma-reel-more-copy], " +
                     "[data-cma-post-menu], [data-cma-like], " +
                     "[data-cma-reel-sound-disc], [data-cma-reel-mute], " +
-                    "[data-cma-reel-sound-open], " +
+                    "[data-cma-reel-sound-open], [data-cma-reel-desc], " +
                     "[data-cma-react-summary], [data-cma-share], " +
                     "[data-cma-comments], [data-cma-remove-photo], " +
                     "[data-cma-video-sound], video[data-cma-video], " +
@@ -1963,6 +1965,12 @@
                     if (window.CMACommunitySounds?.toggleSoundForSlide) {
                         window.CMACommunitySounds.toggleSoundForSlide(slide);
                     }
+                    return;
+                }
+
+                // Reel-er title/caption: YouTube-er moto description sheet.
+                if (button.dataset.cmaReelDesc !== undefined) {
+                    this.openReelDescription(button.dataset.cmaReelDesc);
                     return;
                 }
 
@@ -3977,6 +3985,74 @@
                         })
                     );
                 }
+            };
+        },
+
+        // YouTube-er moto description sheet: title + author + description.
+        openReelDescription(postId) {
+            if (!postId) return;
+            const slide = document.querySelector('.cma-reel[data-post-id="' + postId + '"]');
+            if (!slide) return;
+            const titleEl = slide.querySelector(".cma-reel-caption");
+            const title = titleEl ? titleEl.textContent.trim() : "";
+            const authorEl = slide.querySelector(".cma-post-user");
+            const author = authorEl ? authorEl.textContent.trim() : "";
+            const timeEl = slide.querySelector(".cma-reel-time");
+            const time = timeEl ? timeEl.textContent.trim() : "";
+            const desc = slide._cmaDesc || "";
+
+            let layer = document.getElementById("cmaDescLayer");
+            if (!layer) {
+                layer = document.createElement("div");
+                layer.id = "cmaDescLayer";
+                document.body.appendChild(layer);
+            }
+            layer.innerHTML = `
+                <div data-cma-close-desc
+                    style="position:fixed;inset:0;
+                    background:#0008;z-index:9998;">
+                </div>
+
+                <section
+                    style="position:fixed;bottom:0;left:0;right:0;
+                    max-height:75vh;z-index:9999;
+                    background:var(--cma-bg);color:var(--cma-text);
+                    border-radius:20px 20px 0 0;padding:16px;
+                    display:flex;flex-direction:column;
+                    box-shadow:0 -8px 30px #0005;">
+
+                    <div style="width:42px;height:4px;
+                        background:var(--cma-mint);border-radius:10px;
+                        margin:0 auto 14px;">
+                    </div>
+
+                    <div style="display:flex;align-items:center;
+                        justify-content:space-between;
+                        border-bottom:1px solid var(--cma-border);
+                        padding-bottom:12px;">
+
+                        <strong>Description</strong>
+
+                        <button type="button"
+                            data-cma-close-desc
+                            style="background:none;border:0;
+                            color:var(--cma-muted);font-size:24px;">
+                            ×
+                        </button>
+                    </div>
+
+                    <div style="overflow-y:auto;padding:14px 2px;">
+                        ${title ? `<p style="font-weight:700;font-size:15px;margin:0 0 6px;white-space:pre-wrap;">${Core.escapeHTML(title)}</p>` : ""}
+                        ${author ? `<p style="color:var(--cma-muted);font-size:13px;margin:0 0 12px;">${Core.escapeHTML(author)}${time ? " · " + Core.escapeHTML(time) : ""}</p>` : ""}
+                        ${desc ? `<p style="font-size:14px;line-height:1.6;white-space:pre-wrap;margin:0;">${Core.escapeHTML(desc)}</p>` : `<p style="color:var(--cma-muted);font-size:14px;margin:0;">Kono description deoa hoy nai.</p>`}
+                    </div>
+                </section>`;
+
+            const closeDesc = function () { layer.innerHTML = ""; document.removeEventListener("keydown", onDescKey); };
+            const onDescKey = function (e) { if (e.key === "Escape") closeDesc(); };
+            document.addEventListener("keydown", onDescKey);
+            layer.onclick = function (e) {
+                if (e.target.closest("[data-cma-close-desc]")) closeDesc();
             };
         },
 
