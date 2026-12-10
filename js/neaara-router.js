@@ -67,6 +67,7 @@ function getCommunityModuleName(src) {
     "cma-community-notifications.js": "CMACommunityNotifications",
     "cma-community-creator.js": "CMACommunityCreator",
     "cma-community-sounds.js": "CMACommunitySounds",
+    "cma-community-video.js": "CMACommunityVideo",
     "cma-community-messaging.js": "CMACommunityMessaging",
     "cma-community-menu.js": "CMACommunityMenu",
     "cma-community-main.js": "CMACommunityMain"
