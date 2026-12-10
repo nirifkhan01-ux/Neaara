@@ -2141,6 +2141,17 @@
                         <span class="cma-create-title">Create post</span>
                         <button type="button" class="cma-create-post-btn" data-cma-create-submit disabled>Post</button>
                     </div>
+                    <div class="cma-video-flow" id="cmaVideoFlow" hidden>
+                        <div class="cma-video-flow-top">
+                            <button type="button" class="cma-video-add-sound" data-cma-video-add-sound>
+                                <span class="cma-video-add-sound-ico">${Icons.music}</span><span id="cmaVideoAddSoundLabel">Add sound</span>
+                            </button>
+                        </div>
+                        <div class="cma-video-flow-preview" id="cmaVideoFlowPreview"></div>
+                        <div class="cma-video-flow-actions">
+                            <button type="button" class="cma-video-next" data-cma-video-next>Next</button>
+                        </div>
+                    </div>
                     <div class="cma-create-body">
                         <div class="cma-create-author">
                             <span class="cma-create-ava">${avatarHTML}</span>
@@ -2222,6 +2233,8 @@
                 tagToken: 0,
                 location: "",
                 sound: null,
+                videoFlow: false,
+                videoStep: "pick",
                 submitting: false,
                 keyHandler: null,
                 navHandler: null
@@ -2330,6 +2343,11 @@
             }
 
             if (target.closest("[data-cma-create-close]")) {
+                // Video flow-er details step-e back = pick step-e fero.
+                if (st.videoFlow && st.videoStep === "details") {
+                    this.setVideoStep("pick");
+                    return;
+                }
                 this.closeCreatePost(false);
                 return;
             }
@@ -2339,6 +2357,16 @@
                 return;
             }
 
+
+            if (target.closest("[data-cma-video-add-sound]")) {
+                this.openSoundPicker();
+                return;
+            }
+
+            if (target.closest("[data-cma-video-next]")) {
+                this.setVideoStep("details");
+                return;
+            }
             const opt = target.closest("[data-cma-create-opt]");
             if (opt) {
                 this.handleCreatePostOption(opt.dataset.cmaCreateOpt);
@@ -2440,11 +2468,106 @@
             const hasPhoto = !!st.overlay.querySelector("#cmaSelectedPhoto img");
             const hasVideo = !!st.overlay.querySelector("#cmaSelectedVideo video");
 
+            // Video ashle YouTube-style video flow-e dhuko;
+            // video sorle ager composer-e fero.
+            if (hasVideo && !st.videoFlow) {
+                this.enterVideoFlow();
+            } else if (!hasVideo && st.videoFlow) {
+                this.exitVideoFlow();
+            }
+
             const btn = st.overlay.querySelector("[data-cma-create-submit]");
             if (btn) {
-                btn.disabled = !(hasText || hasPhoto || hasVideo) || st.submitting;
-                btn.textContent = st.submitting ? "Posting..." : "Post";
+                if (st.videoFlow) {
+                    // Pick step-e Next-i CTA; details step-e Upload.
+                    btn.style.display = st.videoStep === "details" ? "" : "none";
+                    btn.disabled = st.submitting;
+                    btn.textContent = st.submitting ? "Uploading..." : "Upload";
+                } else {
+                    btn.style.display = "";
+                    btn.disabled = !(hasText || hasPhoto || hasVideo) || st.submitting;
+                    btn.textContent = st.submitting ? "Posting..." : "Post";
+                }
             }
+        },
+
+        // Video flow-e dhuko: "Add sound" pill + boro
+        // preview + Next. Shudhu video post-er jonno.
+        enterVideoFlow() {
+            const st = createPostState;
+            if (!st || st.videoFlow) return;
+
+            st.videoFlow = true;
+            st.videoStep = "pick";
+            st.overlay.classList.add("cma-create-video-flow", "cma-create-video-pick");
+
+            const flow = st.overlay.querySelector("#cmaVideoFlow");
+            if (flow) flow.hidden = false;
+
+            const media = st.overlay.querySelector("#cmaSelectedVideo");
+            const prev = st.overlay.querySelector("#cmaVideoFlowPreview");
+            if (media && prev) {
+                prev.appendChild(media);
+                const v = media.querySelector("video");
+                if (v) v.style.maxHeight = "62vh";
+            }
+
+            this.renderCreatePostSound();
+        },
+
+        exitVideoFlow() {
+            const st = createPostState;
+            if (!st || !st.videoFlow) return;
+
+            st.videoFlow = false;
+            st.videoStep = "pick";
+            st.overlay.classList.remove(
+                "cma-create-video-flow",
+                "cma-create-video-pick",
+                "cma-create-video-details"
+            );
+
+            const flow = st.overlay.querySelector("#cmaVideoFlow");
+            if (flow) flow.hidden = true;
+
+            const media = st.overlay.querySelector("#cmaSelectedVideo");
+            const holder = st.overlay.querySelector(".cma-create-media");
+            if (media && holder) {
+                holder.appendChild(media);
+                const v = media.querySelector("video");
+                if (v) v.style.maxHeight = "260px";
+            }
+        },
+
+        // pick = video + sound bechho; details = caption +
+        // visibility + Upload (YouTube-er "Add details").
+        setVideoStep(step) {
+            const st = createPostState;
+            if (!st || !st.videoFlow) return;
+
+            st.videoStep = step;
+            st.overlay.classList.toggle("cma-create-video-pick", step === "pick");
+            st.overlay.classList.toggle("cma-create-video-details", step === "details");
+
+            const media = st.overlay.querySelector("#cmaSelectedVideo");
+            if (step === "details") {
+                // Choto thumb hishebe body-te ferot.
+                const holder = st.overlay.querySelector(".cma-create-media");
+                if (media && holder) {
+                    holder.appendChild(media);
+                    const v = media.querySelector("video");
+                    if (v) v.style.maxHeight = "96px";
+                }
+            } else {
+                const prev = st.overlay.querySelector("#cmaVideoFlowPreview");
+                if (media && prev) {
+                    prev.appendChild(media);
+                    const v = media.querySelector("video");
+                    if (v) v.style.maxHeight = "62vh";
+                }
+            }
+
+            this.updateCreatePostState();
         },
 
         isCreatePostDirty() {
@@ -2584,20 +2707,27 @@
             if (!st) return;
 
             const host = st.overlay.querySelector("#cmaCreatePostSound");
-            if (!host) return;
-
-            if (!st.sound) {
-                host.innerHTML = "";
-                return;
+            if (host) {
+                if (!st.sound) {
+                    host.innerHTML = "";
+                } else {
+                    host.innerHTML = `
+                        <span class="cma-create-sound-chip">
+                            <span class="cma-create-sound-ico">${Icons.music}</span>
+                            <span class="cma-create-sound-name">${Core.escapeHTML(st.sound.title || "Sound")}</span>
+                            <button type="button" class="cma-create-sound-x" data-cma-create-unsound aria-label="Remove sound">${Icons.x}</button>
+                        </span>
+                    `;
+                }
             }
 
-            host.innerHTML = `
-                <span class="cma-create-sound-chip">
-                    <span class="cma-create-sound-ico">${Icons.music}</span>
-                    <span class="cma-create-sound-name">${Core.escapeHTML(st.sound.title || "Sound")}</span>
-                    <button type="button" class="cma-create-sound-x" data-cma-create-unsound aria-label="Remove sound">${Icons.x}</button>
-                </span>
-            `;
+            // Video flow-er "Add sound" pill-eo naam dekhaw.
+            const pillLabel = st.overlay.querySelector("#cmaVideoAddSoundLabel");
+            if (pillLabel) {
+                pillLabel.textContent = st.sound
+                    ? (st.sound.title || "Sound")
+                    : "Add sound";
+            }
         },
 
         openTagPicker() {
@@ -5076,3 +5206,4 @@
 
     window.CMABadges = { refresh: refreshAll };
 })();
+

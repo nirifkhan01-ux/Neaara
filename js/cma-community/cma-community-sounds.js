@@ -31,6 +31,13 @@
     const PAUSE_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
     const BACK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
     const SEARCH_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>';
+    const BOOKMARK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+    const BOOKMARK_FILL_SVG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>';
+    const CAMERA_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+    const CLOSE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+
+    // Save kora sound — ei device-e (localStorage).
+    const SAVED_KEY = "neaara_saved_sounds";
 
     function esc(value) {
         if (typeof Core.escapeHTML === "function") {
@@ -461,6 +468,27 @@
             const uses = await Sounds.countUses(sound.id);
             const reels = await Sounds.reelsUsing(sound.id, 30);
 
+            // Explore more sounds — ei sound-ta baad diye
+            // trending + library theke aro sound.
+            let explore = [];
+            try {
+                const trending = await Sounds.listTrendingSounds(20);
+                const library = await Sounds.listLibrarySounds(20);
+                const seen = {};
+                seen[sound.id] = true;
+                explore = trending.concat(library).filter(function (s) {
+                    if (!s || seen[s.id]) return false;
+                    seen[s.id] = true;
+                    return true;
+                }).slice(0, 8);
+            } catch (e) {}
+
+            const isReelSound = sound.source_type === "reel";
+            const coverHTML = isReelSound && sound.audio_url
+                ? `<video class="cma-sound-cover-video" src="${esc(sound.audio_url)}" muted loop autoplay playsinline preload="metadata"></video>`
+                : `<div class="cma-sound-disc-big">${MUSIC_SVG}</div>`;
+
+            const saved = Sounds.isSoundSaved(sound.id);
             const main = root.querySelector(".cma-sound-page");
 
             main.innerHTML = `
@@ -469,22 +497,51 @@
                     <span class="cma-sound-head-title">Sound</span>
                 </div>
                 <div class="cma-sound-hero">
-                    <div class="cma-sound-disc-big">${MUSIC_SVG}</div>
+                    <div class="cma-sound-cover">${coverHTML}</div>
                     <div class="cma-sound-hero-text">
                         <strong class="cma-sound-title">${esc(sound.title)}</strong>
                         <span class="cma-sound-author">${authorUser ? "@" + esc(authorUser) : esc(authorName) || "Neaara"}</span>
                         <span class="cma-sound-uses">${uses} reel${uses === 1 ? "" : "s"} use this sound</span>
                     </div>
                 </div>
-                <button type="button" class="cma-sound-use-btn" data-cma-sound-use>Use this sound</button>
-                <div class="cma-sound-grid">
-                    ${reels.length ? reels.map(function (p) {
-                        const src = esc(p.image_url || "");
-                        return `
-                            <button type="button" class="cma-sound-grid-item" data-cma-sound-reel="${esc(p.id)}" aria-label="Open reel">
-                                <video src="${src}" muted playsinline preload="metadata"></video>
-                            </button>`;
-                    }).join("") : '<p class="cma-empty-message">Ekhono kono reel ei sound use kore nai.</p>'}
+                <div class="cma-sound-actions">
+                    <button type="button" class="cma-sound-act-btn" data-cma-sound-preview-btn>${PLAY_SVG}<span>Preview</span></button>
+                    <button type="button" class="cma-sound-act-btn ${saved ? "saved" : ""}" data-cma-sound-save-btn>${saved ? BOOKMARK_FILL_SVG : BOOKMARK_SVG}<span>${saved ? "Saved" : "Save"}</span></button>
+                </div>
+                ${explore.length ? `
+                <div class="cma-sound-explore">
+                    <h3 class="cma-sound-section-title">Explore more sounds</h3>
+                    <div class="cma-sound-explore-list">
+                        ${explore.map(function (s) {
+                            const thumb = s.source_type === "reel" && s.audio_url
+                                ? `<video src="${esc(s.audio_url)}" muted playsinline preload="metadata"></video>`
+                                : `<span class="cma-sound-row-disc">${MUSIC_SVG}</span>`;
+                            return `
+                            <div class="cma-sound-row" data-cma-sound-id="${esc(s.id)}">
+                                <span class="cma-sound-row-cover">${thumb}</span>
+                                <button type="button" class="cma-sound-info" data-cma-sound-open="${esc(s.id)}">
+                                    <span class="cma-sound-row-title">${esc(s.title)}</span>
+                                    <span class="cma-sound-row-sub">${s.source_type === "reel" ? "Original audio" : "Library"}${s.uses != null ? " · " + s.uses + " uses" : ""}</span>
+                                </button>
+                                <button type="button" class="cma-sound-row-use" data-cma-sound-explore-use="${esc(s.id)}" aria-label="Use this sound">${CAMERA_SVG}</button>
+                            </div>`;
+                        }).join("")}
+                    </div>
+                </div>` : ""}
+                <div class="cma-sound-grid-wrap">
+                    <h3 class="cma-sound-section-title">${uses} reel${uses === 1 ? "" : "s"} use this sound</h3>
+                    <div class="cma-sound-grid">
+                        ${reels.length ? reels.map(function (p) {
+                            const src = esc(p.image_url || "");
+                            return `
+                                <button type="button" class="cma-sound-grid-item" data-cma-sound-reel="${esc(p.id)}" aria-label="Open reel">
+                                    <video src="${src}" muted playsinline preload="metadata"></video>
+                                </button>`;
+                        }).join("") : '<p class="cma-empty-message">Ekhono kono reel ei sound use kore nai.</p>'}
+                    </div>
+                </div>
+                <div class="cma-sound-use-bar">
+                    <button type="button" class="cma-sound-use-btn" data-cma-sound-use>Use this sound</button>
                 </div>
             `;
 
@@ -498,6 +555,34 @@
                         }));
                     }
                 });
+
+            // Preview: sound-ta bajbe / thambe.
+            const previewBtn = main.querySelector("[data-cma-sound-preview-btn]");
+            if (previewBtn) {
+                previewBtn.addEventListener("click", function () {
+                    if (previewId === sound.id) {
+                        pauseAudio();
+                        previewBtn.innerHTML = PLAY_SVG + "<span>Preview</span>";
+                    } else {
+                        pauseAudio();
+                        previewId = sound.id;
+                        playAudioUrl(sound.audio_url);
+                        previewBtn.innerHTML = PAUSE_SVG + "<span>Pause</span>";
+                    }
+                });
+            }
+
+            // Save / Unsave.
+            const saveBtn = main.querySelector("[data-cma-sound-save-btn]");
+            if (saveBtn) {
+                saveBtn.addEventListener("click", function () {
+                    const nowSaved = Sounds.toggleSaveSound(sound.id);
+                    saveBtn.classList.toggle("saved", nowSaved);
+                    saveBtn.innerHTML = (nowSaved ? BOOKMARK_FILL_SVG : BOOKMARK_SVG) +
+                        "<span>" + (nowSaved ? "Saved" : "Save") + "</span>";
+                    notice(nowSaved ? "Sound save hoyeche." : "Save theke sorano hoyeche.", "success");
+                });
+            }
 
             main.querySelector("[data-cma-sound-use]")
                 .addEventListener("click", function () {
@@ -518,89 +603,154 @@
                     }));
                 });
             });
+
+            main.querySelectorAll("[data-cma-sound-open]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                    Sounds.openSoundPage(btn.getAttribute("data-cma-sound-open"));
+                });
+            });
+
+            main.querySelectorAll("[data-cma-sound-explore-use]").forEach(function (btn) {
+                btn.addEventListener("click", async function () {
+                    const id = btn.getAttribute("data-cma-sound-explore-use");
+                    const s = await Sounds.getSound(id);
+                    if (!s) return;
+                    Sounds.pendingSound = s;
+                    const Feed = window.CMACommunityFeed;
+                    if (Feed && typeof Feed.openCreatePost === "function") {
+                        Feed.openCreatePost("video");
+                    }
+                });
+            });
+        },
+        // ================= AUDIO LIBRARY (Facebook/YouTube-er moto) =================
+
+        // Save kora sound — ei device-e (localStorage).
+        getSavedSoundIds() {
+            try {
+                const raw = localStorage.getItem(SAVED_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr.filter(Boolean) : [];
+            } catch (e) {
+                return [];
+            }
+        },
+
+        isSoundSaved(id) {
+            if (!id) return false;
+            return Sounds.getSavedSoundIds().indexOf(id) !== -1;
+        },
+
+        toggleSaveSound(id) {
+            if (!id) return false;
+            const ids = Sounds.getSavedSoundIds();
+            const i = ids.indexOf(id);
+            if (i !== -1) {
+                ids.splice(i, 1);
+            } else {
+                ids.unshift(id);
+            }
+            try {
+                localStorage.setItem(SAVED_KEY, JSON.stringify(ids.slice(0, 100)));
+            } catch (e) {}
+            return i === -1;
+        },
+
+        async getSavedSounds() {
+            const ids = Sounds.getSavedSoundIds();
+            if (!ids.length) return [];
+            const sounds = await Sounds.getSoundsByIds(ids);
+            const byId = {};
+            sounds.forEach(function (s) { byId[s.id] = s; });
+            return ids.map(function (id) { return byId[id]; }).filter(Boolean);
         },
 
         // ================= SOUND PICKER (COMPOSER) =================
 
-        // Composer-er subsheet-e picker khole. onPick(sound)
-        // call hobe jokhon user ekta sound bechhe nebe.
+        // "Add sound"-e tap korle full-screen Audio Library
+        // khulbe — Trending / Library / Saved tab, search,
+        // preview, Use button. Shudhu video post-er jonno.
         async openSoundPicker(opts) {
             opts = opts || {};
             const onPick = opts.onPick;
             const currentId = opts.currentId || null;
 
-            const host = document.querySelector(
-                "#cmaCreatePostOverlay #cmaCreateSubSheet"
-            );
-
-            let sheetHost = host;
-            let ownOverlay = null;
-
-            if (!sheetHost) {
-                ownOverlay = document.createElement("div");
-                ownOverlay.className = "cma-sound-picker-overlay";
-                document.body.appendChild(ownOverlay);
-                sheetHost = ownOverlay;
-            }
-
-            sheetHost.innerHTML = `
-                <div class="cma-create-sub">
-                    <div class="cma-create-sub-backdrop" data-cma-sound-picker-close></div>
-                    <div class="cma-create-sub-card cma-sound-picker">
-                        <div class="cma-create-sub-head">
-                            <button type="button" class="cma-create-sub-back" data-cma-sound-picker-close aria-label="Back">${BACK_SVG}</button>
-                            <span class="cma-create-sub-title">Add sound</span>
-                            <span class="cma-create-sub-done" data-cma-sound-picker-close>Done</span>
-                        </div>
-                        <div class="cma-sound-tabs">
-                            <button type="button" class="cma-sound-tab on" data-cma-sound-tab="library">Library</button>
-                            <button type="button" class="cma-sound-tab" data-cma-sound-tab="trending">Trending</button>
-                        </div>
-                        <label class="cma-create-sub-search">
-                            ${SEARCH_SVG}
-                            <input type="search" id="cmaSoundSearch" placeholder="Search sounds" autocomplete="off">
+            const overlay = document.createElement("div");
+            overlay.className = "cma-audio-library-overlay";
+            overlay.innerHTML = `
+                <div class="cma-audio-library" role="dialog" aria-modal="true" aria-label="Add sound">
+                    <div class="cma-audio-lib-head">
+                        <button type="button" class="cma-audio-lib-close" data-cma-lib-close aria-label="Close">${CLOSE_SVG}</button>
+                        <span class="cma-audio-lib-title">Add sound</span>
+                        <span class="cma-audio-lib-spacer"></span>
+                    </div>
+                    <label class="cma-audio-lib-search">
+                        ${SEARCH_SVG}
+                        <input type="search" id="cmaAudioLibSearch" placeholder="Search sounds" autocomplete="off">
+                    </label>
+                    <div class="cma-audio-lib-tabs">
+                        <button type="button" class="cma-audio-lib-tab on" data-cma-lib-tab="trending">Trending</button>
+                        <button type="button" class="cma-audio-lib-tab" data-cma-lib-tab="library">Library</button>
+                        <button type="button" class="cma-audio-lib-tab" data-cma-lib-tab="saved">Saved</button>
+                    </div>
+                    <div class="cma-sound-upload cma-audio-lib-upload" id="cmaAudioLibUpload" hidden>
+                        <input type="text" id="cmaSoundTitle" placeholder="Sound-er naam" maxlength="80">
+                        <label class="cma-sound-file-btn">
+                            Audio file bechho
+                            <input type="file" id="cmaSoundFile" accept="audio/*" hidden>
                         </label>
-                        <div class="cma-sound-upload" id="cmaSoundUpload" hidden>
-                            <input type="text" id="cmaSoundTitle" placeholder="Sound-er naam" maxlength="80">
-                            <label class="cma-sound-file-btn">
-                                Audio file bechho
-                                <input type="file" id="cmaSoundFile" accept="audio/*" hidden>
-                            </label>
-                            <span class="cma-sound-file-name" id="cmaSoundFileName"></span>
-                            <button type="button" class="cma-sound-upload-btn" id="cmaSoundUploadBtn">Upload sound</button>
-                        </div>
-                        <div class="cma-create-sub-list cma-sound-list" id="cmaSoundList">
-                            <p class="cma-create-sub-hint">Loading sounds...</p>
-                        </div>
+                        <span class="cma-sound-file-name" id="cmaSoundFileName"></span>
+                        <button type="button" class="cma-sound-upload-btn" id="cmaSoundUploadBtn">Upload sound</button>
+                    </div>
+                    <div class="cma-audio-lib-list" id="cmaAudioLibList">
+                        <p class="cma-create-sub-hint">Loading sounds...</p>
                     </div>
                 </div>
             `;
 
+            document.body.appendChild(overlay);
+
             const close = function () {
                 pauseAudio();
-                if (ownOverlay) {
-                    ownOverlay.remove();
-                } else if (sheetHost) {
-                    sheetHost.innerHTML = "";
+                if (keyHandler) {
+                    document.removeEventListener("keydown", keyHandler, true);
                 }
+                overlay.remove();
             };
 
-            sheetHost
-                .querySelectorAll("[data-cma-sound-picker-close]")
+            // Escape-e library bondho hobe, composer khola thakbe.
+            const keyHandler = function (event) {
+                if (event.key !== "Escape") return;
+                event.preventDefault();
+                event.stopPropagation();
+                close();
+            };
+            document.addEventListener("keydown", keyHandler, true);
+
+            overlay
+                .querySelectorAll("[data-cma-lib-close]")
                 .forEach(function (el) {
                     el.addEventListener("click", close);
                 });
 
-            let tab = "library";
+            let tab = "trending";
             let library = [];
             let trending = [];
+            let saved = [];
             let query = "";
 
-            const listEl = sheetHost.querySelector("#cmaSoundList");
-            const uploadBox = sheetHost.querySelector("#cmaSoundUpload");
+            const listEl = overlay.querySelector("#cmaAudioLibList");
+            const uploadBox = overlay.querySelector("#cmaAudioLibUpload");
+
+            const coverFor = function (s) {
+                if (s.source_type === "reel" && s.audio_url) {
+                    return `<video src="${esc(s.audio_url)}" muted playsinline preload="metadata"></video>`;
+                }
+                return `<span class="cma-sound-row-disc">${MUSIC_SVG}</span>`;
+            };
 
             const renderList = function () {
-                const rows = (tab === "library" ? library : trending)
+                const rows = (tab === "library" ? library : tab === "saved" ? saved : trending)
                     .filter(function (s) {
                         if (!query) return true;
                         return String(s.title || "")
@@ -612,7 +762,9 @@
                     listEl.innerHTML = '<p class="cma-create-sub-hint">' +
                         (tab === "library"
                             ? "Library-te ekhono kono sound nai."
-                            : "Ekhono kono trending sound nai.") +
+                            : tab === "saved"
+                                ? "Ekhono kono sound save koro nai."
+                                : "Ekhono kono trending sound nai.") +
                         "</p>";
                     return;
                 }
@@ -621,6 +773,7 @@
                     const uses = (s.uses != null ? s.uses : null);
                     return `
                         <div class="cma-sound-row" data-cma-sound-id="${esc(s.id)}">
+                            <span class="cma-sound-row-cover">${coverFor(s)}</span>
                             <button type="button" class="cma-sound-preview" data-cma-sound-preview="${esc(s.id)}" aria-label="Preview">${PLAY_SVG}</button>
                             <button type="button" class="cma-sound-info" data-cma-sound-pick="${esc(s.id)}">
                                 <span class="cma-sound-row-title">${esc(s.title)}</span>
@@ -637,7 +790,7 @@
                 const prev = event.target.closest("[data-cma-sound-preview]");
                 if (prev) {
                     const id = prev.getAttribute("data-cma-sound-preview");
-                    const all = library.concat(trending);
+                    const all = library.concat(trending, saved);
                     const s = all.find(function (x) { return x.id === id; });
                     if (!s) return;
 
@@ -658,7 +811,7 @@
                 const pick = event.target.closest("[data-cma-sound-pick]");
                 if (pick) {
                     const id = pick.getAttribute("data-cma-sound-pick");
-                    const all = library.concat(trending);
+                    const all = library.concat(trending, saved);
                     const s = all.find(function (x) { return x.id === id; });
                     if (!s) return;
                     close();
@@ -666,17 +819,17 @@
                 }
             });
 
-            sheetHost
-                .querySelectorAll("[data-cma-sound-tab]")
+            overlay
+                .querySelectorAll("[data-cma-lib-tab]")
                 .forEach(function (btn) {
                     btn.addEventListener("click", function () {
-                        tab = btn.getAttribute("data-cma-sound-tab");
-                        sheetHost
-                            .querySelectorAll("[data-cma-sound-tab]")
+                        tab = btn.getAttribute("data-cma-lib-tab");
+                        overlay
+                            .querySelectorAll("[data-cma-lib-tab]")
                             .forEach(function (b) {
                                 b.classList.toggle(
                                     "on",
-                                    b.getAttribute("data-cma-sound-tab") === tab
+                                    b.getAttribute("data-cma-lib-tab") === tab
                                 );
                             });
                         uploadBox.hidden = tab !== "library";
@@ -684,7 +837,7 @@
                     });
                 });
 
-            const searchInput = sheetHost.querySelector("#cmaSoundSearch");
+            const searchInput = overlay.querySelector("#cmaAudioLibSearch");
             if (searchInput) {
                 searchInput.addEventListener("input", function () {
                     query = String(searchInput.value || "")
@@ -698,18 +851,18 @@
             if (await Sounds.canUploadSound()) {
                 uploadBox.hidden = false;
 
-                const fileInput = sheetHost.querySelector("#cmaSoundFile");
-                const fileName = sheetHost.querySelector("#cmaSoundFileName");
+                const fileInput = overlay.querySelector("#cmaSoundFile");
+                const fileName = overlay.querySelector("#cmaSoundFileName");
 
                 fileInput.addEventListener("change", function () {
                     const f = fileInput.files && fileInput.files[0];
                     fileName.textContent = f ? f.name : "";
                 });
 
-                sheetHost
+                overlay
                     .querySelector("#cmaSoundUploadBtn")
                     .addEventListener("click", async function () {
-                        const titleInput = sheetHost.querySelector("#cmaSoundTitle");
+                        const titleInput = overlay.querySelector("#cmaSoundTitle");
                         const f = fileInput.files && fileInput.files[0];
                         const made = await Sounds.uploadLibrarySound(
                             titleInput ? titleInput.value : "",
@@ -729,9 +882,9 @@
 
             library = await Sounds.listLibrarySounds(30);
             trending = await Sounds.listTrendingSounds(20);
+            saved = await Sounds.getSavedSounds();
             renderList();
         },
-
         // ================= REEL HOOKS =================
 
         // Reel slide-e disc button + "♪ title" line bosaw.
@@ -852,3 +1005,4 @@
 
     window.CMACommunitySounds = Sounds;
 })();
+
