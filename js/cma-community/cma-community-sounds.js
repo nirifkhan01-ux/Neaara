@@ -927,7 +927,7 @@
             }
         },
 
-        // Disc-e tap: oi reel-er sound on/off.
+        // Mute button-e tap: oi reel-er sound on/off.
         toggleSoundForSlide(slide) {
             if (!slide || !slide._cmaSound) return;
 
@@ -1001,6 +1001,24 @@
                     );
 
                     disc.classList.toggle("playing", playing);
+                });
+
+            // Mute button-er icon-o eki state follow korbe.
+            document
+                .querySelectorAll(".cma-reel-mute")
+                .forEach(function (btn) {
+                    const slide = btn.closest(".cma-reel");
+                    const video = slide
+                        ? slide.querySelector("video[data-cma-reel-video]")
+                        : null;
+                    const playing = !!(
+                        soundOn &&
+                        slide &&
+                        slide._cmaSound &&
+                        video &&
+                        !video.paused
+                    );
+                    btn.classList.toggle("on", playing);
                 });
         }
     };

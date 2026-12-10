@@ -505,6 +505,8 @@
                             data-cma-reel-video${reelFilterAttr}></video>
                         ${reelOverlayHTML}
 
+                        <button type="button" class="cma-reel-mute" data-cma-reel-mute="${postId}" aria-label="Sound on/off"><span class="cma-mute-ico-off">${Icons.soundOff}</span><span class="cma-mute-ico-on">${Icons.soundOn}</span></button>
+
                         <div class="cma-reel-play-state" aria-hidden="true"></div>
 
                         <div class="cma-reel-like-burst" aria-hidden="true"></div>
@@ -1715,6 +1717,8 @@
                     "[data-cma-reel-more], [data-cma-reel-more-share], " +
                     "[data-cma-reel-more-copy], " +
                     "[data-cma-post-menu], [data-cma-like], " +
+                    "[data-cma-reel-sound-disc], [data-cma-reel-mute], " +
+                    "[data-cma-reel-sound-open], " +
                     "[data-cma-react-summary], [data-cma-share], " +
                     "[data-cma-comments], [data-cma-remove-photo], " +
                     "[data-cma-video-sound], video[data-cma-video], " +
@@ -1943,8 +1947,18 @@
                     return;
                 }
 
-                // Reel-er sound disc: oi reel-er sound on/off.
+                // Reel-er sound button (chouko cover): sound page kholo.
                 if (button.closest("[data-cma-reel-sound-disc]")) {
+                    const slide = button.closest(".cma-reel");
+                    const sid = slide && slide._cmaSound ? slide._cmaSound.id : null;
+                    if (sid && window.CMACommunitySounds?.openSoundPage) {
+                        window.CMACommunitySounds.openSoundPage(sid);
+                    }
+                    return;
+                }
+
+                // Reel-er mute button (upor-dan): oi reel-er sound on/off.
+                if (button.closest("[data-cma-reel-mute]")) {
                     const slide = button.closest(".cma-reel");
                     if (window.CMACommunitySounds?.toggleSoundForSlide) {
                         window.CMACommunitySounds.toggleSoundForSlide(slide);

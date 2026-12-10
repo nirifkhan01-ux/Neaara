@@ -78,6 +78,7 @@
         flow: null,            // root overlay element
         stream: null,
         recorder: null,
+        countTimer: null,
         chunks: [],
         recording: false,
         recStart: 0,
@@ -218,6 +219,9 @@
         }
     }
     function stopCamera() {
+        if (S.countTimer) { clearInterval(S.countTimer); S.countTimer = null; }
+        const cd = document.getElementById("cmaYtCamCount");
+        if (cd) cd.hidden = true;
         if (S.recorder && S.recorder.state !== "inactive") { try { S.recorder.stop(); } catch (e) {} }
         if (S.recTimer) { clearInterval(S.recTimer); S.recTimer = null; }
         S.recording = false;
@@ -266,10 +270,11 @@
             let n = S.timerSec;
             const cd = document.getElementById("cmaYtCamCount");
             if (cd) { cd.hidden = false; cd.textContent = n; }
-            const iv = setInterval(function () {
+            S.countTimer = setInterval(function () {
                 n -= 1;
                 if (n <= 0) {
-                    clearInterval(iv);
+                    clearInterval(S.countTimer);
+                    S.countTimer = null;
                     if (cd) cd.hidden = true;
                     doStart();
                 } else if (cd) cd.textContent = n;
@@ -309,6 +314,14 @@
         document.querySelectorAll(".cma-yt-sound-pill").forEach(function (b) {
             b.innerHTML = soundPillHTML();
         });
+        syncTryBar();
+    }
+    // Try-this-sound bar: shudhu tokhon dekhabe jokhon kono
+    // sound bechha hoy nai (pill-e ar bar-e ek-i sound duibar na).
+    function syncTryBar() {
+        const bar = document.getElementById("cmaYtTry");
+        if (!bar) return;
+        bar.hidden = !(S.trySound && !S.sound);
     }
     function pickSound() {
         const api = soundsApi();
@@ -332,10 +345,10 @@
             S.trySound = list && list[0] ? list[0] : null;
             const bar = document.getElementById("cmaYtTry");
             if (bar && S.trySound) {
-                bar.hidden = false;
                 const t = bar.querySelector(".cma-yt-try-sub");
                 if (t) t.textContent = String(S.trySound.title || "").slice(0, 40);
             }
+            syncTryBar();
         } catch (e) {}
     }
     async function loadAuthor() {
@@ -397,9 +410,6 @@
         if (!S.flow) openFlow();
         stopCamera();
         S.screen = "camera";
-        const filterChips = Object.keys(FILTERS).map(function (id) {
-            return '<button type="button" class="cma-yt-fchip' + (S.filter === id ? " on" : "") + '" data-yt="cam-filter" data-filter="' + id + '">' + esc(FILTERS[id].label) + '</button>';
-        }).join("");
         S.flow.innerHTML = `
             <div class="cma-yt-screen cma-yt-cam">
                 <div class="cma-yt-cam-view">
@@ -437,7 +447,6 @@
                 <div class="cma-yt-cam-bottom">
                     <button type="button" class="cma-yt-add" data-yt="cam-gallery">${IC.gallery}<span>Add</span></button>
                     <button type="button" class="cma-yt-record" data-yt="cam-record" aria-label="Record"></button>
-                    <div class="cma-yt-fchips">${filterChips}</div>
                 </div>
                 <div class="cma-yt-tabs">
                     <button type="button" data-yt="tab-video" class="${S.mode === "video" ? "on" : ""}">Video</button>
@@ -578,16 +587,8 @@
                 (list || '<p class="cma-yt-sheet-hint">Lekha video-r upore boshbe — tene sorao jabe.</p>'));
             const inp = document.getElementById("cmaYtTextInput");
             if (inp) inp.focus();
-        } else if (tool === "effects") {
-            openSheet(sheetHead("Effects") + '<div class="cma-yt-grid">' +
-                Object.keys(EFFECTS).map(function (id) {
-                    return '<button type="button" class="cma-yt-grid-item' + (S.effect === id ? " on" : "") + '" data-yt="effect-pick" data-effect="' + id + '"><span class="cma-yt-grid-sw cma-yt-grid-sw-' + id + '"></span>' + esc(EFFECTS[id].label) + '</button>';
-                }).join("") + '</div>');
-        } else if (tool === "filters") {
-            openSheet(sheetHead("Filters") + '<div class="cma-yt-grid">' +
-                Object.keys(FILTERS).map(function (id) {
-                    return '<button type="button" class="cma-yt-grid-item' + (S.filter === id ? " on" : "") + '" data-yt="filter-pick" data-filter="' + id + '"><span class="cma-yt-grid-sw cma-yt-grid-sw-filter" style="filter:' + (FILTERS[id].css || "none") + '"></span>' + esc(FILTERS[id].label) + '</button>';
-                }).join("") + '</div>');
+        } else if (tool === "effects" || tool === "filters") {
+            openEffectsSheet();
         } else if (tool === "stickers") {
             openSheet(sheetHead("Stickers") + '<div class="cma-yt-emoji-grid">' +
                 STICKERS.map(function (e) {
@@ -598,6 +599,19 @@
                 '<button type="button" class="cma-yt-toggle-row" data-yt="comments-toggle"><span>Allow comments</span><i class="cma-yt-toggle' + (S.commentsOn ? " on" : "") + '"></i></button>' +
                 '<p class="cma-yt-sheet-hint">Off korle ei Short-e keu comment korte parbe na.</p>');
         }
+    }
+    // Effects + Filters ek sheet-e: upore Effects, niche Filters.
+    function openEffectsSheet() {
+        S.lastTool = "effects";
+        openSheet(sheetHead("Effects") +
+            '<p class="cma-yt-sheet-sec">Effects</p><div class="cma-yt-grid">' +
+            Object.keys(EFFECTS).map(function (id) {
+                return '<button type="button" class="cma-yt-grid-item' + (S.effect === id ? " on" : "") + '" data-yt="effect-pick" data-effect="' + id + '"><span class="cma-yt-grid-sw cma-yt-grid-sw-' + id + '"></span>' + esc(EFFECTS[id].label) + '</button>';
+            }).join("") + '</div>' +
+            '<p class="cma-yt-sheet-sec">Filters</p><div class="cma-yt-grid">' +
+            Object.keys(FILTERS).map(function (id) {
+                return '<button type="button" class="cma-yt-grid-item' + (S.filter === id ? " on" : "") + '" data-yt="filter-pick" data-filter="' + id + '"><span class="cma-yt-grid-sw cma-yt-grid-sw-filter" style="filter:' + (FILTERS[id].css || "none") + '"></span>' + esc(FILTERS[id].label) + '</button>';
+            }).join("") + '</div>');
     }
     function openVisibilitySheet() {
         openSheet(sheetHead("Visibility") +
@@ -825,15 +839,7 @@
             if (l) l.textContent = S.speed + "x";
             return;
         }
-        if (act === "cam-filter") {
-            S.filter = btn.getAttribute("data-filter") || "none";
-            applyFilterToPreview();
-            document.querySelectorAll(".cma-yt-fchip").forEach(function (c) {
-                c.classList.toggle("on", c.getAttribute("data-filter") === S.filter);
-            });
-            return;
-        }
-        if (act === "cam-effects") { openToolSheet("effects"); return; }
+        if (act === "cam-effects") { openEffectsSheet(); return; }
         if (act === "cam-collapse") {
             const rail = document.getElementById("cmaYtCamRail");
             if (rail) rail.classList.toggle("collapsed");
@@ -855,8 +861,8 @@
             return;
         }
         if (act === "tool-text") { openToolSheet("text"); return; }
-        if (act === "tool-effects") { openToolSheet("effects"); return; }
-        if (act === "tool-filters") { openToolSheet("filters"); return; }
+        if (act === "tool-effects") { openEffectsSheet(); return; }
+        if (act === "tool-filters") { openEffectsSheet(); return; }
         if (act === "tool-stickers") { openToolSheet("stickers"); return; }
         if (act === "tool-comments") { openToolSheet("comments"); return; }
         if (act === "edit-collapse") {
@@ -887,13 +893,13 @@
         if (act === "effect-pick") {
             S.effect = btn.getAttribute("data-effect") || "none";
             applyEffectToPreview();
-            openToolSheet("effects");
+            openEffectsSheet();
             return;
         }
         if (act === "filter-pick") {
             S.filter = btn.getAttribute("data-filter") || "none";
             applyFilterToPreview();
-            openToolSheet("filters");
+            openEffectsSheet();
             return;
         }
         if (act === "sticker-pick") {
