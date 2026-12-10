@@ -431,7 +431,7 @@
             }
         },
 
-        async createPost(content, imageFile, videoFile, taggedUserIds, location, soundId) {
+        async createPost(content, imageFile, videoFile, taggedUserIds, location, soundId, extra) {
             if (submittingPost) return false;
 
             submittingPost = true;
@@ -600,6 +600,27 @@
                     postPayload.sound_id = soundId;
                 }
 
+                // Video edit (YouTube-style flow): overlay/filter/
+                // effect/comments/audience — column na thakle
+                // niche retry-te bad pore jabe.
+                if (mediaType === "video" && extra) {
+                    if (Array.isArray(extra.overlays) && extra.overlays.length) {
+                        postPayload.video_overlays = extra.overlays;
+                    }
+                    if (extra.filter && extra.filter !== "none") {
+                        postPayload.video_filter = extra.filter;
+                    }
+                    if (extra.effect && extra.effect !== "none") {
+                        postPayload.video_effect = extra.effect;
+                    }
+                    if (extra.commentsOn === false) {
+                        postPayload.comments_enabled = false;
+                    }
+                    if (extra.madeForKids) {
+                        postPayload.made_for_kids = true;
+                    }
+                }
+
                 let insertRes = await db
                     .from("cma_community_posts")
                     .insert(postPayload)
@@ -608,7 +629,7 @@
 
                 if (
                     insertRes.error &&
-                    /tagged_user_ids|location|sound_id/.test(
+                    /tagged_user_ids|location|sound_id|video_overlays|video_filter|video_effect|comments_enabled|made_for_kids/.test(
                         insertRes.error.message || ""
                     )
                 ) {

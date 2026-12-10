@@ -476,12 +476,34 @@
                     slide.className = "cma-reel";
                     slide.dataset.postId = post.id;
 
+                    // Video edit: filter + text/sticker overlay + effect.
+                    const vf = window.CMACommunityVideo?.FILTERS?.[post.video_filter];
+                    const reelFilterAttr = vf && vf.css ? ` style="filter: ${vf.css}"` : "";
+                    let reelOverlayHTML = "";
+                    try {
+                        const ovs = typeof post.video_overlays === "string"
+                            ? JSON.parse(post.video_overlays)
+                            : post.video_overlays;
+                        const eff = post.video_effect && post.video_effect !== "none" ? post.video_effect : "";
+                        if ((Array.isArray(ovs) && ovs.length) || eff) {
+                            const items = (Array.isArray(ovs) ? ovs : []).map(function (o) {
+                                const x = Math.max(0, Math.min(100, Number(o.x) || 50));
+                                const y = Math.max(0, Math.min(100, Number(o.y) || 50));
+                                const size = Math.max(12, Math.min(64, Number(o.size) || 20));
+                                const cls = o.kind === "sticker" ? "cma-reel-ov-sticker" : "cma-reel-ov-text";
+                                return `<span class="cma-reel-ov ${cls}" style="left:${x}%;top:${y}%;font-size:${size}px">${Core.escapeHTML(String(o.text || ""))}</span>`;
+                            }).join("");
+                            reelOverlayHTML = `<div class="cma-reel-overlays" aria-hidden="true">${eff ? `<i class="cma-reel-ov-effect cma-reel-ov-effect-${Core.escapeHTML(eff)}"></i>` : ""}${items}</div>`;
+                        }
+                    } catch (e) {}
+
                     slide.innerHTML = `
                         <video class="cma-reel-video"
                             src="${videoURL}"
                             muted loop playsinline
                             preload="metadata"
-                            data-cma-reel-video></video>
+                            data-cma-reel-video${reelFilterAttr}></video>
+                        ${reelOverlayHTML}
 
                         <div class="cma-reel-play-state" aria-hidden="true"></div>
 
@@ -527,7 +549,7 @@
                             </button>
                             <button type="button"
                                 class="cma-reel-action cma-action-btn"
-                                data-cma-comments="${postId}">
+                                data-cma-comments="${postId}"${post.comments_enabled === false ? ' data-cma-comments-off="1"' : ""}>
                                 <span class="cma-action-emoji">${Icons.message}</span>
                                 <span class="cma-reel-count"
                                     data-cma-reel-comment-count></span>
@@ -1887,6 +1909,10 @@
                 }
 
                 if (button.dataset.cmaComments) {
+                    if (button.dataset.cmaCommentsOff === "1") {
+                        Core.showNotice("Ei reel-e comments off.", "info");
+                        return;
+                    }
                     this.openComments(button.dataset.cmaComments);
                     return;
                 }
@@ -2298,7 +2324,11 @@
             if (initialAction === "photo") {
                 this.triggerCreatePostPhoto();
             } else if (initialAction === "video") {
-                this.triggerCreatePostVideo();
+                if (window.CMACommunityVideo?.openVideoFlow) {
+                    window.CMACommunityVideo.openVideoFlow({ sound: createPostState?.sound || null });
+                } else {
+                    this.triggerCreatePostVideo();
+                }
             }
         },
 
@@ -2316,10 +2346,13 @@
 
             if (kind === "photo") {
                 this.triggerCreatePostPhoto();
-            } else if (kind === "video") {
-                this.triggerCreatePostVideo();
-            } else if (kind === "camera") {
-                st.cameraInput?.click();
+            } else if (kind === "video" || kind === "camera") {
+                // YouTube-style video flow: camera -> edit -> details.
+                if (window.CMACommunityVideo?.openVideoFlow) {
+                    window.CMACommunityVideo.openVideoFlow({ sound: st.sound || null });
+                } else {
+                    this.triggerCreatePostVideo();
+                }
             } else if (kind === "tag") {
                 this.openTagPicker();
             } else if (kind === "checkin") {
@@ -3145,7 +3178,7 @@
                         <div class="cma-react-summary" data-cma-react-summary="${postId}"></div>
                         <button type="button" class="cma-rs-comments"
                             data-cma-comment-count="${postId}"
-                            data-cma-comments="${postId}"></button>
+                            data-cma-comments="${postId}"${item.comments_enabled === false ? ' data-cma-comments-off="1"' : ""}></button>
                     </div>
 
                     <div class="cma-react-bar">
@@ -3155,7 +3188,7 @@
                             <span class="cma-like-label">Like</span>
                         </button>
                         <button type="button" class="cma-action-btn"
-                            data-cma-comments="${postId}">
+                            data-cma-comments="${postId}"${item.comments_enabled === false ? ' data-cma-comments-off="1"' : ""}>
                             <span class="cma-action-emoji">${Icons.message}</span>
                             <span>Comment</span>
                         </button>
@@ -3175,7 +3208,7 @@
                     <button
                         class="cma-comment-input"
                         type="button"
-                        data-cma-comments="${postId}"
+                        data-cma-comments="${postId}"${item.comments_enabled === false ? ' data-cma-comments-off="1"' : ""}
                         aria-label="Write a comment">
                         <span class="cma-comment-placeholder">
                             Write a comment...
