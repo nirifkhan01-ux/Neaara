@@ -40,6 +40,7 @@ const CMA_COMMUNITY_FILES = [
   "js/cma-community/cma-community-notifications.js",
   "js/cma-community/cma-community-creator.js",
   "js/cma-community/cma-community-sounds.js",
+  "js/cma-community/cma-community-video.js",
   "js/cma-community/cma-community-main.js",
   "js/cma-community/cma-community-menu.js"
 ];
