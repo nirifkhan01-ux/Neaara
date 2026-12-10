@@ -4029,6 +4029,10 @@ html[data-theme="dark"] .cma-msg-ai-badge {
    corner-e (YouTube-er moto). Prottek audio-r nijer cover:
    reel sound hole video-r frame, library hole music note.
    Sound cholle disc-ta ghurbe. */
+/* Hide reaction: reel-er Like number + feed card-er summary lukabe. */
+.cma-reel-hide-reactions [data-cma-reel-like-count] { display: none; }
+.cma-hide-reactions .cma-react-summary { display: none !important; }
+
 .cma-reel-sound-disc {
   position: absolute;
   right: 12px;
