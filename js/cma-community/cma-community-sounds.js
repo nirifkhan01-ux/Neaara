@@ -893,16 +893,24 @@
 
             slide._cmaSound = sound;
 
-            const actions = slide.querySelector(".cma-reel-actions");
-
-            if (actions && !actions.querySelector("[data-cma-reel-sound-disc]")) {
+            // Disc — rail-er ekdom niche, "..." button-er
+            // corner-e (YouTube-er moto). Prottek audio-r
+            // nijer cover: reel sound hole video-r frame,
+            // library sound hole music note.
+            if (!slide.querySelector("[data-cma-reel-sound-disc]")) {
                 const btn = document.createElement("button");
                 btn.type = "button";
-                btn.className = "cma-reel-action cma-reel-sound-disc";
+                btn.className = "cma-reel-sound-disc";
                 btn.setAttribute("data-cma-reel-sound-disc", post.id);
                 btn.setAttribute("aria-label", "Sound on/off");
-                btn.innerHTML = '<span class="cma-disc-note">' + MUSIC_SVG + "</span>";
-                actions.appendChild(btn);
+                if (sound.source_type === "reel" && sound.audio_url) {
+                    btn.innerHTML = '<span class="cma-disc-cover"><video src="' +
+                        esc(sound.audio_url) +
+                        '" muted playsinline preload="metadata"></video></span>';
+                } else {
+                    btn.innerHTML = '<span class="cma-disc-note">' + MUSIC_SVG + "</span>";
+                }
+                slide.appendChild(btn);
             }
 
             const overlay = slide.querySelector(".cma-reel-overlay");
