@@ -99,7 +99,8 @@
         pin: `<svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
         back: `<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>`,
         x: `<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>`,
-        check: `<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`
+        check: `<svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`,
+        music: `<svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`
     };
 
     const Feed = {
@@ -401,6 +402,21 @@
                     });
                 }
 
+                // Sound: reel gulo kon sound use kore, ek query-te
+                // ene map koro (cma_sounds table na thakle khali).
+                let soundMap = {};
+                try {
+                    const soundIds = [...new Set(
+                        posts.map(p => p.sound_id).filter(Boolean)
+                    )];
+                    if (soundIds.length &&
+                        window.CMACommunitySounds?.getSoundsByIds) {
+                        const sounds = await window.CMACommunitySounds
+                            .getSoundsByIds(soundIds);
+                        sounds.forEach(s => { soundMap[s.id] = s; });
+                    }
+                } catch (e) {}
+
                 list.innerHTML = "";
 
                 posts.forEach(post => {
@@ -542,6 +558,18 @@
                     this.loadPostReactions(post.id);
                     this.loadReelCommentCount(post.id, slide);
                     this.loadReelShareCount(post.id, slide);
+
+                    // Sound thakle disc + "♪ title" bosaw.
+                    try {
+                        const snd = post.sound_id
+                            ? soundMap[post.sound_id]
+                            : null;
+                        if (snd && window.CMACommunitySounds?.enhanceReelSlide) {
+                            window.CMACommunitySounds.enhanceReelSlide(
+                                slide, post, snd
+                            );
+                        }
+                    } catch (e) {}
                 });
 
                 scanReelVideos();
@@ -1888,6 +1916,26 @@
                     this.copyPostLink(button.dataset.cmaReelMoreCopy);
                     return;
                 }
+
+                // Reel-er sound disc: oi reel-er sound on/off.
+                if (button.closest("[data-cma-reel-sound-disc]")) {
+                    const slide = button.closest(".cma-reel");
+                    if (window.CMACommunitySounds?.toggleSoundForSlide) {
+                        window.CMACommunitySounds.toggleSoundForSlide(slide);
+                    }
+                    return;
+                }
+
+                // Reel-er "♪ title" line: sound page kholo.
+                if (button.closest("[data-cma-reel-sound-open]")) {
+                    const sid = button
+                        .closest("[data-cma-reel-sound-open]")
+                        .getAttribute("data-cma-reel-sound-open");
+                    if (window.CMACommunitySounds?.openSoundPage) {
+                        window.CMACommunitySounds.openSoundPage(sid);
+                    }
+                    return;
+                }
             });
 
             // Long-press: Like dhore rakhle 6 emoji-r picker khulbe.
@@ -2109,6 +2157,7 @@
                         </div>
                         <div class="cma-create-chips" id="cmaCreatePostChips"></div>
                         <div class="cma-create-loc" id="cmaCreatePostLocation"></div>
+                        <div class="cma-create-sound" id="cmaCreatePostSound"></div>
                         <div class="cma-create-options">
                             <button type="button" class="cma-create-opt" data-cma-create-opt="photo">
                                 <span class="cma-create-opt-icon" style="--cma-opt-c:#16a34a">${Icons.photo}</span><span data-i18n="feed.photo">Photo</span>
@@ -2124,6 +2173,9 @@
                             </button>
                             <button type="button" class="cma-create-opt" data-cma-create-opt="checkin">
                                 <span class="cma-create-opt-icon" style="--cma-opt-c:#C92A44">${Icons.pin}</span><span>Check in</span>
+                            </button>
+                            <button type="button" class="cma-create-opt" data-cma-create-opt="sound">
+                                <span class="cma-create-opt-icon" style="--cma-opt-c:#7C3AED">${Icons.music}</span><span>Sound</span>
                             </button>
                         </div>
                     </div>
@@ -2169,6 +2221,7 @@
                 tagResults: [],
                 tagToken: 0,
                 location: "",
+                sound: null,
                 submitting: false,
                 keyHandler: null,
                 navHandler: null
@@ -2212,6 +2265,18 @@
 
             document.body.style.overflow = "hidden";
 
+            // Sound page theke "Use this sound" kore ashle oi
+            // sound-ta age thekei bechhe thakbe.
+            try {
+                const pending = window.CMACommunitySounds?.takePendingSound
+                    ? window.CMACommunitySounds.takePendingSound()
+                    : null;
+                if (pending) {
+                    createPostState.sound = pending;
+                    this.renderCreatePostSound();
+                }
+            } catch (e) {}
+
             const textarea = overlay.querySelector("#cmaCreatePostInput");
             if (textarea) textarea.focus();
 
@@ -2246,6 +2311,8 @@
                 this.openTagPicker();
             } else if (kind === "checkin") {
                 this.openCheckIn();
+            } else if (kind === "sound") {
+                this.openSoundPicker();
             }
         },
 
@@ -2305,6 +2372,12 @@
             if (target.closest("[data-cma-create-unloc]")) {
                 st.location = "";
                 this.renderCreatePostLocation();
+                return;
+            }
+
+            if (target.closest("[data-cma-create-unsound]")) {
+                st.sound = null;
+                this.renderCreatePostSound();
                 return;
             }
 
@@ -2383,6 +2456,7 @@
                 ta?.value.trim() ||
                 st.tags.size ||
                 st.location ||
+                st.sound ||
                 st.overlay.querySelector("#cmaSelectedPhoto img") ||
                 st.overlay.querySelector("#cmaSelectedVideo video")
             );
@@ -2469,6 +2543,61 @@
             host.innerHTML = st.location
                 ? `<span class="cma-create-loc-row">${Icons.pin}<span>${Core.escapeHTML(st.location)}</span><button type="button" data-cma-create-unloc aria-label="Remove location">${Icons.x}</button></span>`
                 : "";
+        },
+
+        // Composer-e sound picker: video thakle sound bechha
+        // jabe. Sound shudhu video post-e lage — photo/text
+        // post-e sound attach hoy na.
+        openSoundPicker() {
+            const st = createPostState;
+            if (!st) return;
+
+            const hasVideo = !!st.overlay.querySelector(
+                "#cmaSelectedVideo video"
+            );
+
+            if (!hasVideo) {
+                Core.showNotice(
+                    "Sound add korte age ekta video select koro.",
+                    "error"
+                );
+                return;
+            }
+
+            if (!window.CMACommunitySounds?.openSoundPicker) {
+                Core.showNotice("Sound ekhono ready hoy nai.", "error");
+                return;
+            }
+
+            window.CMACommunitySounds.openSoundPicker({
+                currentId: st.sound?.id || null,
+                onPick: (sound) => {
+                    if (!createPostState) return;
+                    createPostState.sound = sound || null;
+                    this.renderCreatePostSound();
+                }
+            });
+        },
+
+        renderCreatePostSound() {
+            const st = createPostState;
+            if (!st) return;
+
+            const host = st.overlay.querySelector("#cmaCreatePostSound");
+            if (!host) return;
+
+            if (!st.sound) {
+                host.innerHTML = "";
+                return;
+            }
+
+            host.innerHTML = `
+                <span class="cma-create-sound-chip">
+                    <span class="cma-create-sound-ico">${Icons.music}</span>
+                    <span class="cma-create-sound-name">${Core.escapeHTML(st.sound.title || "Sound")}</span>
+                    <button type="button" class="cma-create-sound-x" data-cma-create-unsound aria-label="Remove sound">${Icons.x}</button>
+                </span>
+            `;
         },
 
         openTagPicker() {
@@ -2691,7 +2820,8 @@
                     media.image || null,
                     media.video || null,
                     [...st.tags.keys()],
-                    st.location || null
+                    st.location || null,
+                    st.sound?.id || null
                 );
             } catch (e) {
                 console.error("Create post submit error:", e);
@@ -4662,11 +4792,16 @@
                     if (v.dataset.cmaUserPaused !== "1") {
                         v.play().catch(function () {});
                     }
+                    // Sound: play event-e sync hobe (play() async,
+                    // ekhuni paused=true thake).
                 } else {
                     v.pause();
                     // Reel chokh-er baire gele manual pause-ta muche dao,
                     // jate fire ashle abar auto-play hoy.
                     delete v.dataset.cmaUserPaused;
+                    if (window.CMACommunitySounds?.syncWithVideo) {
+                        window.CMACommunitySounds.syncWithVideo(v);
+                    }
                 }
             });
         }, { threshold: [0, 0.6, 1] })
@@ -4679,6 +4814,18 @@
             if (v.dataset.cmaReelObserved === "1") return;
             v.dataset.cmaReelObserved = "1";
             reelVideoObserver.observe(v);
+
+            // Sound: video play/pause hole sound-tao cholbe/thambe.
+            v.addEventListener("play", function () {
+                if (window.CMACommunitySounds?.syncWithVideo) {
+                    window.CMACommunitySounds.syncWithVideo(v);
+                }
+            });
+            v.addEventListener("pause", function () {
+                if (window.CMACommunitySounds?.syncWithVideo) {
+                    window.CMACommunitySounds.syncWithVideo(v);
+                }
+            });
 
             // Progress bar: video-r currentTime/duration
             // theke slide-er nicher thin bar-ta bhorbe.

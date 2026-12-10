@@ -431,7 +431,7 @@
             }
         },
 
-        async createPost(content, imageFile, videoFile, taggedUserIds, location) {
+        async createPost(content, imageFile, videoFile, taggedUserIds, location, soundId) {
             if (submittingPost) return false;
 
             submittingPost = true;
@@ -566,6 +566,24 @@
                     mediaType = "image";
                 }
 
+                // Sound: video post-e sound thakle attach hobe.
+                // Bechhe neya sound na thakle video-r nijer audio
+                // theke ekta "Original audio" sound auto toiri hobe
+                // (cma_sounds table/SQL na thakle chupchap bad).
+                let autoSound = null;
+
+                if (mediaType === "video" && !soundId) {
+                    try {
+                        const Sounds = window.CMACommunitySounds;
+                        if (Sounds?.createReelSoundForVideo) {
+                            autoSound = await Sounds.createReelSoundForVideo(
+                                mediaUrl, user.id
+                            );
+                            if (autoSound?.id) soundId = autoSound.id;
+                        }
+                    } catch (e) {}
+                }
+
                 // Tag/location column duita na thakle (SQL ekhono run
                 // hoy nai) insert fail korbe — tokhon column chara
                 // abar cheshta koro, jate post kora bondho na hoy.
@@ -578,6 +596,10 @@
                     location: place
                 };
 
+                if (mediaType === "video" && soundId) {
+                    postPayload.sound_id = soundId;
+                }
+
                 let insertRes = await db
                     .from("cma_community_posts")
                     .insert(postPayload)
@@ -586,7 +608,7 @@
 
                 if (
                     insertRes.error &&
-                    /tagged_user_ids|location/.test(
+                    /tagged_user_ids|location|sound_id/.test(
                         insertRes.error.message || ""
                     )
                 ) {
@@ -610,6 +632,15 @@
                 const { data: newPost, error } = insertRes;
 
                 if (error) throw error;
+
+                // Auto sound-er source_post_id bosaw (best-effort —
+                // na boshleo sound kaj korbe).
+                if (autoSound?.id && newPost?.id) {
+                    db.from("cma_sounds")
+                        .update({ source_post_id: newPost.id })
+                        .eq("id", autoSound.id)
+                        .then(function () {}, function () {});
+                }
 
                 clearSelectedPhoto();
                 clearSelectedVideo();
@@ -980,7 +1011,8 @@
                         image,
                         video,
                         detail.taggedUserIds || [],
-                        detail.location || null
+                        detail.location || null,
+                        detail.soundId || null
                     );
                 }
             );
