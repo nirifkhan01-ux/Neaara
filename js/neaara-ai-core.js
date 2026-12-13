@@ -28,6 +28,26 @@
     var id = getCurrentChatId();
     return id ? "neaaraAiChat:" + id : KEY;
   }
+  function keyForChat(id) {
+    return id ? "neaaraAiChat:" + id : KEY;
+  }
+  function loadMessagesFor(id) {
+    try {
+      var d = JSON.parse(localStorage.getItem(keyForChat(id)) || "[]");
+      if (!Array.isArray(d)) return [];
+      return d.filter(function (m) {
+        return m && (m.role === "user" || m.role === "assistant") &&
+          typeof m.content === "string";
+      });
+    } catch (e) { return []; }
+  }
+  function saveMessagesFor(id, msgs) {
+    msgs = (msgs || []).slice(-MAX_MSGS_PER_CHAT);
+    try {
+      localStorage.setItem(keyForChat(id), JSON.stringify(msgs));
+    } catch (e) {}
+    return msgs;
+  }
   var MAX_MSGS_PER_CHAT = 60;
   var SEND_HISTORY = 16;
   var IMG_MAX_SIDE = 1280;   // AI-r jonno photo-r max width/height
@@ -40,6 +60,8 @@
 
   var busy = false;
   var ctrl = null;
+  var generation = 0;   // stop/switch hole purono kaj batil
+  var pollTimer = null;
 
   // ---------- storage (single thread) ----------
   function loadMessages() {
@@ -163,6 +185,7 @@
   function sendViaServer(text, userMsg, cb) {
     var client = dbClient();
     if (!client) return Promise.resolve(false);
+    var gen = generation;
     return client.auth.getSession().then(function (r) {
       var user = r && r.data && r.data.session && r.data.session.user;
       if (!user) return false;
@@ -181,14 +204,21 @@
         .then(function (res) {
           if (!res || res.error) throw new Error("insert failed");
           var since = res.data.created_at;
-          var pollChatId = getCurrentChatId();
+          var pollChatId = chatId;
           var started = Date.now();
           return new Promise(function (resolve) {
             var timer = setInterval(function () {
-              if (Date.now() - started > 90000) {
+              if (gen !== generation) {
                 clearInterval(timer);
+                if (pollTimer === timer) pollTimer = null;
+                resolve(true);
+                return;
+              }
+              if (Date.now() - started > 60000) {
+                clearInterval(timer);
+                if (pollTimer === timer) pollTimer = null;
                 busy = false;
-                cb.onError(FAIL_MSG);
+                cb.onError(FAIL_MSG + " আবার চেষ্টা করো।");
                 resolve(true);
                 return;
               }
@@ -207,9 +237,11 @@
                 .then(function (q) {
                   if (q && !q.error && q.data && q.data.length) {
                     clearInterval(timer);
+                    if (pollTimer === timer) pollTimer = null;
+                    if (gen !== generation) { resolve(true); return; }
                     busy = false;
                     var reply = q.data[0].content;
-                    var cur = loadMessages();
+                    var cur = loadMessagesFor(pollChatId);
                     var exists = cur.some(function (m) {
                       return m.role === "assistant" && m.content === reply;
                     });
@@ -220,14 +252,15 @@
                         created_at:
                           Date.parse(q.data[0].created_at) || Date.now()
                       });
-                      saveMessages(cur);
+                      saveMessagesFor(pollChatId, cur);
                     }
                     cb.onDone(reply);
                     resolve(true);
                   }
                 })
                 .catch(function () {});
-            }, 1500);
+            }, 1000);
+            pollTimer = timer;
           });
         })
         .catch(function () {
@@ -242,6 +275,27 @@
   // ---------- multi-chat ----------
   function ensureChat(client, user, firstText) {
     var existing = getCurrentChatId();
+    if (existing && existing.indexOf("local-") === 0) {
+      var localMsgs = loadMessagesFor(existing);
+      return client
+        .from("cma_ai_chats")
+        .insert({
+          user_id: user.id,
+          title: String(firstText || "New chat").slice(0, 60)
+        })
+        .select("id")
+        .single()
+        .then(function (res) {
+          if (res && !res.error && res.data && res.data.id) {
+            setCurrentChatId(res.data.id);
+            saveMessagesFor(res.data.id, localMsgs);
+            try { localStorage.removeItem(keyForChat(existing)); } catch (e) {}
+            return res.data.id;
+          }
+          return null;
+        })
+        .catch(function () { return null; });
+    }
     if (existing) {
       // Faka chat-e prothom message: title bosiye dao
       if (!loadMessages().some(function (m) { return m.role === "user"; })) {
@@ -296,19 +350,27 @@
     }).catch(function () { return []; });
   }
 
+  function localChatId() {
+    return "local-" + Date.now().toString(36) +
+      Math.random().toString(36).slice(2, 7);
+  }
+
   function newChat() {
+    stop();
     var client = dbClient();
     if (!client) {
-      setCurrentChatId(null);
-      clearMessages();
-      return Promise.resolve(null);
+      var lid = localChatId();
+      setCurrentChatId(lid);
+      saveMessages([]);
+      return Promise.resolve(lid);
     }
     return client.auth.getSession().then(function (r) {
       var user = r && r.data && r.data.session && r.data.session.user;
       if (!user) {
-        setCurrentChatId(null);
-        clearMessages();
-        return null;
+        var lid2 = localChatId();
+        setCurrentChatId(lid2);
+        saveMessages([]);
+        return lid2;
       }
       return client
         .from("cma_ai_chats")
@@ -317,15 +379,57 @@
         .single()
         .then(function (res) {
           var id =
-            res && !res.error && res.data ? res.data.id : null;
+            res && !res.error && res.data ? res.data.id : localChatId();
           setCurrentChatId(id);
-          if (id) saveMessages([]);
+          saveMessages([]);
           return id;
         });
-    }).catch(function () { return null; });
+    }).catch(function () {
+      var lid3 = localChatId();
+      setCurrentChatId(lid3);
+      saveMessages([]);
+      return lid3;
+    });
+  }
+
+  function renameChat(id, title) {
+    title = String(title || "").trim().slice(0, 80);
+    if (!id || !title) return Promise.resolve(false);
+    if (id.indexOf("local-") === 0) return Promise.resolve(true);
+    var client = dbClient();
+    if (!client) return Promise.resolve(false);
+    return client
+      .from("cma_ai_chats")
+      .update({ title: title })
+      .eq("id", id)
+      .then(function (res) { return !(res && res.error); })
+      .catch(function () { return false; });
+  }
+
+  function deleteChat(id) {
+    if (!id) return Promise.resolve(false);
+    if (getCurrentChatId() === id) stop();
+    try { localStorage.removeItem(keyForChat(id)); } catch (e) {}
+    if (id.indexOf("local-") === 0) {
+      if (getCurrentChatId() === id) setCurrentChatId(null);
+      return Promise.resolve(true);
+    }
+    var client = dbClient();
+    if (!client) return Promise.resolve(false);
+    return client
+      .from("cma_ai_chats")
+      .delete()
+      .eq("id", id)
+      .then(function (res) {
+        var ok = !(res && res.error);
+        if (ok && getCurrentChatId() === id) setCurrentChatId(null);
+        return ok;
+      })
+      .catch(function () { return false; });
   }
 
   function switchChat(id) {
+    stop();
     setCurrentChatId(id || null);
     return syncFromDb().then(function () {
       return loadMessages();
@@ -334,16 +438,22 @@
 
   // ---------- send / stream ----------
   function isSending() { return busy; }
-  function stop() { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }
+  function stop() {
+    generation++;
+    busy = false;
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    if (ctrl) { try { ctrl.abort(); } catch (e) {} ctrl = null; }
+  }
 
-  function send(userText, imageFile, cb) {
+  function send(userText, imageFile, cb, opts) {
+    opts = opts || {};
     cb = cb || {};
     function onUserMessage(m) { if (typeof cb.onUserMessage === "function") cb.onUserMessage(m); }
     function onChunk(t) { if (typeof cb.onChunk === "function") cb.onChunk(t); }
     function onDone(t) { if (typeof cb.onDone === "function") cb.onDone(t); }
     function onError(m) { if (typeof cb.onError === "function") cb.onError(m); }
 
-    if (busy) { onError("Neaara AI এখনো উত্তর দিচ্ছে।"); return; }
+    if (busy) stop();
 
     var text = String(userText == null ? "" : userText).trim().slice(0, MAX_TEXT_LEN);
 
@@ -383,8 +493,10 @@
         created_at: Date.now()
       };
       if (img) userMsg.img = img.thumb;
-      msgs.push(userMsg);
-      msgs = saveMessages(msgs);
+      if (!opts.skipUser) {
+        msgs.push(userMsg);
+        msgs = saveMessages(msgs);
+      }
       onUserMessage(userMsg);
 
       // Text message + login thakle server path (push shoho).
@@ -486,6 +598,26 @@
     });
   }
 
+
+  function regenerate(cb) {
+    cb = cb || {};
+    var msgs = loadMessages();
+    var lastUser = null;
+    for (var i = msgs.length - 1; i >= 0; i--) {
+      if (msgs[i].role === "user") { lastUser = msgs[i]; break; }
+    }
+    if (!lastUser) {
+      if (typeof cb.onError === "function") cb.onError("আগের কোনো প্রশ্ন নেই।");
+      return;
+    }
+    // Sesh assistant reply-ta soriye dao
+    while (msgs.length && msgs[msgs.length - 1].role === "assistant") {
+      msgs.pop();
+    }
+    saveMessages(msgs);
+    send(lastUser.content, null, cb, { skipUser: true });
+  }
+
   window.NeaaraAI = {
     loadMessages: loadMessages,
     saveMessages: saveMessages,
@@ -497,6 +629,9 @@
     syncFromDb: syncFromDb,
     listChats: listChats,
     newChat: newChat,
+    renameChat: renameChat,
+    deleteChat: deleteChat,
+    regenerate: regenerate,
     switchChat: switchChat,
     getCurrentChatId: getCurrentChatId
   };

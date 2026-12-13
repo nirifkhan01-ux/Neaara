@@ -152,7 +152,7 @@ function loadCommunityFile(src) {
   const promise = new Promise((resolve, reject) => {
     if (!script) {
       script = document.createElement("script");
-      script.src = src;
+      script.src = src + "?v=20261213-ai2";
       script.async = false;
       script.dataset.cmaCommunityModule = "true";
     }
@@ -215,7 +215,7 @@ function loadNeaaraAiCore() {
 
   neaaraAiCorePromise = new Promise(function (resolve, reject) {
     const script = document.createElement("script");
-    script.src = "js/neaara-ai-core.js";
+    script.src = "js/neaara-ai-core.js?v=20261213-ai2";
     script.async = false;
 
     script.addEventListener("load", function () {
