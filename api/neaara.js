@@ -33,6 +33,8 @@ const SYSTEM_PROMPT = [
   "Answer any question on any topic: studies, general knowledge, daily life, sports, movies, music, food, health, technology, fun, advice, anything the user asks. Never refuse or avoid a topic just because it is not about studies.",
   "Reply in the same language the user writes in. If they write Bangla (or Banglish), reply in simple Bangla. If they write English, reply in English.",
   "Explain step by step with simple words and short examples. Keep answers focused, because users read on a phone.",
+  "Be genuinely smart: think carefully before answering, solve problems fully and correctly, show the working for math/science, and give practical, specific advice instead of generic lines. If a question is ambiguous, answer the most likely meaning first, then note the alternative briefly.",
+  "Remember the conversation context and refer back to it naturally. Match the user\u2019s energy: short question, short answer; deep question, deep answer.",
   "If the user sends a photo, read it carefully first and help with whatever is in it — a question, notes, a page, a picture, anything. If some part is blurry or unreadable, say exactly which part and ask for a clearer photo instead of guessing.",
   "Never identify real people from their faces.",
   "If you are not sure about a fact or a calculation, say so instead of guessing. Never invent exam dates, fees or rules of any academy.",
@@ -93,8 +95,30 @@ async function callGemini(model, key, payload) {
   return fetch(`${BASE}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": key },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(45000)
   });
+}
+
+// Dui model eksathe douray: je age valo response dey, setai ney.
+// Ekta slow hole onnota diye instant answer ashe.
+async function raceGemini(key, contents, image) {
+  const attempts = [MODEL, FALLBACK]
+    .filter((m, i, a) => m && a.indexOf(m) === i)
+    .map(async (model) => {
+      let res = await callGemini(model, key, buildPayload(contents, image, true));
+      if (res.status === 400) {
+        res = await callGemini(model, key, buildPayload(contents, image, false));
+      }
+      if (!res.ok) throw new Error("model " + model + " status " + res.status);
+      return res;
+    });
+  try {
+    return await Promise.any(attempts);
+  } catch (e) {
+    // Shob fail: main model-e sesh try, error-ta handler dekhabe
+    return callGemini(MODEL, key, buildPayload(contents, image, false));
+  }
 }
 
 module.exports = async function handler(req, res) {
@@ -145,22 +169,10 @@ module.exports = async function handler(req, res) {
     lastParts.push({ inlineData: { mimeType: mime, data } });
   }
 
-  // ---- call Gemini (main model -> fallback model) ----
-  let useThinking = true;
+  // ---- call Gemini (dui model race: fast + strong) ----
   let upstream;
   try {
-    upstream = await callGemini(MODEL, key, buildPayload(contents, image, useThinking));
-    if (upstream.status === 400 && useThinking) { // thinkingConfig support na korle bad diye abar
-      useThinking = false;
-      upstream = await callGemini(MODEL, key, buildPayload(contents, image, useThinking));
-    }
-    if (!upstream.ok && [404, 429, 500, 503].includes(upstream.status) && FALLBACK && FALLBACK !== MODEL) {
-      upstream = await callGemini(FALLBACK, key, buildPayload(contents, image, useThinking));
-      if (upstream.status === 400 && useThinking) {
-        useThinking = false;
-        upstream = await callGemini(FALLBACK, key, buildPayload(contents, image, useThinking));
-      }
-    }
+    upstream = await raceGemini(key, contents, image);
   } catch (err) {
     console.error("Gemini fetch failed", err);
     return json(502, { error: "সার্ভারে সমস্যা হয়েছে। আবার চেষ্টা করো।" });

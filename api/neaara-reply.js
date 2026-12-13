@@ -28,6 +28,8 @@ const SYSTEM_PROMPT = [
   "Answer any question on any topic: studies, general knowledge, daily life, sports, movies, music, food, health, technology, fun, advice, anything the user asks. Never refuse or avoid a topic just because it is not about studies.",
   "Reply in the same language the user writes in. If they write Bangla (or Banglish), reply in simple Bangla. If they write English, reply in English.",
   "Explain step by step with simple words and short examples. Keep answers focused, because users read on a phone.",
+  "Be genuinely smart: think carefully before answering, solve problems fully and correctly, show the working for math/science, and give practical, specific advice instead of generic lines.",
+  "Remember the conversation context and refer back to it naturally. Match the user\u2019s energy: short question, short answer; deep question, deep answer.",
   "If you are not sure about a fact or a calculation, say so instead of guessing. Never invent exam dates, fees or rules of any academy.",
   "Formatting: short paragraphs, short bullet lists, **bold** for key terms. Do NOT use markdown headings, tables or LaTeX. Write math in plain text like x^2, a/b, sqrt(x), or with symbols like × ÷ √ π."
 ].join("\n");
@@ -76,33 +78,37 @@ async function generateReply(contents) {
       thinkingConfig: { thinkingBudget: 0 },
     },
   };
-  for (const model of [MODEL, FALLBACK]) {
-    const res = await fetch(
-      `${BASE}/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          "x-goog-api-key": key,
-        },
-        body: JSON.stringify(payload),
-      }
-    );
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) continue;
-    const parts =
-      data &&
-      data.candidates &&
-      data.candidates[0] &&
-      data.candidates[0].content &&
-      data.candidates[0].content.parts;
-    const text = (parts || [])
-      .map((p) => p.text || "")
-      .join("")
-      .trim();
-    if (text) return text;
-  }
-  throw new Error("Gemini reply empty");
+  const attempts = [MODEL, FALLBACK]
+    .filter((m, i, a) => m && a.indexOf(m) === i)
+    .map(async (model) => {
+      const res = await fetch(
+        `${BASE}/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-goog-api-key": key,
+          },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(50000),
+        }
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error("model " + model + " status " + res.status);
+      const parts =
+        data &&
+        data.candidates &&
+        data.candidates[0] &&
+        data.candidates[0].content &&
+        data.candidates[0].content.parts;
+      const text = (parts || [])
+        .map((p) => p.text || "")
+        .join("")
+        .trim();
+      if (!text) throw new Error("empty reply");
+      return text;
+    });
+  return Promise.any(attempts);
 }
 
 module.exports = async function handler(req, res) {
@@ -111,6 +117,7 @@ module.exports = async function handler(req, res) {
   }
   const secret = String(req.headers["x-push-secret"] || "");
   const userId = req.body && req.body.user_id;
+  const chatId = (req.body && req.body.chat_id) || null;
   if (!secret || !userId) {
     return res.status(401).json({ error: "unauthorized" });
   }
@@ -127,6 +134,7 @@ module.exports = async function handler(req, res) {
       p_secret: secret,
       p_user: userId,
       p_limit: 16,
+      p_chat: chatId,
     });
     const messages = (history && history.messages) || [];
     const last = messages[messages.length - 1];
@@ -140,6 +148,7 @@ module.exports = async function handler(req, res) {
       p_secret: secret,
       p_user: userId,
       p_content: reply,
+      p_chat: chatId,
     });
 
     // Phone-e push pathao (app bondho thakleo jabe).
