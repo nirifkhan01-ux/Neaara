@@ -69,5 +69,59 @@
   <script defer src="js/neaara-router.js?v=20261213-p1"></script>
   <script defer src="js/neaara-push.js?v=20261213-p1"></script>
 
+  <script>
+  /* Auto cache-clear + auto refresh system */
+  (function () {
+    var reloaded = false;
+    function safeReload() {
+      if (reloaded) return;
+      try {
+        if (sessionStorage.getItem('neaaraAutoReload')) return;
+        sessionStorage.setItem('neaaraAutoReload', '1');
+      } catch (e) {}
+      reloaded = true;
+      location.reload();
+    }
+    function clearCachesThenReload() {
+      var done = function () { safeReload(); };
+      if (window.caches && caches.keys) {
+        caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+        }).then(done).catch(done);
+        setTimeout(done, 1500);
+      } else done();
+    }
+    /* Notun web build ele cache clear + refresh (ekbar) */
+    try {
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (v) {
+          if (!v || !v.webBuild) return;
+          var old = localStorage.getItem('neaaraWebBuild');
+          localStorage.setItem('neaaraWebBuild', v.webBuild);
+          if (old && old !== v.webBuild) clearCachesThenReload();
+        }).catch(function () {});
+    } catch (e) {}
+    /* Service worker: register + update ele refresh */
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').then(function (reg) {
+        reg.update().catch(function () {});
+        setInterval(function () { reg.update().catch(function () {}); }, 60000);
+      }).catch(function () {});
+      var hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (hadController) safeReload();
+      });
+      navigator.serviceWorker.addEventListener('message', function (e) {
+        if (e.data && e.data.type === 'NEAARA_UPDATED') safeReload();
+      });
+    }
+    /* Watchdog: 9 second-e page na khulle cache clear + refresh */
+    setTimeout(function () {
+      var pc = document.getElementById('pageContent');
+      if (pc && pc.childElementCount === 0) clearCachesThenReload();
+    }, 9000);
+  })();
+  </script>
 </body>
 </html>
