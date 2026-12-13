@@ -180,97 +180,115 @@
     }).catch(function () {});
   }
 
-  // Login thakle server path: message DB-te jay, server reply baniye
-  // save kore + phone-e push pathay. App theke ber hoye geleo reply ashbe.
-  function sendViaServer(text, userMsg, cb) {
+  // Login thakle user message DB-teo jay: server reply baniye push
+  // pathate pare (app theke ber hoye geleo). App-e thakle streaming
+  // answer age ashe, server-er ta dedupe hoye jay.
+  function insertUserToServer(text) {
     var client = dbClient();
-    if (!client) return Promise.resolve(false);
-    var gen = generation;
+    if (!client) return Promise.resolve(null);
     return client.auth.getSession().then(function (r) {
       var user = r && r.data && r.data.session && r.data.session.user;
-      if (!user) return false;
-      busy = true;
+      if (!user) return null;
       return ensureChat(client, user, text).then(function (chatId) {
         return client
-        .from("cma_ai_messages")
-        .insert({
-          user_id: user.id,
-          role: "user",
-          content: text,
-          chat_id: chatId
-        })
-        .select("created_at")
-        .single()
-        .then(function (res) {
-          if (!res || res.error) throw new Error("insert failed");
-          var since = res.data.created_at;
-          var pollChatId = chatId;
-          var started = Date.now();
-          return new Promise(function (resolve) {
-            var timer = setInterval(function () {
-              if (gen !== generation) {
-                clearInterval(timer);
-                if (pollTimer === timer) pollTimer = null;
-                resolve(true);
-                return;
-              }
-              if (Date.now() - started > 60000) {
-                clearInterval(timer);
-                if (pollTimer === timer) pollTimer = null;
-                busy = false;
-                cb.onError(FAIL_MSG + " আবার চেষ্টা করো।");
-                resolve(true);
-                return;
-              }
-              var pollQuery = client
-                .from("cma_ai_messages")
-                .select("content,created_at")
-                .eq("user_id", user.id)
-                .eq("role", "assistant")
-                .gt("created_at", since);
-              pollQuery = pollChatId
-                ? pollQuery.eq("chat_id", pollChatId)
-                : pollQuery.is("chat_id", null);
-              pollQuery
-                .order("created_at", { ascending: true })
-                .limit(1)
-                .then(function (q) {
-                  if (q && !q.error && q.data && q.data.length) {
-                    clearInterval(timer);
-                    if (pollTimer === timer) pollTimer = null;
-                    if (gen !== generation) { resolve(true); return; }
-                    busy = false;
-                    var reply = q.data[0].content;
-                    var cur = loadMessagesFor(pollChatId);
-                    var exists = cur.some(function (m) {
-                      return m.role === "assistant" && m.content === reply;
-                    });
-                    if (!exists) {
-                      cur.push({
-                        role: "assistant",
-                        content: reply,
-                        created_at:
-                          Date.parse(q.data[0].created_at) || Date.now()
-                      });
-                      saveMessagesFor(pollChatId, cur);
-                    }
-                    cb.onDone(reply);
-                    resolve(true);
-                  }
-                })
-                .catch(function () {});
-            }, 1000);
-            pollTimer = timer;
+          .from("cma_ai_messages")
+          .insert({
+            user_id: user.id,
+            role: "user",
+            content: text,
+            chat_id: chatId
+          })
+          .select("created_at")
+          .single()
+          .then(function (res) {
+            if (!res || res.error) return null;
+            return {
+              userId: user.id,
+              chatId: chatId,
+              since: res.data.created_at
+            };
           });
-        })
-        .catch(function () {
-          busy = false;
-          return false;
-        });
       });
-    }).catch(function () { return false; });
+    }).catch(function () { return null; });
   }
 
+  function saveReplyToDb(info, reply) {
+    var client = dbClient();
+    if (!client || !info) return;
+    client
+      .from("cma_ai_messages")
+      .insert({
+        user_id: info.userId,
+        role: "assistant",
+        content: reply,
+        chat_id: info.chatId
+      })
+      .then(function () {})
+      .catch(function () {});
+  }
+
+  // Streaming fail hole server-er reply-r jonno opekkha
+  function pollForReply(info, cb) {
+    var client = dbClient();
+    var gen = generation;
+    var started = Date.now();
+    busy = true;
+    return new Promise(function (resolve) {
+      var timer = setInterval(function () {
+        if (gen !== generation) {
+          clearInterval(timer);
+          if (pollTimer === timer) pollTimer = null;
+          resolve(true);
+          return;
+        }
+        if (Date.now() - started > 60000) {
+          clearInterval(timer);
+          if (pollTimer === timer) pollTimer = null;
+          busy = false;
+          cb.onError(FAIL_MSG + " আবার চেষ্টা করো।");
+          resolve(true);
+          return;
+        }
+        var q = client
+          .from("cma_ai_messages")
+          .select("content,created_at")
+          .eq("user_id", info.userId)
+          .eq("role", "assistant")
+          .gt("created_at", info.since);
+        q = info.chatId
+          ? q.eq("chat_id", info.chatId)
+          : q.is("chat_id", null);
+        q.order("created_at", { ascending: true })
+          .limit(1)
+          .then(function (res) {
+            if (res && !res.error && res.data && res.data.length) {
+              clearInterval(timer);
+              if (pollTimer === timer) pollTimer = null;
+              if (gen !== generation) { resolve(true); return; }
+              busy = false;
+              var reply = res.data[0].content;
+              var cur = loadMessagesFor(info.chatId);
+              var exists = cur.some(function (m) {
+                return m.role === "assistant" && m.content === reply;
+              });
+              if (!exists) {
+                cur.push({
+                  role: "assistant",
+                  content: reply,
+                  created_at:
+                    Date.parse(res.data[0].created_at) || Date.now()
+                });
+                saveMessagesFor(info.chatId, cur);
+              }
+              cb.onDone(reply);
+              resolve(true);
+            }
+          })
+          .catch(function () {});
+      }, 1000);
+      pollTimer = timer;
+    });
+  }
 
   // ---------- multi-chat ----------
   function ensureChat(client, user, firstText) {
@@ -499,20 +517,18 @@
       }
       onUserMessage(userMsg);
 
-      // Text message + login thakle server path (push shoho).
-      // Photo ba login na thakle purono streaming path.
-      if (!img && text) {
-        sendViaServer(text, userMsg, {
-          onDone: onDone,
-          onError: onError
-        }).then(function (handled) {
-          if (!handled) streamReply();
-        });
-        return;
-      }
-      streamReply();
+      // Text message: DB-teo pathao (ber hoye gele server reply+push),
+      // app-e instant streaming answer. Photo hole shudhu streaming.
+      var serverInfo = null;
+      var serverPromise = (!img && text)
+        ? insertUserToServer(text).then(function (info) {
+            serverInfo = info;
+            return info;
+          })
+        : Promise.resolve(null);
+      streamReply(serverPromise);
 
-      function streamReply() {
+      function streamReply(serverPromise) {
       var history = msgs.slice(-SEND_HISTORY).map(function (m) {
         return { role: m.role, content: m.content || (m.img ? "[ছবি]" : "") };
       });
@@ -524,14 +540,32 @@
       var full = "";
 
       function finish(errText) {
-        busy = false;
-        ctrl = null;
         var cur = loadMessages();
         if (full) {
+          busy = false;
+          ctrl = null;
           cur.push({ role: "assistant", content: full, created_at: Date.now() });
           saveMessages(cur);
+          if (serverPromise) {
+            serverPromise.then(function (info) {
+              if (info) saveReplyToDb(info, full);
+            });
+          }
           onDone(full);
+        } else if (errText && serverPromise) {
+          // Streaming fail: server-er reply ashle setai dekhao
+          serverPromise.then(function (info) {
+            if (info) {
+              pollForReply(info, { onDone: onDone, onError: onError });
+            } else {
+              busy = false;
+              ctrl = null;
+              onError(errText);
+            }
+          });
         } else if (errText) {
+          busy = false;
+          ctrl = null;
           // fail hole just-add kora user message tule dei, jate abar pathano jay
           if (cur.length && cur[cur.length - 1] === userMsg) cur.pop();
           else {
@@ -543,6 +577,8 @@
           saveMessages(cur);
           onError(errText);
         } else {
+          busy = false;
+          ctrl = null;
           // abort, kichhu aseni: user message tule dei, kono error janai na
           for (var j = cur.length - 1; j >= 0; j--) {
             if (cur[j].role === "user" && cur[j].created_at === userMsg.created_at) { cur.splice(j, 1); break; }
