@@ -97,7 +97,10 @@ async function generateReply(contents) {
         }
       );
       if (!res.ok || !res.body) {
-        throw new Error("model " + model + " status " + res.status);
+        const detail = await res.text().catch(() => "");
+        throw new Error(
+          "model " + model + " status " + res.status + " " + detail.slice(0, 160)
+        );
       }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -133,7 +136,14 @@ async function generateReply(contents) {
       if (!text) throw new Error("empty reply");
       return text;
     });
-  return Promise.any(attempts);
+  try {
+    return await Promise.any(attempts);
+  } catch (e) {
+    const reasons = (e && e.errors ? e.errors : [e])
+      .map((x) => String(x && x.message || x))
+      .join(" | ");
+    throw new Error(reasons.slice(0, 300));
+  }
 }
 
 module.exports = async function handler(req, res) {
