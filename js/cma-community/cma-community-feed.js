@@ -5121,19 +5121,19 @@
        sinceSeen: true hole tab-e dhukle dot soriye jay                    */
     const SOURCES = {
         friends: {
-            table: null,               // e.g. "cma_friend_requests"
-            userColumn: "receiver_id", // je request pabe tar column
+            table: "cma_community_friendships",
+            userColumn: "addressee_id", // je request pabe tar column
             mode: "mine",
             where: [["status", "eq", "pending"]],
-            sinceSeen: true,
+            sinceSeen: false,
             show: ["friends", "home"]  // kon kon tab-e dot dekhabe
         },
         notifications: {
-            table: null,               // e.g. "cma_notifications"
-            userColumn: "user_id",
+            table: "cma_community_notifications",
+            userColumn: "recipient_id",
             mode: "mine",
             where: [["is_read", "eq", false]],
-            sinceSeen: true,
+            sinceSeen: false,
             show: ["notifications"]
         },
         creator: {
@@ -5147,11 +5147,11 @@
     };
 
     const TARGETS = {
-        messages: '[data-cma-page="messaging"]',
-        friends: '[data-cma-page="friends"] .cma-nav-icon',
-        home: '[data-cma-page="home"] .cma-nav-icon',
-        notifications: '[data-cma-page="notifications"] .cma-nav-icon',
-        creator: '[data-cma-page="creator"] .cma-nav-icon'
+        messages: '[data-cma-page="messaging"], [data-cma-topbar-page="messaging"]',
+        friends: '[data-cma-page="friends"] .cma-nav-icon, [data-cma-topbar-page="friends"] .cma-nav-icon',
+        home: '[data-cma-page="home"] .cma-nav-icon, [data-cma-topbar-page="home"] .cma-nav-icon',
+        notifications: '[data-cma-page="notifications"] .cma-nav-icon, [data-cma-topbar-page="notifications"] .cma-nav-icon',
+        creator: '[data-cma-page="creator"] .cma-nav-icon, [data-cma-topbar-page="creator"] .cma-nav-icon'
     };
 
     const SEEN_KEYS = {
