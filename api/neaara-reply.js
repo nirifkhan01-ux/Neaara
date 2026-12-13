@@ -145,12 +145,16 @@ module.exports = async function handler(req, res) {
 
     const reply = await generateReply(cleanMessages(messages));
 
-    await rpc("cma_ai_save_reply", {
+    const saved = await rpc("cma_ai_save_reply", {
       p_secret: secret,
       p_user: userId,
       p_content: reply,
       p_chat: chatId,
     });
+    if (saved === false) {
+      // App-e streaming answer agei pouche gese: push lagbe na
+      return res.status(200).json({ ok: true, skipped: "already-answered" });
+    }
 
     // Phone-e push pathao (app bondho thakleo jabe).
     await fetch(`${SELF_URL}/api/send-push`, {
