@@ -1,6 +1,6 @@
 {
   "name": "neaara-app",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "dependencies": {
     "@capacitor/android": "^6.2.0",

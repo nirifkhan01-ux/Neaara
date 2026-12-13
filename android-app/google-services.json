@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "326289654896",
+    "project_id": "neaara-7f50c",
+    "storage_bucket": "neaara-7f50c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:326289654896:android:873f7cab15bb246d03e0b5",
+        "android_client_info": {
+          "package_name": "com.neaara.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCSnaKDaKoS9xEq5rww9E1PDEpT9jjYAmI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
