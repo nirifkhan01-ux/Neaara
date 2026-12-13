@@ -269,7 +269,9 @@
     check: '<polyline points="20 6 9 17 4 12"/>',
     checks: '<polyline points="18 7 9 16 5 12"/><polyline points="23 7 14 16 12 14"/>',
     flip: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
-    mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/>'
+    mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/>',
+    bars: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
   };
 
   function ico(name, size = 22) {
@@ -715,6 +717,40 @@
 
       .cma-chat-menu button.cma-chat-menu-del {
         color:#E5484D;
+      }
+
+      .cma-ai-history {
+        width:min(300px, calc(100vw - 24px));
+        max-height:min(70vh, 520px);
+        overflow-y:auto;
+      }
+      .cma-ai-history .cma-ai-new {
+        font-weight:700;
+        color:var(--cma-green);
+      }
+      .cma-ai-history .cma-ai-chat-item {
+        flex-direction:column;
+        align-items:flex-start;
+        gap:2px;
+      }
+      .cma-ai-history .cma-ai-chat-item.active {
+        background:var(--cma-soft);
+      }
+      .cma-ai-history .cma-ai-chat-title {
+        max-width:100%;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        white-space:nowrap;
+        font-size:14px;
+      }
+      .cma-ai-history .cma-ai-chat-time {
+        font-size:11px;
+        color:var(--cma-muted);
+      }
+      .cma-ai-history .cma-ai-empty {
+        padding:12px 14px;
+        font-size:13px;
+        color:var(--cma-muted);
       }
 
       .cma-chat-messages {
@@ -2434,7 +2470,10 @@
             </div>
 
             <div class="cma-chat-actions">
-            ${item.isAi ? "" : `
+            ${item.isAi ? `
+            <button class="cma-chat-icon" data-msg-action="ai-history"
+              aria-label="Chat history">${ico("bars", 22)}</button>
+            ` : `
             <button class="cma-chat-icon" data-msg-action="voice-call"
               aria-label="Voice call">${ico("phone", 22)}</button>
             <button class="cma-chat-icon" data-msg-action="video-call"
@@ -2445,7 +2484,14 @@
             </div>
           </header>
 
-          ${item.isAi ? "" : `
+          ${item.isAi ? `
+          <div class="cma-chat-menu cma-ai-history" id="cmaAiHistory">
+            <button class="cma-ai-new" data-msg-action="ai-new-chat">${ico("plus", 20)}<span>New chat</span></button>
+            <div id="cmaAiHistoryList">
+              <div class="cma-ai-empty">Loading...</div>
+            </div>
+          </div>
+          ` : `
           <div class="cma-chat-menu" id="cmaChatMenu">
             <button data-msg-action="theme">${ico("palette", 20)}<span>Change Theme</span></button>
             <button data-msg-action="nicknames">${ico("edit", 20)}<span>Set Nicknames</span></button>
@@ -4768,6 +4814,14 @@
       if (menu && !(button && button.dataset.msgAction === "menu")) {
         menu.classList.remove("open");
       }
+      const aiHistory = rootElement.querySelector("#cmaAiHistory");
+      if (
+        aiHistory &&
+        !(button && button.dataset.msgAction === "ai-history") &&
+        !event.target.closest("#cmaAiHistory")
+      ) {
+        aiHistory.classList.remove("open");
+      }
 
       if (!event.target.closest("#cmaReactPop")) {
         closeReactPopup();
@@ -4848,6 +4902,41 @@
 
       if (action === "menu") {
         menu?.classList.toggle("open");
+      }
+
+      if (action === "ai-history") {
+        const panel = rootElement.querySelector("#cmaAiHistory");
+        const list = rootElement.querySelector("#cmaAiHistoryList");
+        panel?.classList.toggle("open");
+        if (panel?.classList.contains("open") && list && window.NeaaraAI) {
+          list.innerHTML = '<div class="cma-ai-empty">Loading...</div>';
+          const chats = await window.NeaaraAI.listChats();
+          const currentId = window.NeaaraAI.getCurrentChatId();
+          list.innerHTML = chats.length
+            ? chats.map(chat => `
+              <button type="button"
+                class="cma-ai-chat-item${chat.id === currentId ? " active" : ""}"
+                data-msg-action="ai-open-chat"
+                data-chat-id="${esc(chat.id)}">
+                <span class="cma-ai-chat-title">${esc(chat.title || "New chat")}</span>
+                <span class="cma-ai-chat-time">${esc(new Date(chat.updated_at).toLocaleString())}</span>
+              </button>`).join("")
+            : '<div class="cma-ai-empty">No saved chats yet. Send a message to start.</div>';
+        }
+      }
+
+      if (action === "ai-new-chat" && window.NeaaraAI) {
+        await window.NeaaraAI.newChat();
+        rootElement.querySelector("#cmaAiHistory")?.classList.remove("open");
+        activeMessages = loadAiMessages();
+        paintMessages(true);
+      }
+
+      if (action === "ai-open-chat" && window.NeaaraAI) {
+        await window.NeaaraAI.switchChat(button.dataset.chatId);
+        rootElement.querySelector("#cmaAiHistory")?.classList.remove("open");
+        activeMessages = loadAiMessages();
+        paintMessages(true);
       }
 
       if (action === "theme") {
