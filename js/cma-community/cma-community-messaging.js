@@ -789,14 +789,16 @@
         padding:8px 4px;
       }
       .cma-ai-suggest button {
-        padding:9px 14px;
+        padding:10px 16px;
         border-radius:999px;
-        border:1px solid rgba(255,255,255,.16);
-        background:rgba(var(--cma-pop-rgb),.6);
+        border:1px solid rgba(127,127,127,.4);
+        background:var(--cma-soft);
         color:var(--cma-text);
         font-size:13px;
+        font-weight:600;
         cursor:pointer;
       }
+      .cma-ai-suggest button:active { opacity:.7; }
       .cma-ai-msg-actions {
         display:flex;
         gap:4px;
@@ -836,6 +838,58 @@
       }
       .cma-ai-md pre code { padding:0; background:transparent; }
       .cma-ai-md h4 { margin:8px 0 4px; font-size:15px; }
+
+
+      /* ---- smooth animation: hut kore na, fade/slide/pop ---- */
+      @keyframes cmaFadeIn {
+        from { opacity:0; }
+        to { opacity:1; }
+      }
+      @keyframes cmaPopIn {
+        from { opacity:0; transform:scale(.92) translateY(10px); }
+        to { opacity:1; transform:scale(1) translateY(0); }
+      }
+      @keyframes cmaSlideDown {
+        from { opacity:0; transform:translateY(-10px) scale(.98); }
+        to { opacity:1; transform:translateY(0) scale(1); }
+      }
+      @keyframes cmaRiseIn {
+        from { opacity:0; transform:translateY(12px); }
+        to { opacity:1; transform:translateY(0); }
+      }
+      .cma-chat-menu.open {
+        animation:cmaSlideDown .22s ease both;
+        transform-origin:top right;
+      }
+      .cma-modal.open {
+        animation:cmaFadeIn .2s ease both;
+      }
+      .cma-modal.open .cma-modal-card {
+        animation:cmaPopIn .24s cubic-bezier(.2,.9,.3,1.2) both;
+      }
+      .cma-ai-suggest button {
+        animation:cmaRiseIn .35s ease both;
+      }
+      .cma-ai-suggest button:nth-child(2) { animation-delay:.06s; }
+      .cma-ai-suggest button:nth-child(3) { animation-delay:.12s; }
+      .cma-ai-suggest button:nth-child(4) { animation-delay:.18s; }
+      .cma-ai-msg-actions {
+        animation:cmaFadeIn .3s ease both;
+      }
+      .cma-typing {
+        animation:cmaRiseIn .25s ease both;
+      }
+      .cma-chat-menu button,
+      .cma-ai-suggest button,
+      .cma-ai-msg-actions button,
+      .cma-chat-icon {
+        transition:background .15s ease, opacity .15s ease, transform .12s ease;
+      }
+      .cma-chat-menu button:active,
+      .cma-ai-suggest button:active,
+      .cma-chat-icon:active {
+        transform:scale(.96);
+      }
 
       .cma-chat-messages {
         flex:1;
@@ -3224,7 +3278,13 @@
     await AI.regenerate({
       onUserMessage: function () {
         activeMessages = loadAiMessages();
-        activeMessages.push({
+        paintMessages(true);
+      },
+      onChunk: function (fullText) {
+        setPeerTyping(false);
+        let m = activeMessages.find(x => x.id === tempId);
+        if (!m) {
+          activeMessages.push({
           id: tempId,
           conversation_id: "neaara-ai",
           sender_id: "neaara-ai",
@@ -3239,11 +3299,9 @@
           edited_at: null,
           deleted_at: null,
           reactions: {}
-        });
-        paintMessages(true);
-      },
-      onChunk: function (fullText) {
-        const m = activeMessages.find(x => x.id === tempId);
+          });
+          m = activeMessages.find(x => x.id === tempId);
+        }
         if (m) m.content = fullText;
         paintMessages(false);
       },
@@ -3305,12 +3363,13 @@
       await AI.send(text || "", imageFile || null, {
         onUserMessage: function () {
           activeMessages = loadAiMessages();
-          pushTemp();
           paintMessages(true);
           updateAiInboxPreview();
         },
         onChunk: function (fullText) {
-          const m = activeMessages.find(x => x.id === tempId);
+          setPeerTyping(false);
+          let m = activeMessages.find(x => x.id === tempId);
+          if (!m) { pushTemp(); m = activeMessages.find(x => x.id === tempId); }
           if (m) m.content = fullText;
           const now = Date.now();
           if (now - lastPaint > 150) {
