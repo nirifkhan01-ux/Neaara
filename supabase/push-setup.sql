@@ -118,7 +118,7 @@ begin
       'x-push-secret', v_secret
     ),
     body := payload,
-    timeout_milliseconds := 30000
+    timeout_milliseconds := 60000
   );
 end;
 $$;

@@ -108,7 +108,7 @@ begin
       'x-push-secret', v_secret
     ),
     body := jsonb_build_object('user_id', new.user_id),
-    timeout_milliseconds := 30000
+    timeout_milliseconds := 60000
   );
   return new;
 end;
