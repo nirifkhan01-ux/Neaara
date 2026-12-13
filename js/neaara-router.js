@@ -97,11 +97,10 @@ function loadCommunityModules() {
     return cmaCommunityLoadPromise;
   }
 
-  cmaCommunityLoadPromise = CMA_COMMUNITY_FILES.reduce(
-    (promise, src) => {
-      return promise.then(() => loadCommunityFile(src));
-    },
-    Promise.resolve()
+  // Shob file eksathe download hoy (parallel), kintu async=false
+  // bole execute hobe list-er order-ei — load onek fast.
+  cmaCommunityLoadPromise = Promise.all(
+    CMA_COMMUNITY_FILES.map(src => loadCommunityFile(src))
   ).catch(error => {
     cmaCommunityLoadPromise = null;
     throw error;
