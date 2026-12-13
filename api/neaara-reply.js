@@ -197,7 +197,7 @@ module.exports = async function handler(req, res) {
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error("neaara-reply error:", err.message);
-    return res.status(500).json({ error: "reply failed" });
+    return res.status(500).json({ error: "reply failed", detail: String(err && err.message || err).slice(0, 200) });
   }
 };
 
