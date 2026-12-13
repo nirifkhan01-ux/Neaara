@@ -214,7 +214,7 @@ function loadNeaaraAiCore() {
 
   neaaraAiCorePromise = new Promise(function (resolve, reject) {
     const script = document.createElement("script");
-    script.src = "js/neaara-ai-core.js?v=20261213-ai3";
+    script.src = "js/neaara-ai-core.js?v=20261213-ai4";
     script.async = false;
 
     script.addEventListener("load", function () {

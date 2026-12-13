@@ -213,6 +213,9 @@
   }
 
   function saveReplyToDb(info, reply) {
+    // App background-e thakle save korbo na — server save kore
+    // push notification pathabe (na hole dedupe push atke dey).
+    if (document.hidden) return;
     var client = dbClient();
     if (!client || !info) return;
     client
