@@ -1107,6 +1107,7 @@
 
       .cma-emoji-panel.open {
         display:grid;
+        animation:cmaRiseIn .22s ease both;
       }
 
       .cma-emoji-panel button {
@@ -2160,10 +2161,8 @@
     const item = conversationsCache.find(c => c.id === "neaara-ai");
     if (!item || !window.NeaaraAI) return;
     const last = window.NeaaraAI.getLastMessage();
-    if (last) {
-      item.lastMessage = last.text;
-      item.lastTime = last.time;
-    }
+    item.lastMessage = last ? last.text : "Ask me anything…";
+    item.lastTime = last ? last.time : Date.now();
   }
 
   // Neaara AI thread-er message gulo local store theke chat row akare.
@@ -2749,7 +2748,7 @@
                 type="text"
                 maxlength="5000"
                 autocomplete="off"
-                placeholder="Write a message...">
+                placeholder="${item.isAi ? "Neaara AI-ke likho..." : "Write a message..."}">
 
               <button class="cma-chat-tool" type="button"
                 data-msg-action="emoji" aria-label="Emoji">${ico("smile", 22)}</button>
@@ -3960,6 +3959,7 @@
     };
 
     box.addEventListener("pointerdown", e => {
+      if (activeConversation?.isAi) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
 
       const r = e.target.closest(".cma-chat-row");
@@ -5292,6 +5292,7 @@
             await window.NeaaraAI.newChat();
             activeMessages = loadAiMessages();
             paintMessages(true);
+            updateAiInboxPreview();
           }
         }
         aiDeleteChatId = null;
@@ -5320,6 +5321,7 @@
         rootElement.querySelector("#cmaAiHistory")?.classList.remove("open");
         activeMessages = loadAiMessages();
         paintMessages(true);
+        updateAiInboxPreview();
       }
 
       if (action === "ai-open-chat" && window.NeaaraAI) {
@@ -5327,6 +5329,7 @@
         rootElement.querySelector("#cmaAiHistory")?.classList.remove("open");
         activeMessages = loadAiMessages();
         paintMessages(true);
+        updateAiInboxPreview();
       }
 
       if (action === "theme") {
