@@ -11,7 +11,23 @@
 (function () {
   "use strict";
 
-  var KEY = "neaaraAiChats";
+  var KEY = "neaaraAiChats"; // legacy single thread (chat_id null)
+  var CURRENT_KEY = "neaaraAiCurrentChat";
+
+  function getCurrentChatId() {
+    try { return localStorage.getItem(CURRENT_KEY) || null; }
+    catch (e) { return null; }
+  }
+  function setCurrentChatId(id) {
+    try {
+      if (id) localStorage.setItem(CURRENT_KEY, id);
+      else localStorage.removeItem(CURRENT_KEY);
+    } catch (e) {}
+  }
+  function storageKey() {
+    var id = getCurrentChatId();
+    return id ? "neaaraAiChat:" + id : KEY;
+  }
   var MAX_MSGS_PER_CHAT = 60;
   var SEND_HISTORY = 16;
   var IMG_MAX_SIDE = 1280;   // AI-r jonno photo-r max width/height
@@ -28,7 +44,7 @@
   // ---------- storage (single thread) ----------
   function loadMessages() {
     try {
-      var d = JSON.parse(localStorage.getItem(KEY) || "[]");
+      var d = JSON.parse(localStorage.getItem(storageKey()) || "[]");
       if (!Array.isArray(d)) return [];
       return d.filter(function (m) {
         return m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string";
@@ -39,12 +55,12 @@
   function saveMessages(msgs) {
     msgs = (msgs || []).slice(-MAX_MSGS_PER_CHAT);
     try {
-      localStorage.setItem(KEY, JSON.stringify(msgs));
+      localStorage.setItem(storageKey(), JSON.stringify(msgs));
     } catch (e) {
       // jaiga shesh hole chhoto photo-gulo (thumb) bad diye abar try
       try {
         msgs.forEach(function (m) { delete m.img; });
-        localStorage.setItem(KEY, JSON.stringify(msgs));
+        localStorage.setItem(storageKey(), JSON.stringify(msgs));
       } catch (e2) {}
     }
     return msgs;
@@ -62,7 +78,7 @@
   }
 
   function clearMessages() {
-    try { localStorage.removeItem(KEY); } catch (e) {}
+    try { localStorage.removeItem(storageKey()); } catch (e) {}
   }
 
   // ---------- photo ----------
@@ -100,10 +116,15 @@
     return client.auth.getSession().then(function (r) {
       var user = r && r.data && r.data.session && r.data.session.user;
       if (!user) return;
-      return client
+      var chatId = getCurrentChatId();
+      var query = client
         .from("cma_ai_messages")
         .select("role,content,created_at")
-        .eq("user_id", user.id)
+        .eq("user_id", user.id);
+      query = chatId
+        ? query.eq("chat_id", chatId)
+        : query.is("chat_id", null);
+      return query
         .order("created_at", { ascending: false })
         .limit(60)
         .then(function (res) {
@@ -146,14 +167,21 @@
       var user = r && r.data && r.data.session && r.data.session.user;
       if (!user) return false;
       busy = true;
-      return client
+      return ensureChat(client, user, text).then(function (chatId) {
+        return client
         .from("cma_ai_messages")
-        .insert({ user_id: user.id, role: "user", content: text })
+        .insert({
+          user_id: user.id,
+          role: "user",
+          content: text,
+          chat_id: chatId
+        })
         .select("created_at")
         .single()
         .then(function (res) {
           if (!res || res.error) throw new Error("insert failed");
           var since = res.data.created_at;
+          var pollChatId = getCurrentChatId();
           var started = Date.now();
           return new Promise(function (resolve) {
             var timer = setInterval(function () {
@@ -164,12 +192,16 @@
                 resolve(true);
                 return;
               }
-              client
+              var pollQuery = client
                 .from("cma_ai_messages")
                 .select("content,created_at")
                 .eq("user_id", user.id)
                 .eq("role", "assistant")
-                .gt("created_at", since)
+                .gt("created_at", since);
+              pollQuery = pollChatId
+                ? pollQuery.eq("chat_id", pollChatId)
+                : pollQuery.is("chat_id", null);
+              pollQuery
                 .order("created_at", { ascending: true })
                 .limit(1)
                 .then(function (q) {
@@ -202,7 +234,102 @@
           busy = false;
           return false;
         });
+      });
     }).catch(function () { return false; });
+  }
+
+
+  // ---------- multi-chat ----------
+  function ensureChat(client, user, firstText) {
+    var existing = getCurrentChatId();
+    if (existing) {
+      // Faka chat-e prothom message: title bosiye dao
+      if (!loadMessages().some(function (m) { return m.role === "user"; })) {
+        client
+          .from("cma_ai_chats")
+          .update({ title: String(firstText || "New chat").slice(0, 60) })
+          .eq("id", existing)
+          .then(function () {})
+          .catch(function () {});
+      }
+      return Promise.resolve(existing);
+    }
+    var title = String(firstText || "New chat").slice(0, 60);
+    return client
+      .from("cma_ai_chats")
+      .insert({ user_id: user.id, title: title })
+      .select("id")
+      .single()
+      .then(function (res) {
+        if (res && !res.error && res.data && res.data.id) {
+          // Legacy local thread-ta notun chat-e niye asho
+          var legacy = [];
+          try {
+            legacy = JSON.parse(localStorage.getItem(KEY) || "[]");
+          } catch (e) {}
+          setCurrentChatId(res.data.id);
+          if (legacy.length) saveMessages(legacy);
+          return res.data.id;
+        }
+        return null;
+      })
+      .catch(function () { return null; });
+  }
+
+  function listChats() {
+    var client = dbClient();
+    if (!client) return Promise.resolve([]);
+    return client.auth.getSession().then(function (r) {
+      var user = r && r.data && r.data.session && r.data.session.user;
+      if (!user) return [];
+      return client
+        .from("cma_ai_chats")
+        .select("id,title,created_at,updated_at")
+        .eq("user_id", user.id)
+        .order("updated_at", { ascending: false })
+        .limit(50)
+        .then(function (res) {
+          return res && !res.error && Array.isArray(res.data)
+            ? res.data
+            : [];
+        });
+    }).catch(function () { return []; });
+  }
+
+  function newChat() {
+    var client = dbClient();
+    if (!client) {
+      setCurrentChatId(null);
+      clearMessages();
+      return Promise.resolve(null);
+    }
+    return client.auth.getSession().then(function (r) {
+      var user = r && r.data && r.data.session && r.data.session.user;
+      if (!user) {
+        setCurrentChatId(null);
+        clearMessages();
+        return null;
+      }
+      return client
+        .from("cma_ai_chats")
+        .insert({ user_id: user.id, title: "New chat" })
+        .select("id")
+        .single()
+        .then(function (res) {
+          var id =
+            res && !res.error && res.data ? res.data.id : null;
+          setCurrentChatId(id);
+          if (id) saveMessages([]);
+          return id;
+        });
+    }).catch(function () { return null; });
+  }
+
+  function switchChat(id) {
+    setCurrentChatId(id || null);
+    return syncFromDb().then(function () {
+      return loadMessages();
+    });
   }
 
   // ---------- send / stream ----------
@@ -367,7 +494,11 @@
     send: send,
     stop: stop,
     isSending: isSending,
-    syncFromDb: syncFromDb
+    syncFromDb: syncFromDb,
+    listChats: listChats,
+    newChat: newChat,
+    switchChat: switchChat,
+    getCurrentChatId: getCurrentChatId
   };
 
   // App khulle / fire ele server-er reply local thread-e niye asho.
