@@ -88,6 +88,123 @@
     return c.toDataURL("image/jpeg", q);
   }
 
+
+  // ---------- server sync (reply app bondho thakleo ashbe) ----------
+  function dbClient() {
+    return window.cmaSupabase || null;
+  }
+
+  function syncFromDb() {
+    var client = dbClient();
+    if (!client) return Promise.resolve();
+    return client.auth.getSession().then(function (r) {
+      var user = r && r.data && r.data.session && r.data.session.user;
+      if (!user) return;
+      return client
+        .from("cma_ai_messages")
+        .select("role,content,created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(60)
+        .then(function (res) {
+          if (!res || res.error || !Array.isArray(res.data)) return;
+          var rows = res.data.slice().reverse();
+          var local = loadMessages();
+          var seen = {};
+          local.forEach(function (m) {
+            seen[m.role + "|" + m.content] = true;
+          });
+          var changed = false;
+          rows.forEach(function (row) {
+            var key = row.role + "|" + row.content;
+            if (!seen[key]) {
+              local.push({
+                role: row.role,
+                content: row.content,
+                created_at: Date.parse(row.created_at) || Date.now()
+              });
+              seen[key] = true;
+              changed = true;
+            }
+          });
+          if (changed) {
+            local.sort(function (a, b) {
+              return (a.created_at || 0) - (b.created_at || 0);
+            });
+            saveMessages(local);
+          }
+        });
+    }).catch(function () {});
+  }
+
+  // Login thakle server path: message DB-te jay, server reply baniye
+  // save kore + phone-e push pathay. App theke ber hoye geleo reply ashbe.
+  function sendViaServer(text, userMsg, cb) {
+    var client = dbClient();
+    if (!client) return Promise.resolve(false);
+    return client.auth.getSession().then(function (r) {
+      var user = r && r.data && r.data.session && r.data.session.user;
+      if (!user) return false;
+      busy = true;
+      return client
+        .from("cma_ai_messages")
+        .insert({ user_id: user.id, role: "user", content: text })
+        .select("created_at")
+        .single()
+        .then(function (res) {
+          if (!res || res.error) throw new Error("insert failed");
+          var since = res.data.created_at;
+          var started = Date.now();
+          return new Promise(function (resolve) {
+            var timer = setInterval(function () {
+              if (Date.now() - started > 90000) {
+                clearInterval(timer);
+                busy = false;
+                cb.onError(FAIL_MSG);
+                resolve(true);
+                return;
+              }
+              client
+                .from("cma_ai_messages")
+                .select("content,created_at")
+                .eq("user_id", user.id)
+                .eq("role", "assistant")
+                .gt("created_at", since)
+                .order("created_at", { ascending: true })
+                .limit(1)
+                .then(function (q) {
+                  if (q && !q.error && q.data && q.data.length) {
+                    clearInterval(timer);
+                    busy = false;
+                    var reply = q.data[0].content;
+                    var cur = loadMessages();
+                    var exists = cur.some(function (m) {
+                      return m.role === "assistant" && m.content === reply;
+                    });
+                    if (!exists) {
+                      cur.push({
+                        role: "assistant",
+                        content: reply,
+                        created_at:
+                          Date.parse(q.data[0].created_at) || Date.now()
+                      });
+                      saveMessages(cur);
+                    }
+                    cb.onDone(reply);
+                    resolve(true);
+                  }
+                })
+                .catch(function () {});
+            }, 1500);
+          });
+        })
+        .catch(function () {
+          busy = false;
+          return false;
+        });
+    }).catch(function () { return false; });
+  }
+
   // ---------- send / stream ----------
   function isSending() { return busy; }
   function stop() { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }
@@ -143,6 +260,20 @@
       msgs = saveMessages(msgs);
       onUserMessage(userMsg);
 
+      // Text message + login thakle server path (push shoho).
+      // Photo ba login na thakle purono streaming path.
+      if (!img && text) {
+        sendViaServer(text, userMsg, {
+          onDone: onDone,
+          onError: onError
+        }).then(function (handled) {
+          if (!handled) streamReply();
+        });
+        return;
+      }
+      streamReply();
+
+      function streamReply() {
       var history = msgs.slice(-SEND_HISTORY).map(function (m) {
         return { role: m.role, content: m.content || (m.img ? "[ছবি]" : "") };
       });
@@ -222,6 +353,7 @@
         else msg = (err && err.message) || "কিছু একটা সমস্যা হয়েছে।";
         finish(msg);
       });
+      }
     }).catch(function (err) {
       onError((err && err.message) || FAIL_MSG);
     });
@@ -234,6 +366,13 @@
     clearMessages: clearMessages,
     send: send,
     stop: stop,
-    isSending: isSending
+    isSending: isSending,
+    syncFromDb: syncFromDb
   };
+
+  // App khulle / fire ele server-er reply local thread-e niye asho.
+  setTimeout(syncFromDb, 1500);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) syncFromDb();
+  });
 })();
