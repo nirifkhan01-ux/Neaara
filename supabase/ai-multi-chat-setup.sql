@@ -132,3 +132,46 @@ begin
   return new;
 end;
 $$;
+
+-- Dedupe: app-e streaming answer agei save hole server reply/push skip
+create or replace function public.cma_ai_save_reply(
+  p_secret text,
+  p_user uuid,
+  p_content text,
+  p_chat uuid default null
+) returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_secret text;
+  v_last_user timestamptz;
+begin
+  select value into v_secret from public.cma_app_secrets
+  where key = 'push_webhook_secret';
+  if v_secret is null or p_secret is distinct from v_secret then
+    return false;
+  end if;
+  select max(created_at) into v_last_user
+  from public.cma_ai_messages
+  where user_id = p_user and role = 'user'
+    and (p_chat is null or chat_id = p_chat);
+  if v_last_user is not null and exists (
+    select 1 from public.cma_ai_messages
+    where user_id = p_user and role = 'assistant'
+      and (p_chat is null or chat_id = p_chat)
+      and created_at > v_last_user
+  ) then
+    return false;
+  end if;
+  insert into public.cma_ai_messages (user_id, role, content, chat_id)
+  values (p_user, 'assistant', p_content, p_chat);
+  if p_chat is not null then
+    update public.cma_ai_chats set updated_at = now() where id = p_chat;
+  end if;
+  return true;
+end;
+$$;
+grant execute on function public.cma_ai_save_reply(text, uuid, text, uuid)
+  to anon, authenticated;
