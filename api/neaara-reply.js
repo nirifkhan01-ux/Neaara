@@ -84,7 +84,7 @@ async function generateReply(contents) {
   const attempts = [MODEL, FALLBACK]
     .filter((m, i, a) => m && a.indexOf(m) === i)
     .map(async (model) => {
-      const res = await fetch(
+      let res = await fetch(
         `${BASE}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
         {
           method: "POST",
@@ -96,6 +96,23 @@ async function generateReply(contents) {
           signal: AbortSignal.timeout(50000),
         }
       );
+      if (res.status === 400) {
+        // thinkingConfig support na korle bad diye abar try
+        const retryPayload = JSON.parse(JSON.stringify(payload));
+        delete retryPayload.generationConfig.thinkingConfig;
+        res = await fetch(
+          `${BASE}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
+          {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              "x-goog-api-key": key,
+            },
+            body: JSON.stringify(retryPayload),
+            signal: AbortSignal.timeout(50000),
+          }
+        );
+      }
       if (!res.ok || !res.body) {
         const detail = await res.text().catch(() => "");
         throw new Error(
