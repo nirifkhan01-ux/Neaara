@@ -79,11 +79,13 @@ async function generateReply(contents) {
       thinkingConfig: { thinkingBudget: 0 },
     },
   };
+  // streamGenerateContent: generateContent majhe majhe 50s+ atke jay,
+  // streaming-e prothom ongsho 1-2 second-e ashe. Puro text joro kori.
   const attempts = [MODEL, FALLBACK]
     .filter((m, i, a) => m && a.indexOf(m) === i)
     .map(async (model) => {
       const res = await fetch(
-        `${BASE}/models/${encodeURIComponent(model)}:generateContent`,
+        `${BASE}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,
         {
           method: "POST",
           headers: {
@@ -94,18 +96,40 @@ async function generateReply(contents) {
           signal: AbortSignal.timeout(50000),
         }
       );
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error("model " + model + " status " + res.status);
-      const parts =
-        data &&
-        data.candidates &&
-        data.candidates[0] &&
-        data.candidates[0].content &&
-        data.candidates[0].content.parts;
-      const text = (parts || [])
-        .map((p) => p.text || "")
-        .join("")
-        .trim();
+      if (!res.ok || !res.body) {
+        throw new Error("model " + model + " status " + res.status);
+      }
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buf = "";
+      let text = "";
+      const handleLine = (line) => {
+        if (!line.startsWith("data:")) return;
+        const raw = line.slice(5).trim();
+        if (!raw || raw === "[DONE]") return;
+        let j;
+        try { j = JSON.parse(raw); } catch (e) { return; }
+        const parts =
+          j.candidates &&
+          j.candidates[0] &&
+          j.candidates[0].content &&
+          j.candidates[0].content.parts;
+        for (const part of parts || []) {
+          if (part.text && !part.thought) text += part.text;
+        }
+      };
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf("\n")) >= 0) {
+          handleLine(buf.slice(0, i).replace(/\r$/, ""));
+          buf = buf.slice(i + 1);
+        }
+      }
+      if (buf) handleLine(buf);
+      text = text.trim();
       if (!text) throw new Error("empty reply");
       return text;
     });
