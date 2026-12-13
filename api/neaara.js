@@ -232,3 +232,5 @@ module.exports = async function handler(req, res) {
   }
   if (!clientGone) res.end();
 };
+
+module.exports.config = { maxDuration: 60 };

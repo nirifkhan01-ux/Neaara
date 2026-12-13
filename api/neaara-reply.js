@@ -16,8 +16,8 @@
 const BASE =
   process.env.GEMINI_BASE_URL ||
   "https://generativelanguage.googleapis.com/v1beta";
-const MODEL = process.env.NEAARA_MODEL || "gemini-3.5-flash";
-const FALLBACK = process.env.NEAARA_FALLBACK_MODEL || "gemini-3.5-flash-lite";
+const MODEL = process.env.NEAARA_REPLY_MODEL || "gemini-3.5-flash-lite";
+const FALLBACK = process.env.NEAARA_MODEL || "gemini-3.5-flash";
 
 const SUPABASE_URL = "https://kwsermotidmkdhpnesoc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_e-QRC-OnIUJktvqhWYus5g_pQN1ynb9";
@@ -162,3 +162,5 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: "reply failed" });
   }
 };
+
+module.exports.config = { maxDuration: 60 };
