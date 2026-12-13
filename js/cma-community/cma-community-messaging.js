@@ -271,7 +271,10 @@
     flip: '<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>',
     mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22 6 12 13 2 6"/>',
     bars: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
-    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+    search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>'
   };
 
   function ico(name, size = 22) {
@@ -752,6 +755,87 @@
         font-size:13px;
         color:var(--cma-muted);
       }
+      .cma-ai-search {
+        width:100%;
+        box-sizing:border-box;
+        margin:2px 0 6px;
+        padding:10px 12px;
+        border:1px solid rgba(255,255,255,.14);
+        border-radius:10px;
+        background:transparent;
+        color:var(--cma-text);
+        font-size:14px;
+        outline:none;
+      }
+      .cma-ai-chat-row {
+        display:flex;
+        align-items:center;
+        gap:2px;
+      }
+      .cma-ai-chat-row .cma-ai-chat-item { flex:1; min-width:0; }
+      .cma-ai-chat-row .cma-ai-mini {
+        width:auto;
+        flex:none;
+        padding:9px;
+        border-radius:9px;
+        color:var(--cma-muted);
+      }
+      .cma-ai-chat-row .cma-ai-mini.del { color:#E5484D; }
+      .cma-ai-suggest {
+        display:flex;
+        flex-wrap:wrap;
+        gap:8px;
+        justify-content:center;
+        padding:8px 4px;
+      }
+      .cma-ai-suggest button {
+        padding:9px 14px;
+        border-radius:999px;
+        border:1px solid rgba(255,255,255,.16);
+        background:rgba(var(--cma-pop-rgb),.6);
+        color:var(--cma-text);
+        font-size:13px;
+        cursor:pointer;
+      }
+      .cma-ai-msg-actions {
+        display:flex;
+        gap:4px;
+        margin-top:4px;
+      }
+      .cma-ai-msg-actions button {
+        display:inline-flex;
+        align-items:center;
+        gap:5px;
+        padding:5px 9px;
+        border:0;
+        border-radius:8px;
+        background:transparent;
+        color:var(--cma-muted);
+        font-size:12px;
+        cursor:pointer;
+      }
+      .cma-ai-msg-actions button:active { background:var(--cma-soft); }
+      .cma-ai-md p { margin:0 0 8px; }
+      .cma-ai-md p:last-child { margin-bottom:0; }
+      .cma-ai-md ul, .cma-ai-md ol { margin:4px 0 8px; padding-left:20px; }
+      .cma-ai-md li { margin:2px 0; }
+      .cma-ai-md code {
+        padding:1px 5px;
+        border-radius:6px;
+        background:rgba(127,127,127,.22);
+        font-size:.92em;
+      }
+      .cma-ai-md pre {
+        margin:6px 0;
+        padding:10px;
+        border-radius:10px;
+        background:rgba(127,127,127,.18);
+        overflow-x:auto;
+        white-space:pre-wrap;
+        word-break:break-word;
+      }
+      .cma-ai-md pre code { padding:0; background:transparent; }
+      .cma-ai-md h4 { margin:8px 0 4px; font-size:15px; }
 
       .cma-chat-messages {
         flex:1;
@@ -2285,8 +2369,55 @@
           <span>${esc(fmtDur(message.duration))}</span>
         </div>`;
       default:
+        if (
+          activeConversation?.isAi &&
+          message.sender_id === "neaara-ai" &&
+          message.content
+        ) {
+          return `<div class="cma-ai-md">${aiMarkdown(message.content)}</div>`;
+        }
         return esc(message.content || "");
     }
+  }
+
+  // Neaara AI answer-er halka markdown: bold, list, code, heading.
+  // Age escape, tarpor nirapod tag bosano hoy.
+  function aiMarkdown(text) {
+    let html = esc(text);
+    html = html.replace(/```([\s\S]*?)```/g, function (m, code) {
+      return "<pre><code>" + code.replace(/^\n/, "") + "</code></pre>";
+    });
+    html = html
+      .replace(/`([^`\n]+)`/g, "<code>$1</code>")
+      .replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>")
+      .replace(/(^|\s)\*([^\s*][^*\n]*)\*/g, "$1<i>$2</i>");
+    const lines = html.split("\n");
+    let out = "";
+    let listType = null;
+    const closeList = () => {
+      if (listType) { out += "</" + listType + ">"; listType = null; }
+    };
+    lines.forEach(line => {
+      const t = line.trim();
+      if (!t) { closeList(); return; }
+      if (t.startsWith("<pre>")) { closeList(); out += t; return; }
+      const head = t.match(/^#{1,4}\s+(.*)$/);
+      const bullet = t.match(/^[-*•]\s+(.*)$/);
+      const numbered = t.match(/^\d+[.)]\s+(.*)$/);
+      if (head) { closeList(); out += "<h4>" + head[1] + "</h4>"; }
+      else if (bullet) {
+        if (listType !== "ul") { closeList(); out += "<ul>"; listType = "ul"; }
+        out += "<li>" + bullet[1] + "</li>";
+      } else if (numbered) {
+        if (listType !== "ol") { closeList(); out += "<ol>"; listType = "ol"; }
+        out += "<li>" + numbered[1] + "</li>";
+      } else {
+        closeList();
+        out += "<p>" + t + "</p>";
+      }
+    });
+    closeList();
+    return out;
   }
 
   function reactionsHTML(message) {
@@ -2303,6 +2434,14 @@
         `<span>${esc(emoji)}${count > 1 ? `<b>${count}</b>` : ""}</span>`
       ).join("")
     }</div>`;
+  }
+
+  function lastAiMessageId() {
+    for (let i = activeMessages.length - 1; i >= 0; i--) {
+      const m = activeMessages[i];
+      if (m.sender_id === "neaara-ai" && m.content) return m.id;
+    }
+    return null;
   }
 
   function renderMessageList(messages) {
@@ -2335,6 +2474,13 @@
               ${mine ? tickHTML(message) : ""}
             </span>
           </div>
+          ${activeConversation?.isAi && !mine && message.content ? `
+          <div class="cma-ai-msg-actions">
+            <button type="button" data-msg-action="ai-copy"
+              data-text="${esc(message.content)}">${ico("copy", 15)}<span>Copy</span></button>
+            ${message.id === lastAiMessageId() ? `
+            <button type="button" data-msg-action="ai-regenerate">${ico("refresh", 15)}<span>Again</span></button>` : ""}
+          </div>` : ""}
           ${reactionsHTML(message)}
         </div>
       `;
@@ -2353,7 +2499,18 @@
 
     box.innerHTML = activeMessages.length
       ? renderMessageList(activeMessages)
-      : `<div class="cma-msg-empty">Start your conversation.</div>`;
+      : activeConversation?.isAi
+        ? `<div class="cma-msg-empty">Neaara AI-ke jekono kichu jiggasha koro.</div>
+           <div class="cma-ai-suggest">
+             ${[
+               "Amake ekta moja joke bolo",
+               "SSC ganit-er ekta sohoj trick dao",
+               "English shikhar 7 diner plan dao",
+               "Ajker diner jonno ekta motivation dao"
+             ].map(q => `<button type="button" data-msg-action="ai-suggest"
+               data-text="${esc(q)}">${esc(q)}</button>`).join("")}
+           </div>`
+        : `<div class="cma-msg-empty">Start your conversation.</div>`;
 
     if (peerTyping) {
       box.insertAdjacentHTML(
@@ -2391,8 +2548,10 @@
       if (nearBottom) box.scrollTop = box.scrollHeight;
     }
 
-    // Signal na ashle 4 sec por nijei lukiye jabe
-    peerTypingTimer = setTimeout(() => setPeerTyping(false), 4000);
+    // Signal na ashle 4 sec por nijei lukiye jabe (AI bade)
+    if (!activeConversation?.isAi) {
+      peerTypingTimer = setTimeout(() => setPeerTyping(false), 4000);
+    }
   }
 
   function sendTyping(state) {
@@ -2487,6 +2646,8 @@
           ${item.isAi ? `
           <div class="cma-chat-menu cma-ai-history" id="cmaAiHistory">
             <button class="cma-ai-new" data-msg-action="ai-new-chat">${ico("plus", 20)}<span>New chat</span></button>
+            <input class="cma-ai-search" id="cmaAiSearch" type="text"
+              placeholder="Search chats..." autocomplete="off">
             <div id="cmaAiHistoryList">
               <div class="cma-ai-empty">Loading...</div>
             </div>
@@ -2551,6 +2712,29 @@
           <input type="file" id="cmaFileInput" hidden
             accept="image/*,video/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip">
           <input type="file" id="cmaThemeInput" hidden accept="image/*">
+
+          <div class="cma-modal" id="cmaAiRenameModal">
+            <div class="cma-modal-card">
+              <strong>Rename chat</strong>
+              <label>Chat-er naam</label>
+              <input id="cmaAiRenameInput" maxlength="80">
+              <div class="cma-modal-btns">
+                <button type="button" data-msg-action="ai-rename-cancel">Cancel</button>
+                <button type="button" class="primary" data-msg-action="ai-rename-save">Save</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cma-modal" id="cmaAiDeleteModal">
+            <div class="cma-modal-card">
+              <strong>Delete chat?</strong>
+              <label>Ei chat ar tar shob message muche jabe.</label>
+              <div class="cma-modal-btns">
+                <button type="button" data-msg-action="ai-delete-cancel">Cancel</button>
+                <button type="button" class="primary" data-msg-action="ai-delete-confirm">Delete</button>
+              </div>
+            </div>
+          </div>
 
           <div class="cma-modal" id="cmaNickModal">
             <div class="cma-modal-card">
@@ -2987,20 +3171,106 @@
   }
 
   // ---------- Neaara AI thread (local store + /api/neaara) ----------
+  let aiRenameChatId = null;
+  let aiDeleteChatId = null;
+  let aiHistoryCache = [];
+
+  async function renderAiHistoryList(rootElement) {
+    const list = rootElement.querySelector("#cmaAiHistoryList");
+    if (!list || !window.NeaaraAI) return;
+    list.innerHTML = '<div class="cma-ai-empty">Loading...</div>';
+    aiHistoryCache = await window.NeaaraAI.listChats();
+    paintAiHistoryList(rootElement);
+  }
+
+  function paintAiHistoryList(rootElement) {
+    const list = rootElement.querySelector("#cmaAiHistoryList");
+    if (!list || !window.NeaaraAI) return;
+    const q = (
+      rootElement.querySelector("#cmaAiSearch")?.value || ""
+    ).trim().toLowerCase();
+    const currentId = window.NeaaraAI.getCurrentChatId();
+    const chats = aiHistoryCache.filter(chat =>
+      !q || String(chat.title || "").toLowerCase().includes(q)
+    );
+    list.innerHTML = chats.length
+      ? chats.map(chat => `
+        <div class="cma-ai-chat-row">
+          <button type="button"
+            class="cma-ai-chat-item${chat.id === currentId ? " active" : ""}"
+            data-msg-action="ai-open-chat"
+            data-chat-id="${esc(chat.id)}">
+            <span class="cma-ai-chat-title">${esc(chat.title || "New chat")}</span>
+            <span class="cma-ai-chat-time">${esc(new Date(chat.updated_at).toLocaleString())}</span>
+          </button>
+          <button type="button" class="cma-ai-mini"
+            data-msg-action="ai-rename"
+            data-chat-id="${esc(chat.id)}"
+            data-title="${esc(chat.title || "")}"
+            aria-label="Rename chat">${ico("edit", 16)}</button>
+          <button type="button" class="cma-ai-mini del"
+            data-msg-action="ai-delete"
+            data-chat-id="${esc(chat.id)}"
+            aria-label="Delete chat">${ico("trash", 16)}</button>
+        </div>`).join("")
+      : '<div class="cma-ai-empty">No saved chats yet. Send a message to start.</div>';
+  }
+
+  async function regenerateAi() {
+    const AI = window.NeaaraAI;
+    if (!AI || !activeConversation?.isAi || !AI.regenerate) return;
+    setPeerTyping(true);
+    const tempId = "ai-pending-" + Date.now();
+    await AI.regenerate({
+      onUserMessage: function () {
+        activeMessages = loadAiMessages();
+        activeMessages.push({
+          id: tempId,
+          conversation_id: "neaara-ai",
+          sender_id: "neaara-ai",
+          message_type: "text",
+          content: "",
+          file_url: "",
+          file_name: "",
+          reply_to: null,
+          status: "sent",
+          duration: 0,
+          created_at: new Date().toISOString(),
+          edited_at: null,
+          deleted_at: null,
+          reactions: {}
+        });
+        paintMessages(true);
+      },
+      onChunk: function (fullText) {
+        const m = activeMessages.find(x => x.id === tempId);
+        if (m) m.content = fullText;
+        paintMessages(false);
+      },
+      onDone: function () {
+        activeMessages = loadAiMessages();
+        paintMessages(true);
+        setPeerTyping(false);
+        updateAiInboxPreview();
+      },
+      onError: function (err) {
+        activeMessages = loadAiMessages();
+        paintMessages(false);
+        setPeerTyping(false);
+        notify(err || "Neaara AI উত্তর দিতে পারলো না।", "error");
+      }
+    });
+  }
+
   async function sendAiText(text, imageFile) {
     const AI = window.NeaaraAI;
     if (!AI || !activeConversation?.isAi) return;
 
-    // Stream cholte thakle abar chaple stop hobe.
+    // Answer ashte thakle notun message pathale purono-ta theme
+    // notun-tai jabe — message kokhono atkabe na.
     if (AI.isSending && AI.isSending()) {
       AI.stop();
-      // Abort-er pore core user message-ta store theke tule dey —
-      // thread-ta store theke abar load kore temp bubble-ta soriye dao.
       setPeerTyping(false);
-      activeMessages = loadAiMessages();
-      paintMessages(false);
-      updateAiInboxPreview();
-      return;
     }
 
     const input = root()?.querySelector("#cmaChatInput");
@@ -3251,6 +3521,9 @@
       event.preventDefault();
       sendText();
     });
+
+    rootElement.querySelector("#cmaAiSearch")
+      ?.addEventListener("input", () => paintAiHistoryList(rootElement));
 
     rootElement.querySelector("#cmaFileInput")
       ?.addEventListener("change", event => {
@@ -4906,23 +5179,81 @@
 
       if (action === "ai-history") {
         const panel = rootElement.querySelector("#cmaAiHistory");
-        const list = rootElement.querySelector("#cmaAiHistoryList");
         panel?.classList.toggle("open");
-        if (panel?.classList.contains("open") && list && window.NeaaraAI) {
-          list.innerHTML = '<div class="cma-ai-empty">Loading...</div>';
-          const chats = await window.NeaaraAI.listChats();
-          const currentId = window.NeaaraAI.getCurrentChatId();
-          list.innerHTML = chats.length
-            ? chats.map(chat => `
-              <button type="button"
-                class="cma-ai-chat-item${chat.id === currentId ? " active" : ""}"
-                data-msg-action="ai-open-chat"
-                data-chat-id="${esc(chat.id)}">
-                <span class="cma-ai-chat-title">${esc(chat.title || "New chat")}</span>
-                <span class="cma-ai-chat-time">${esc(new Date(chat.updated_at).toLocaleString())}</span>
-              </button>`).join("")
-            : '<div class="cma-ai-empty">No saved chats yet. Send a message to start.</div>';
+        if (panel?.classList.contains("open")) {
+          await renderAiHistoryList(rootElement);
         }
+      }
+
+      if (action === "ai-rename" && window.NeaaraAI) {
+        aiRenameChatId = button.dataset.chatId;
+        const input = rootElement.querySelector("#cmaAiRenameInput");
+        if (input) input.value = button.dataset.title || "";
+        rootElement.querySelector("#cmaAiHistory")?.classList.remove("open");
+        rootElement.querySelector("#cmaAiRenameModal")?.classList.add("open");
+        setTimeout(() => input?.focus(), 60);
+      }
+
+      if (action === "ai-rename-cancel") {
+        rootElement.querySelector("#cmaAiRenameModal")?.classList.remove("open");
+      }
+
+      if (action === "ai-rename-save" && window.NeaaraAI) {
+        const title =
+          rootElement.querySelector("#cmaAiRenameInput")?.value.trim();
+        rootElement.querySelector("#cmaAiRenameModal")?.classList.remove("open");
+        if (aiRenameChatId && title) {
+          const ok = await window.NeaaraAI.renameChat(aiRenameChatId, title);
+          notify(ok ? "Chat-er naam bodle gese." : "Naam bodlano gelo na.",
+            ok ? "success" : "error");
+        }
+        aiRenameChatId = null;
+      }
+
+      if (action === "ai-delete" && window.NeaaraAI) {
+        aiDeleteChatId = button.dataset.chatId;
+        rootElement.querySelector("#cmaAiHistory")?.classList.remove("open");
+        rootElement.querySelector("#cmaAiDeleteModal")?.classList.add("open");
+      }
+
+      if (action === "ai-delete-cancel") {
+        rootElement.querySelector("#cmaAiDeleteModal")?.classList.remove("open");
+        aiDeleteChatId = null;
+      }
+
+      if (action === "ai-delete-confirm" && window.NeaaraAI) {
+        rootElement.querySelector("#cmaAiDeleteModal")?.classList.remove("open");
+        if (aiDeleteChatId) {
+          const wasCurrent =
+            window.NeaaraAI.getCurrentChatId() === aiDeleteChatId;
+          const ok = await window.NeaaraAI.deleteChat(aiDeleteChatId);
+          notify(ok ? "Chat muche gese." : "Chat muchte parlam na.",
+            ok ? "success" : "error");
+          if (ok && wasCurrent) {
+            await window.NeaaraAI.newChat();
+            activeMessages = loadAiMessages();
+            paintMessages(true);
+          }
+        }
+        aiDeleteChatId = null;
+      }
+
+      if (action === "ai-copy") {
+        const text = button.dataset.text || "";
+        try {
+          await navigator.clipboard.writeText(text);
+          notify("Copy hoye gese.", "success");
+        } catch (e) {
+          notify("Copy kora gelo na.", "error");
+        }
+      }
+
+      if (action === "ai-regenerate") {
+        await regenerateAi();
+      }
+
+      if (action === "ai-suggest") {
+        await sendAiText(button.dataset.text || "", null);
       }
 
       if (action === "ai-new-chat" && window.NeaaraAI) {
