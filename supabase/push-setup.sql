@@ -117,7 +117,8 @@ begin
       'Content-Type', 'application/json',
       'x-push-secret', v_secret
     ),
-    body := payload
+    body := payload,
+    timeout_milliseconds := 30000
   );
 end;
 $$;
