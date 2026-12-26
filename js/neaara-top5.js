@@ -4,7 +4,7 @@
    bhangar risk kom. Settings device-e thake, report/block DB-te jay. */
 (function () {
   "use strict";
-  var PHASE = 4; /* dhap onujaye barbe: 1 Data, 2 Safety, 3 Share, 4 Interest, 5 Insight */
+  var PHASE = 5; /* dhap onujaye barbe: 1 Data, 2 Safety, 3 Share, 4 Interest, 5 Insight */
   var KEY = "neaaraTop5SettingsV1";
   var defaults = {
     dataSaver: false, autoplay: "auto", imageQuality: "auto",
