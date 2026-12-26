@@ -1,6 +1,6 @@
 /* Neaara Service Worker: network-first, cache fallback.
    Notun deploy hole auto update; purono cache nijei muche jay. */
-const VERSION = "neaara-v3-top5-2";
+const VERSION = "neaara-v3-top5-3";
 const CACHE = "neaara-cache-" + VERSION;
 const CORE = [
   "./", "index.html", "manifest.webmanifest", "header-logo-dark.png",
