@@ -314,27 +314,28 @@
     button.textContent = "Please wait...";
 
     try {
-      // Login username + password diye. Supabase Auth-er bhitore
-      // email lage, tai username theke email RPC diye ber kora hoy.
-      // Keu email likhle (age theke jara email-e login korto) shetao
-      // cholbe — @ thakle sorasori email hishebe use hobe.
-      let email = loginId;
-      if (!loginId.includes("@")) {
-        const { data: foundEmail, error: lookupError } =
-          await supabaseClient.rpc("get_email_for_username", { p_username: loginId.toLowerCase() });
-        if (lookupError) throw new Error("Login kora jacche na — abar try koro.");
-        if (!foundEmail) {
-          showMessage("Ei username-e kono account pai nai. Username-ta check kore abar try koro.", "error");
-          button.disabled = false;
-          button.textContent = "Login";
-          return;
-        }
-        email = foundEmail;
+      // Login server-side (/api/login): username theke email ber kora
+      // browser-e hoy na, tai keu username diye onner email pabe na.
+      // Email likhleo cholbe (@ thakle server sorasori email use kore).
+      const loginRes = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ loginId, password })
+      });
+      const loginData = await loginRes.json().catch(() => ({}));
+      if (!loginRes.ok || !loginData.access_token) {
+        showMessage(
+          loginData.error || "Login kora jacche na — abar try koro.",
+          "error"
+        );
+        button.disabled = false;
+        button.textContent = "Login";
+        return;
       }
 
-      const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email,
-        password
+      const { data, error } = await supabaseClient.auth.setSession({
+        access_token: loginData.access_token,
+        refresh_token: loginData.refresh_token
       });
 
       if (error) throw error;

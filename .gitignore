@@ -1,2 +1,10 @@
+# Build output / APK sadharonoto repo-te jabe na.
 downloads/
 *.apk
+
+# Kintu ei 2 ta ichcha korei tracked:
+# - downloads/neaara.apk: site theke user download kore (neaara-install.js)
+# - android-app/debug.keystore: stable DEBUG signature, jate test APK
+#   update install hoy. Release keystore kokhono repo-te na.
+!downloads/
+!downloads/neaara.apk

@@ -1,6 +1,6 @@
 /* Neaara Service Worker: network-first, cache fallback.
    Notun deploy hole auto update; purono cache nijei muche jay. */
-const VERSION = "neaara-v1";
+const VERSION = "neaara-v2";
 const CACHE = "neaara-cache-" + VERSION;
 const CORE = [
   "./", "index.html", "manifest.webmanifest", "android-app/assets/icon.png",
@@ -8,7 +8,7 @@ const CORE = [
   "js/theme.js", "js/neaara-install.js", "js/neaara-lang.js",
   "js/neaara-config.js", "js/account.js", "js/points.js",
   "js/neaara-router.js", "js/neaara-push.js",
-  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"
 ];
 const NETWORK_TIMEOUT = 3500;
 

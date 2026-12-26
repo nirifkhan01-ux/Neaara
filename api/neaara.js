@@ -13,6 +13,13 @@
 //   NEAARA_FALLBACK_MODEL (optional) default: gemini-3.5-flash-lite
 //                         (main model-er free quota shesh hole eta try kore)
 // Key kokhono frontend-e jay na.
+//
+// AUTH (2026-12-26): Neaara AI shudhu logged-in user-er jonno (Messages
+// login-gated). Frontend Supabase session access token Authorization
+// header-e pathay, server Supabase Auth diye verify kore. Login chara
+// call korle 401, Gemini quota khoroch hoy na.
+//   SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY (optional env override;
+//   default gula frontend-er public config-er-i, secret na)
 // =====================================================
 
 const BASE = process.env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com/v1beta";
@@ -25,8 +32,44 @@ const MAX_OUTPUT_TOKENS = 1500;
 const MAX_IMAGE_B64 = 3_500_000;  // ~2.6MB image (Vercel body limit 4.5MB)
 const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"];
 
-const PER_MIN = 12;               // ek IP-theke 1 minute-e max request
-const PER_DAY = 80;               // ek IP-theke din-e max request (free quota bachate)
+const PER_MIN = 12;               // ek user/IP-theke 1 minute-e max request
+const PER_DAY = 80;               // ek user/IP-theke din-e max request (free quota bachate)
+
+const SUPABASE_URL = process.env.SUPABASE_URL || "https://kwsermotidmkdhpnesoc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY ||
+  "sb_publishable_e-QRC-OnIUJktvqhWYus5g_pQN1ynb9"; // public key, frontend-eo ache
+
+// Supabase session token verify: valid logged-in user hole user id, na hole null.
+async function verifyUser(req) {
+  const auth = String(req.headers["authorization"] || "");
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (!token) return null;
+  try {
+    const r = await fetch(SUPABASE_URL + "/auth/v1/user", {
+      headers: { apikey: SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + token },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!r.ok) return null;
+    const user = await r.json().catch(() => null);
+    return user && user.id ? String(user.id) : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+// Browser theke cross-site call atkaw. Origin na thakle (app/native)
+// auth check-i main protection, tai allow.
+function originOk(req) {
+  const origin = req.headers["origin"];
+  if (!origin) return true;
+  try {
+    const host = new URL(origin).host;
+    const self = String(req.headers["x-forwarded-host"] || req.headers["host"] || "");
+    return host === self || host === "localhost" || host.startsWith("localhost:");
+  } catch (e) {
+    return false;
+  }
+}
 
 const SYSTEM_PROMPT = [
   "You are Neaara AI, the friendly AI partner inside Neaara. You are the user's partner for everything — not only studies.",
@@ -138,9 +181,15 @@ module.exports = async function handler(req, res) {
   const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!key) return json(500, { error: "Neaara AI এখনো সেটআপ করা হয়নি (GEMINI_API_KEY নেই)।" });
 
+  if (!originOk(req)) return json(403, { error: "Forbidden" });
+
+  const userId = await verifyUser(req);
+  if (!userId) return json(401, { error: "Neaara AI ব্যবহার করতে আগে login করো।" });
+
   const ip = String(req.headers["x-forwarded-for"] || (req.socket && req.socket.remoteAddress) || "unknown")
     .split(",")[0].trim();
-  const lim = limited(ip);
+  // Per-user limit main, IP limit backup (ek account diye onek IP thekeo atkabe)
+  const lim = limited("u:" + userId) || limited("ip:" + ip);
   if (lim === "min") return json(429, { error: "অনেক তাড়াতাড়ি প্রশ্ন করছো। একটু পরে আবার চেষ্টা করো।" });
   if (lim === "day") return json(429, { error: "আজকের প্রশ্নের সীমা শেষ। কাল আবার চেষ্টা করো।" });
 

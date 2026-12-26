@@ -704,7 +704,7 @@
                 <div class="cma-yt-details-body">
                     <div class="cma-yt-thumb-row">
                         <div class="cma-yt-thumb">
-                            <video id="cmaYtThumbVideo" src="${S.videoUrl}" muted preload="metadata" playsinline></video>
+                            <video id="cmaYtThumbVideo" src="${esc(S.videoUrl || "")}" muted preload="metadata" playsinline></video>
                             <img class="cma-yt-thumb-img" id="cmaYtThumbImg" alt="" hidden>
                             <span class="cma-yt-thumb-dur" id="cmaYtThumbDur">${fmtTime(S.duration)}</span>
                             <button type="button" class="cma-yt-thumb-edit" data-yt="details-thumb-edit" aria-label="Thumbnail">${IC.pencil}</button>
@@ -729,7 +729,7 @@
                     <div class="cma-yt-more" id="cmaYtMore" hidden>
                         <button type="button" class="cma-yt-row" data-yt="details-tag">
                             <span class="cma-yt-row-ico">${IC.people}</span>
-                            <span class="cma-yt-row-text"><b>Tag people</b><small id="cmaYtTagLabel">${S.tags.length ? S.tags.map(function (t) { return "@" + (t.username || t.name); }).join(", ") : "Keu tag kora hoy nai"}</small></span>
+                            <span class="cma-yt-row-text"><b>Tag people</b><small id="cmaYtTagLabel">${S.tags.length ? S.tags.map(function (t) { return "@" + esc(t.username || t.name || ""); }).join(", ") : "Keu tag kora hoy nai"}</small></span>
                             <span class="cma-yt-row-chev">${IC.chevR}</span>
                         </button>
                         <button type="button" class="cma-yt-row" data-yt="details-checkin">

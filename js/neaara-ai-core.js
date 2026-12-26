@@ -590,11 +590,25 @@
         }
       }
 
-      fetch("/api/neaara", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-        signal: ctrl ? ctrl.signal : undefined
+      // Server login verify kore: Supabase session token pathate hobe.
+      var tokenPromise = (function () {
+        var client = dbClient();
+        if (!client || !client.auth) return Promise.resolve(null);
+        return client.auth.getSession().then(function (r) {
+          var s = r && r.data && r.data.session;
+          return s && s.access_token ? s.access_token : null;
+        }).catch(function () { return null; });
+      })();
+
+      tokenPromise.then(function (token) {
+        var headers = { "Content-Type": "application/json" };
+        if (token) headers["Authorization"] = "Bearer " + token;
+        return fetch("/api/neaara", {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify(payload),
+          signal: ctrl ? ctrl.signal : undefined
+        });
       }).then(function (r) {
         var type = r.headers.get("content-type") || "";
         if (!r.ok || type.indexOf("text/event-stream") === -1) {
