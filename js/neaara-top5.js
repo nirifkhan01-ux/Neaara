@@ -383,7 +383,11 @@
     try {
       var url = typeof input === "string" ? input : (input && input.url) || "";
       var method = (init && init.method) || (input && input.method) || "GET";
-      if (/\/rest\/v1\/cma_community_posts(\?|$)/.test(url) && method.toUpperCase() === "POST" && init && typeof init.body === "string") {
+      if (/\/rest\/v1\/cma_community_posts(\?|$)/.test(url) && method.toUpperCase() === "POST" && (!init || typeof init.body === "string")) {
+        if (!init && input && typeof input.clone === "function") {
+          init = { method: "POST", headers: input.headers, body: await input.clone().text() };
+          input = url;
+        }
         var ai = document.querySelector("#nt5AiToggle");
         var cap = document.querySelector("#nt5CaptionBn");
         if ((ai && ai.checked) || (cap && cap.value.trim())) {
