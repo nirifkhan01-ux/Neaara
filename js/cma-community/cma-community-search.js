@@ -738,12 +738,30 @@
         },
 
         async findPosts(safe) {
-            const { data, error } = await db
+            // Top5-4: keyword/hashtag search — content, description
+            // ar Bangla caption, tinta jaygay-i khujbe. # dileo cholbe.
+            const kw = String(safe).replace(/^#/, "");
+            let query = db
                 .from("cma_community_posts")
-                .select("id, user_id, content, image_url, media_type, created_at")
-                .ilike("content", "%" + safe + "%")
+                .select("id, user_id, content, description, caption_bn, image_url, media_type, created_at")
+                .or(
+                    "content.ilike.%" + kw + "%," +
+                    "description.ilike.%" + kw + "%," +
+                    "caption_bn.ilike.%" + kw + "%"
+                )
                 .order("created_at", { ascending: false })
                 .limit(LIMIT);
+            let { data, error } = await query;
+            if (error && /caption_bn|description/.test(error.message || "")) {
+                // Column na thakle purono content-only search.
+                const retry = await db
+                    .from("cma_community_posts")
+                    .select("id, user_id, content, image_url, media_type, created_at")
+                    .ilike("content", "%" + kw + "%")
+                    .order("created_at", { ascending: false })
+                    .limit(LIMIT);
+                data = retry.data; error = retry.error;
+            }
 
             if (error) throw error;
 
