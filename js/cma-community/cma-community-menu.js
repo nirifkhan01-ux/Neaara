@@ -231,7 +231,8 @@
     adcenter: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>`,
     help: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
     addaccount: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>`,
-    install: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
+    install: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`,
+    datasafety: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z"/><path d="m9 11.5 2 2 4-4.5"/></svg>`
   };
 
   // ---------- tiles ----------
@@ -261,6 +262,7 @@
     { id: "events", label: "Events", icon: "events", kind: "view", target: "events" },
     { id: "adcenter", label: "Ad center", icon: "adcenter", kind: "view", target: "adcenter" },
     { id: "help", label: "Help & support", icon: "help", kind: "view", target: "help" },
+    { id: "datasafety", label: "Data & Safety", icon: "datasafety", kind: "action", target: "datasafety" },
     { id: "addaccount", label: "Add account", icon: "addaccount", kind: "action", target: "addaccount" },
     { id: "logout", label: "Log out", icon: "logout", kind: "action", target: "logout" }
   ];
@@ -591,6 +593,15 @@
         window.neaaraInstall.prompt();
       } else {
         showNotice("Install option-ta load hoy nai — page-ta reload koro.", "error");
+      }
+    } else if (action === "datasafety") {
+      // Data Saver / Safety / Interest settings panel
+      // (neaara-top5.js) — floating button-er bodle menu tile.
+      if (window.NeaaraTop5 &&
+          typeof window.NeaaraTop5.openSettings === "function") {
+        window.NeaaraTop5.openSettings();
+      } else {
+        showNotice("Settings load hoy nai — page-ta reload koro.", "error");
       }
     } else if (action === "logout") {
       await doLogout();

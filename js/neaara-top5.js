@@ -123,7 +123,6 @@
     if (document.getElementById("nt5-styles")) return;
     var st = document.createElement("style"); st.id = "nt5-styles";
     st.textContent =
-      ".nt5-fab{position:fixed;left:12px;bottom:86px;z-index:9998;border:0;border-radius:999px;padding:9px 13px;background:#7C3AED;color:#fff;font:700 13px system-ui;box-shadow:0 4px 18px rgba(0,0,0,.25);cursor:pointer}" +
       ".nt5-sheet{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}" +
       ".nt5-card{background:var(--cma-card,#fff);color:var(--cma-text,#111);width:min(560px,100%);max-height:88dvh;overflow:auto;border-radius:20px 20px 0 0;padding:18px;font:400 15px system-ui}" +
       ".nt5-card h2{margin:0 0 4px;font-size:20px}.nt5-card h3{margin:18px 0 8px;font-size:16px}" +
@@ -466,14 +465,9 @@
   /* ---------- boot ---------- */
   function boot() {
     styles();
-    if (!document.querySelector(".nt5-fab")) {
-      var fab = document.createElement("button");
-      fab.className = "nt5-fab"; fab.type = "button";
-      fab.textContent = "⚙ Data / Safety";
-      fab.setAttribute("aria-label", "Data Saver, safety ar interest settings");
-      fab.onclick = openSettings;
-      document.body.appendChild(fab);
-    }
+    /* Data/Safety ekhon menu grid-er tile theke khule (floating button nai).
+       Purono cache theke asha fab thakle shoriye dao. */
+    document.querySelectorAll(".nt5-fab").forEach(function (el) { el.remove(); });
     applyAll();
     var timer = null;
     new MutationObserver(function () {
